@@ -10,14 +10,14 @@ Branding: *Bravo — A Moron Bytes Game Studio Product*.
 
 ## Releases
 
-**beta 1.0.0** (see GitHub Releases):
+**beta 1.0.0** — website: <https://bravo-emu.vercel.app>
 
 - `Bravo_Setup_beta_1.0.0.exe` — Windows installer
 - `Bravo_Windows_portable_beta_1.0.0.zip` — portable Windows build
 - `Bravo_R36S_beta_1.0.0.zip` — R36S handheld build (ARM64)
 - `Bravo_Source_beta_1.0.0.zip` — source snapshot
 
-Each package ships: Simple Chess, Tiny Garden, Star Dodger, Brick Buster.
+On GitHub these are attached to the `v1.0.0-beta` release tag.
 
 ## Build
 
