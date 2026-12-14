@@ -1,0 +1,9 @@
+{
+  "format_version": 1,
+  "api_version": 1,
+  "id": "example.star-dodger",
+  "title": "Star Dodger",
+  "entry": "src/main.es",
+  "screen": { "width": 160, "height": 120 },
+  "palette": "assets/palette.json"
+}

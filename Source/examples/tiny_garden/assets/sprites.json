@@ -1,0 +1,9 @@
+{
+  "sheet": "assets/sprites.png",
+  "transparent_index": 0,
+  "sprites": {
+    "gardener": { "x": 0, "y": 0, "w": 8, "h": 8 },
+    "flower": { "x": 8, "y": 0, "w": 8, "h": 8 },
+    "grass": { "x": 16, "y": 0, "w": 8, "h": 8 }
+  }
+}

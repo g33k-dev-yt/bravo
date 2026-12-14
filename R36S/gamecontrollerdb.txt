@@ -1,0 +1,7 @@
+# Bravo / R36S gamepad hints (SDL_GameController mapping database format).
+# Copy this file next to ./bravo on the device; SDL loads it via
+# SDL_GAMECONTROLLERCONFIG if present. Replace GUIDs with your system's values
+# (find them with a tiny SDL test app or the system settings) if needed.
+# Format: GUID,name,platform:button,...
+# Example template (uncomment & fill GUID for your firmware):
+# 03000000000000000000000000000000,R36S Pad,platform:Linux,a:b1,b:b2,back:b4,start:b5,leftx:a0,lefty:a1,dpleft:h0.8,dpright:h0.2,dpup:h0.1,dpdown:h0.4,

@@ -1,0 +1,12 @@
+{
+  "format_version": 1,
+  "api_version": 1,
+  "id": "moronbytes.simple-chess",
+  "title": "Simple Chess",
+  "author": "Moron Bytes Game Studio",
+  "entry": "src/main.es",
+  "screen": { "width": 160, "height": 120 },
+  "instr_limit": 12000000,
+  "palette": "assets/palette.json",
+  "sprites": "assets/sprites.json"
+}

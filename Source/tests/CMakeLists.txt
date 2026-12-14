@@ -1,0 +1,50 @@
+# Tests rely on assert(); Release builds define NDEBUG which would compile every
+# check away, turning the suite into a no-op. Keep assertions on here.
+add_compile_options(-UNDEBUG)
+
+add_executable(bravo_core_test test_framebuffer.cpp)
+target_link_libraries(bravo_core_test PRIVATE bravo_core)
+add_test(NAME bravo_core_test COMMAND bravo_core_test)
+
+add_executable(easyscript_test test_easyscript.cpp)
+target_link_libraries(easyscript_test PRIVATE bravo_core)
+add_test(NAME easyscript_test COMMAND easyscript_test)
+
+add_executable(package_test test_package.cpp)
+target_link_libraries(package_test PRIVATE bravo_core)
+add_test(NAME package_test COMMAND package_test)
+
+add_executable(package_zip_test test_package_zip.cpp)
+target_link_libraries(package_zip_test PRIVATE bravo_platform_sdl bravo_miniz)
+add_test(NAME package_zip_test COMMAND package_zip_test)
+
+add_executable(saves_audio_test test_saves_audio.cpp)
+target_link_libraries(saves_audio_test PRIVATE bravo_platform_sdl bravo_miniz)
+add_test(NAME saves_audio_test COMMAND saves_audio_test)
+
+add_executable(assets_test test_assets.cpp)
+target_link_libraries(assets_test PRIVATE bravo_platform_sdl bravo_miniz)
+add_test(NAME assets_test COMMAND assets_test)
+
+add_executable(gamepad_test test_gamepad.cpp)
+target_include_directories(gamepad_test PRIVATE ${CMAKE_SOURCE_DIR}/src/bravo_platform_sdl)
+target_link_libraries(gamepad_test PRIVATE bravo_core)
+add_test(NAME gamepad_test COMMAND gamepad_test)
+
+add_executable(expansions_test test_expansions.cpp)
+target_link_libraries(expansions_test PRIVATE bravo_core)
+add_test(NAME expansions_test COMMAND expansions_test)
+
+add_executable(localization_test test_localization.cpp)
+target_link_libraries(localization_test PRIVATE bravo_core)
+add_test(NAME localization_test COMMAND localization_test)
+
+add_executable(library_test test_library.cpp)
+target_link_libraries(library_test PRIVATE bravo_core)
+add_test(NAME library_test COMMAND library_test)
+
+add_executable(logo_test test_logo.cpp)
+target_link_libraries(logo_test PRIVATE bravo_platform_sdl bravo_miniz)
+target_compile_definitions(logo_test PRIVATE
+  BRAVO_LOGO_PATH="${CMAKE_SOURCE_DIR}/assets/branding/bravo_text_logo.png")
+add_test(NAME logo_test COMMAND logo_test)

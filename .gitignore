@@ -1,0 +1,22 @@
+# Build output
+Source/build/
+Source/build-r36s/
+**/build/
+Bravo_Emulator_Pack/.deps/
+
+# Runtime user data (never ship/commit saves or launcher state)
+bravo_saves/
+bravo_data/
+**/bravo_saves/
+**/bravo_data/
+*.ppm
+
+# Local test scratch
+C:/Users/rafal/AppData/Local/Temp/opencode/
+
+# OS/editor noise
+Thumbs.db
+.DS_Store
+*.user
+.vscode/
+.idea/
