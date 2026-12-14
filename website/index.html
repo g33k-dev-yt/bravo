@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bravo Virtual Console — beta 1.0.0</title>
+<meta name="description" content="Bravo is a tiny fantasy console: 160x120 screen, 256 colors, games in EasyScript. Download beta 1.0.0 for Windows or R36S. A Moron Bytes Game Studio product.">
+<style>
+  :root{
+    --bg:#171A21; --panel:#1E222B; --panel2:#232833; --line:#2E3542;
+    --cream:#F1EBDD; --muted:#9AA3B2; --lime:#B7F34C; --pink:#FF5C8D; --cyan:#54D8FF;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--cream);
+    font-family:ui-sans-system,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+  header.site{position:sticky;top:0;z-index:10;background:rgba(23,26,33,.92);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:28px;height:64px}
+  .logo{font-weight:800;letter-spacing:.14em;text-decoration:none;font-size:18px}
+  .logo b{color:var(--lime)}
+  .nav nav{display:flex;gap:22px;margin-left:auto}
+  .nav nav a{text-decoration:none;color:var(--muted);font-size:14px}
+  .nav nav a:hover{color:var(--cream)}
+  .pill{display:inline-block;padding:8px 16px;border-radius:999px;background:var(--lime);
+    color:#13161B;font-weight:700;text-decoration:none;font-size:14px}
+  .pill:hover{filter:brightness(1.07)}
+  .pill.ghost{background:transparent;color:var(--cream);border:1px solid var(--line)}
+  .pill.pink{background:var(--pink);color:#1A0E14}
+
+  .badge{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);
+    background:var(--panel);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--muted)}
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--lime)}
+
+  .hero{padding:88px 0 56px;text-align:center}
+  .hero h1{font-size:clamp(44px,8vw,88px);line-height:1.02;margin:22px 0 18px;letter-spacing:-.02em}
+  .hero h1 .lime{color:var(--lime)}
+  .hero h1 .pink{color:var(--pink)}
+  .hero p.lead{max-width:640px;margin:0 auto 32px;color:var(--muted);font-size:18px}
+  .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .shot{margin:48px auto 0;max-width:860px;border:1px solid var(--line);border-radius:14px;
+    overflow:hidden;background:var(--panel);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  .shot img{display:block;width:100%}
+  .shot .bar{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .shot .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+  .shot .bar span{margin-left:8px;font-size:12px;color:var(--muted)}
+
+  section{padding:72px 0}
+  .kicker{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--lime);margin:0 0 10px}
+  h2{font-size:clamp(28px,4vw,40px);margin:0 0 12px;letter-spacing:-.01em}
+  .sub{color:var(--muted);max-width:620px;margin:0 0 36px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .card h3{margin:0 0 8px;font-size:17px}
+  .card p{margin:0;color:var(--muted);font-size:14px}
+  .card .tag{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--pink)}
+  .card .tag.lime{color:var(--lime)}
+  .card .tag.cyan{color:var(--cyan)}
+
+  .dl{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .dl-row{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:22px 24px;border-bottom:1px solid var(--line)}
+  .dl-row:last-child{border-bottom:0}
+  .dl-row .name{flex:1;min-width:220px}
+  .dl-row .name b{display:block;font-size:16px}
+  .dl-row .name span{color:var(--muted);font-size:13px}
+  .dl-row .size{font-size:13px;color:var(--muted)}
+  .btn{display:inline-block;padding:11px 20px;border-radius:10px;background:var(--lime);
+    color:#13161B;font-weight:700;text-decoration:none;font-size:14px}
+  .btn.alt{background:transparent;color:var(--cream);border:1px solid var(--line)}
+  .btn:hover{filter:brightness(1.08)}
+
+  .specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;text-align:center}
+  .spec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 12px}
+  .spec b{display:block;font-size:30px;color:var(--lime)}
+  .spec span{color:var(--muted);font-size:13px}
+
+  .code{background:#101319;border:1px solid var(--line);border-radius:14px;padding:22px;overflow:auto}
+  .code pre{margin:0;font-size:13px;color:#C9D4E3}
+  .code .c{color:#5C6675}
+
+  footer.site{border-top:1px solid var(--line);padding:40px 0 48px;color:var(--muted);font-size:14px}
+  .foot{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+  .foot nav{margin-left:auto;display:flex;gap:20px}
+  .foot a{color:var(--muted);text-decoration:none}
+  .foot a:hover{color:var(--cream)}
+  @media (max-width:640px){ .nav nav a.hide{display:none} }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="logo" href="#top">BRAVO<b>.</b></a>
+    <nav>
+      <a class="hide" href="#games">Games</a>
+      <a class="hide" href="#engine">Engine</a>
+      <a class="hide" href="#download">Download</a>
+      <a href="https://github.com/moronbytes/bravo/releases/tag/v1.0.0-beta" target="_blank" rel="noopener">GitHub</a>
+      <a class="pill" href="#download">Get beta 1.0.0</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+
+  <section class="hero">
+    <span class="badge"><span class="dot"></span> beta 1.0.0 — now available for Windows &amp; R36S</span>
+    <h1>A tiny console.<br><span class="lime">Big</span> <span class="pink">ideas.</span></h1>
+    <p class="lead">Bravo is a fantasy virtual console: a 160×120 screen, a 256-color
+      palette and games written in EasyScript. One launcher, four ready games,
+      two platforms — PC and your R36S handheld.</p>
+    <div class="cta">
+      <a class="pill" href="releases/beta_1.0.0/Bravo_Setup_beta_1.0.0.exe">Download for Windows</a>
+      <a class="pill ghost" href="https://github.com/moronbytes/bravo/releases/tag/v1.0.0-beta" target="_blank" rel="noopener">View on GitHub</a>
+    </div>
+    <div class="shot">
+      <div class="bar"><i></i><i></i><i></i><span class="mono">bravo — launcher · 1280×720</span></div>
+      <img src="assets/launcher.png" alt="Bravo launcher showing the game library with cover art in a sidebar layout">
+    </div>
+  </section>
+
+  <section>
+    <div class="specs">
+      <div class="spec"><b>160×120</b><span>native resolution</span></div>
+      <div class="spec"><b>256</b><span>indexed colors</span></div>
+      <div class="spec"><b>4</b><span>games included</span></div>
+      <div class="spec"><b>EN / PL</b><span>bilingual UI</span></div>
+      <div class="spec"><b>2</b><span>platforms: PC + R36S</span></div>
+    </div>
+  </section>
+
+  <section id="games">
+    <p class="kicker">In the box</p>
+    <h2>Four games, ready to play</h2>
+    <p class="sub">Every title runs in English or Polish — switch the launcher
+      language with <span class="mono">L</span> and the game follows.</p>
+    <div class="grid">
+      <div class="card">
+        <span class="tag">Strategy</span>
+        <h3>Simple Chess</h3>
+        <p>Full rules — castling, en passant, promotion — against a bot that
+          actually thinks: alpha-beta search with quiescence, piece-square
+          tables and pawn-structure evaluation. Three levels, plus 2-player
+          and bot-vs-bot modes.</p>
+      </div>
+      <div class="card">
+        <span class="tag lime">Cozy</span>
+        <h3>Tiny Garden</h3>
+        <p>A calm little garden to water, one bed at a time. Crops, sunshine
+          and zero timers breathing down your neck.</p>
+      </div>
+      <div class="card">
+        <span class="tag cyan">Arcade</span>
+        <h3>Star Dodger</h3>
+        <p>Weave through falling stars in a fast little arcade dodger.
+          Simple to pick up, annoyingly hard to put down.</p>
+      </div>
+      <div class="card">
+        <span class="tag lime">Classic</span>
+        <h3>Brick Buster</h3>
+        <p>The timeless brick-breaker, rebuilt for a 160×120 screen.
+          Paddle, ball, and a wall that had it coming.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="engine">
+    <p class="kicker">Under the hood</p>
+    <h2>EasyScript, packages, collections</h2>
+    <p class="sub">Games are text scripts shipped in <span class="mono">.brv</span>
+      packages. The core has no SDL or ZIP dependencies — the platform layer
+      handles windows, input and audio.</p>
+    <div class="grid">
+      <div class="card"><h3>Launcher</h3><p>Cover grid, custom collections
+        (shelves), search, playtime tracking and a details panel — keyboard,
+        mouse and gamepad friendly, at any window size.</p></div>
+      <div class="card"><h3>EasyScript</h3><p>A tiny scripting language made
+        for this console: sprites, tile maps, sound, saves and a strict
+        per-frame instruction budget with friendly error locations.</p></div>
+      <div class="card"><h3>BravoGE <span class="mono" style="color:var(--muted);font-size:12px">(coming later)</span></h3>
+        <p>The game engine built on top of Bravo is next. Beta 1.0.0 is the
+        console itself — engine tooling follows.</p></div>
+    </div>
+    <div class="code" style="margin-top:16px">
+<pre><span class="c"># hello from EasyScript — a Simple Chess opening move</span>
+playMove(12, 28, 1)   <span class="c"># e2 -> e4</span>
+<span class="c"># packages declare their own frame budget:</span>
+<span class="c">#   "instr_limit": 12000000</span></pre>
+    </div>
+  </section>
+
+  <section id="download">
+    <p class="kicker">beta 1.0.0</p>
+    <h2>Download Bravo</h2>
+    <p class="sub">Pick your platform. The same four games and the same launcher
+      on both — your saves and collections live next to the executable.</p>
+    <div class="dl">
+      <div class="dl-row">
+        <div class="name"><b>Windows installer</b><span>Recommended · installs to Program Files with shortcuts</span></div>
+        <span class="size mono">≈ 1.0 MB</span>
+        <a class="btn" href="releases/beta_1.0.0/Bravo_Setup_beta_1.0.0.exe">Download .exe</a>
+      </div>
+      <div class="dl-row">
+        <div class="name"><b>Windows portable</b><span>Zip · no install, run anywhere</span></div>
+        <span class="size mono">≈ 1.2 MB</span>
+        <a class="btn alt" href="releases/beta_1.0.0/Bravo_Windows_portable_beta_1.0.0.zip">Download .zip</a>
+      </div>
+      <div class="dl-row">
+        <div class="name"><b>R36S handheld</b><span>ARM64 build for EmulationStation “Ports” · see INSTALL_R36S.md inside</span></div>
+        <span class="size mono">≈ 1.1 MB</span>
+        <a class="btn alt" href="releases/beta_1.0.0/Bravo_R36S_beta_1.0.0.zip">Download .zip</a>
+      </div>
+      <div class="dl-row">
+        <div class="name"><b>Source code</b><span>C++17 · CMake · SDL2 — build it yourself</span></div>
+        <span class="size mono">≈ 6.8 MB</span>
+        <a class="btn alt" href="releases/beta_1.0.0/Bravo_Source_beta_1.0.0.zip">Download .zip</a>
+      </div>
+    </div>
+    <p class="mono" style="color:var(--muted);font-size:13px;margin-top:18px">
+      Full release page (all four files + notes):
+      <a href="https://github.com/moronbytes/bravo/releases/tag/v1.0.0-beta" target="_blank" rel="noopener">github.com/moronbytes/bravo · v1.0.0-beta</a>
+    </p>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap foot">
+    <span><b style="color:var(--cream)">BRAVO</b> — A Moron Bytes Game Studio Product</span>
+    <nav>
+      <a href="#games">Games</a>
+      <a href="#download">Download</a>
+      <a href="https://github.com/moronbytes/bravo/releases/tag/v1.0.0-beta" target="_blank" rel="noopener">GitHub release</a>
+    </nav>
+  </div>
+  <div class="wrap" style="margin-top:14px;font-size:12px;color:#5C6675">
+    beta 1.0.0 · 160×120 · 256 colors · EN/PL — built with EasyScript.
+  </div>
+</footer>
+
+</body>
+</html>
