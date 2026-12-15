@@ -35,6 +35,8 @@ bool validateManifest(const std::string& manifestText, GamePackage& pkg, std::st
 // Validate palette.json text. Accepts 2..256 colors "#RRGGBB" (array, or object
 // with "colors"). Missing trailing entries keep the default palette, so a
 // classic 16-color package still loads and simply cannot reach 16..255.
-bool loadPaletteJson(const std::string& text, Palette& out, std::string& errorOut);
+// When given, `colorCount` receives the number of colours the file listed.
+bool loadPaletteJson(const std::string& text, Palette& out, std::string& errorOut,
+                     size_t* colorCount = nullptr);
 
 } // namespace bravo

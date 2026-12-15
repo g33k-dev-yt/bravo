@@ -10,6 +10,11 @@ Bravo nie emuluje Game Boya, NES-a, PICO-8 ani żadnej innej istniejącej konsol
 > Logo: wrzuć plik graficzny BRAVO do `assets/branding/bravo_text_logo.png`
 > (katalog jest przygotowany; zob. `assets/branding/README.md`).
 
+> **As of release 0.1.0:** the current description (development mode
+> `bravo <project>` / `--dev`, the `--check`, `--version` and `--shot` tools,
+> live `log()` lines and saves) is in [README.md](../README.md) at the
+> repository root. The stage notes below predate 0.1.0.
+
 ## Stan projektu
 
 - **Etap 1 – szkielet:** C++17 + CMake + SDL2, `bravo_core` (ekran 160×120, paleta 16 kolorów, tło `#171A21`), okno SDL2 „Bravo — Moron Bytes Game Studio”, skalowanie całkowite bez rozmycia, zamknięcie X/`Esc`. ✅ zbudowane, test `bravo_core_test` przechodzi.

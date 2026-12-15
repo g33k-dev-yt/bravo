@@ -1,21 +1,38 @@
-; Bravo Virtual Console - Windows installer (beta 1.0.0)
+; Bravo Virtual Console - Windows installer (0.1.0)
 ; Build: makensis bravo.nsi  (NSIS available at "C:\Program Files (x86)\NSIS\makensis.exe")
+;
+; The beta 1.0.0 release folders stay untouched; a fresh release can point the
+; installer at a new build and an updated README without editing this file:
+;   makensis /DBRAVO_EXE=C:\path\to\bravo.exe /DBRAVO_README=C:\path\to\README.txt bravo.nsi
 
 Unicode True
 SetCompressor /SOLID lzma
 
 !include "MUI2.nsh"
 
+; Folder with the launcher previews, logo and games (default: ..\Windows).
+!ifndef BRAVO_DIR
+  !define BRAVO_DIR "..\Windows"
+!endif
+; Runtime exe (default: the one in BRAVO_DIR).
+!ifndef BRAVO_EXE
+  !define BRAVO_EXE "${BRAVO_DIR}\bravo.exe"
+!endif
+; README.txt packed next to it.
+!ifndef BRAVO_README
+  !define BRAVO_README "${BRAVO_DIR}\README.txt"
+!endif
+
 Name "Bravo Virtual Console"
-OutFile "Bravo_Setup_beta_1.0.0.exe"
+OutFile "Bravo_Setup_0.1.0.exe"
 InstallDir "$PROGRAMFILES64\Bravo"
 RequestExecutionLevel admin
 
-VIProductVersion "1.0.0.0"
+VIProductVersion "0.1.0.0"
 VIAddVersionKey "ProductName" "Bravo Virtual Console"
 VIAddVersionKey "FileDescription" "Bravo Virtual Console installer"
 VIAddVersionKey "CompanyName" "Moron Bytes Game Studio"
-VIAddVersionKey "FileVersion" "1.0.0.0"
+VIAddVersionKey "FileVersion" "0.1.0.0"
 
 !define MUI_ABORTWARNING
 !insertmacro MUI_PAGE_WELCOME
@@ -29,17 +46,17 @@ VIAddVersionKey "FileVersion" "1.0.0.0"
 
 Section "Bravo (required)"
     SetOutPath "$INSTDIR"
-    File "..\Windows\bravo.exe"
-    File "..\Windows\README.txt"
-    File "..\Windows\launcher_preview.png"
-    File "..\Windows\launcher_preview_pl.png"
+    File "${BRAVO_EXE}"
+    File "${BRAVO_README}"
+    File "${BRAVO_DIR}\launcher_preview.png"
+    File "${BRAVO_DIR}\launcher_preview_pl.png"
     SetOutPath "$INSTDIR\assets\branding"
-    File "..\Windows\assets\branding\bravo_text_logo.png"
+    File "${BRAVO_DIR}\assets\branding\bravo_text_logo.png"
     SetOutPath "$INSTDIR\games"
-    File "..\Windows\games\simple_chess.brv"
-    File "..\Windows\games\tiny_garden.brv"
-    File "..\Windows\games\star_dodger.brv"
-    File "..\Windows\games\brick_buster.brv"
+    File "${BRAVO_DIR}\games\simple_chess.brv"
+    File "${BRAVO_DIR}\games\tiny_garden.brv"
+    File "${BRAVO_DIR}\games\star_dodger.brv"
+    File "${BRAVO_DIR}\games\brick_buster.brv"
 
     CreateDirectory "$SMPROGRAMS\Bravo Virtual Console"
     CreateShortcut "$SMPROGRAMS\Bravo Virtual Console\Bravo Virtual Console.lnk" "$INSTDIR\bravo.exe"
@@ -47,7 +64,7 @@ Section "Bravo (required)"
     WriteUninstaller "$INSTDIR\uninstall.exe"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BravoVirtualConsole" "DisplayName" "Bravo Virtual Console"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BravoVirtualConsole" "UninstallString" '"$INSTDIR\uninstall.exe"'
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BravoVirtualConsole" "DisplayVersion" "1.0.0"
+    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BravoVirtualConsole" "DisplayVersion" "0.1.0"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BravoVirtualConsole" "Publisher" "Moron Bytes Game Studio"
 SectionEnd
 

@@ -1,11 +1,10 @@
 #include "game_runner.h"
 #include "framebuffer.h"
+#include "game_loader.h"
 #include "game_library.h"
 #include "input.h"
 #include "library.h"
-#include "package_loader.h"
 #include "palette.h"
-#include "png_loader.h"
 #include "save_store.h"
 #include "sdl_audio.h"
 #include "sdl_window.h"
@@ -14,11 +13,9 @@
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
-#include <fstream>
 #include <iostream>
 #include <map>
 #include <random>
-#include <sstream>
 #include <string>
 #include <vector>
 
@@ -47,16 +44,6 @@ struct AppHost : GameHost {
     return saves->save();
   }
 };
-
-bool endsWith(const std::string& s, const std::string& suf) {
-  return s.size() >= suf.size() && s.compare(s.size() - suf.size(), suf.size(), suf) == 0;
-}
-std::string readFile(const std::string& path) {
-  std::ifstream f(path, std::ios::binary);
-  std::ostringstream ss;
-  ss << f.rdbuf();
-  return ss.str();
-}
 } // namespace
 
 int runGame(const std::string& path) {
@@ -66,12 +53,10 @@ int runGame(const std::string& path) {
   host.fb = &fb;
   host.input = &input;
 
-  GamePackage pkg;
   SdlAudio audio;
   SpriteSheet sheet;
   std::map<std::string, TileMap> tileMaps;
   SaveStore* saveStore = nullptr;
-  std::string scriptSource, scriptName = "src/main.es";
   std::string err;
 
   // Same language as the launcher, so bundled games can speak EN or PL.
@@ -84,60 +69,45 @@ int runGame(const std::string& path) {
     }
   }
 
-  if (endsWith(path, ".brv")) {
-    if (!loadBrvPackage(path, pkg, err)) {
-      std::cerr << "Bravo: " << err << "\n";
-      return 1;
-    }
-    scriptSource = pkg.entrySource;
-    scriptName = pkg.entryPath;
-    fb.clear(kDefaultBg);
+  // A .brv package, a BravoGE project folder or a loose script: all three end
+  // up as the same GamePackage, so the rest of the runtime is shared
+  // (docs/05_ARCHITEKTURA.md: one runtime for standalone games and the
+  // development preview).
+  GameSource src;
+  if (!loadGameSource(path, src, err)) {
+    std::cerr << "Bravo: " << err << "\n";
+    return 1;
+  }
+  const GamePackage& pkg = src.pkg;
+  for (const auto& note : src.notes) std::cout << "Bravo: " << note << "\n";
+  for (const auto& warning : src.warnings) std::cerr << "Bravo: " << warning << "\n";
+  fb.clear(kDefaultBg);
 
-    std::string audioErr;
-    if (audio.init(audioErr)) {
-      host.audio = &audio;
-      for (auto& [name, bytes] : pkg.binaryFiles) {
-        if (endsWith(name, ".wav")) audio.addSound(name.substr(0, name.size() - 4), bytes);
-      }
-    }
-    auto pit = pkg.binaryFiles.find("assets/sprites.png");
-    auto jit = pkg.extraFiles.find("assets/sprites.json");
-    if (pit != pkg.binaryFiles.end() && jit != pkg.extraFiles.end()) {
-      std::string perr;
-      if (decodeIndexedPng(pit->second, sheet, perr) &&
-          loadSpritesJson(jit->second, sheet, perr)) {
-        host.sprites = &sheet;
-      } else {
-        std::cerr << "Bravo: zasoby sprite'ow: " << perr << "\n";
-      }
-    }
-    for (auto& [name, text] : pkg.extraFiles) {
-      if (name.rfind("assets/maps/", 0) == 0 && endsWith(name, ".json")) {
-        TileMap m;
-        std::string merr;
-        if (loadMapJson(text, m, merr)) {
-          std::string id = name.substr(std::string("assets/maps/").size());
-          tileMaps[id.substr(0, id.size() - 5)] = std::move(m);
-        } else {
-          std::cerr << "Bravo: " << merr << "\n";
-        }
-      }
-    }
-    if (!tileMaps.empty()) host.maps = &tileMaps;
-
-    saveStore = new SaveStore("bravo_saves", pkg.id);
-    saveStore->load();
-    host.saves = saveStore;
-  } else {
-    scriptSource = readFile(path);
-    if (scriptSource.empty()) {
-      std::cerr << "Bravo: nie udalo sie wczytac pliku: " << path << "\n";
-      return 1;
-    }
-    scriptName = path;
+  // Sounds are registered even when no audio device opens: play() then finds
+  // the sound (and stays silent) instead of calling it unknown on a PC without
+  // a sound card.
+  std::string audioErr;
+  if (!audio.init(audioErr)) {
+    std::cout << "Bravo: dzwiek niedostepny (" << audioErr << ") - gra bez dzwieku\n";
+  }
+  host.audio = &audio;
+  for (const auto& bad : registerGameSounds(pkg, audio)) {
+    std::cerr << "Bravo: dzwiek \"" << bad << "\": nieprawidlowy plik WAV\n";
   }
 
-  auto ls = loadScript(scriptSource, scriptName, host);
+  std::vector<std::string> assetProblems;
+  attachGameAssets(pkg, host, sheet, tileMaps, assetProblems);
+  for (const auto& problem : assetProblems) std::cerr << "Bravo: " << problem << "\n";
+
+  // Saves live in bravo_saves/<id>/saves.txt. A development run uses its own
+  // slot (dev.<slug>), so it never touches the saves of the exported game.
+  saveStore = new SaveStore("bravo_saves", pkg.id);
+  saveStore->load();
+  host.saves = saveStore;
+
+  // Errors carry the script path the user ran, so BravoGE can jump to the
+  // line whether the game came from a package or a project folder.
+  auto ls = loadScript(pkg.entrySource, pkg.entryPath, host);
   if (!ls.ok) {
     std::cerr << "Bravo: " << ls.error << "\n";
     delete ls.vm;
@@ -159,8 +129,23 @@ int runGame(const std::string& path) {
     delete saveStore;
     return 1;
   }
-  if (!pkg.title.empty()) win.setTitle(pkg.title + " \u2014 Bravo");
+  if (!pkg.title.empty()) {
+    win.setTitle(pkg.title + (src.kind == GameKind::Package ? " \u2014 Bravo"
+                                                            : " \u2014 Bravo (dev)"));
+  }
   std::cout << "Bravo: gra \"" << (pkg.title.empty() ? path : pkg.title) << "\"\n";
+
+  // log() is the developer's own output: show it on stdout (and so in
+  // BravoGE's Log panel) as soon as it is written.
+  size_t logsShown = 0;
+  auto flushLogs = [&] {
+    bool any = false;
+    for (; logsShown < host.logs.size(); ++logsShown) {
+      std::cout << "Bravo: log: " << host.logs[logsShown] << "\n";
+      any = true;
+    }
+    if (any) std::cout.flush();
+  };
 
   auto callFn = [&](const char* name, Value arg) -> bool {
     Value out;
@@ -169,13 +154,21 @@ int runGame(const std::string& path) {
     if (std::string(name) == "update") args.push_back(arg);
     if (!vm->hasFunction(name)) return true;
     if (!vm->callFunction(name, args, out, e)) {
+      flushLogs();
       std::cerr << "Bravo: blad wykonania w " << name << "(): " << e << "\n";
       return false;
     }
+    flushLogs();
     return true;
   };
 
-  if (!callFn("init", Value::nil())) { win.shutdown(); delete vm; delete saveStore; return 1; }
+  if (!callFn("init", Value::nil())) {
+    win.shutdown();
+    audio.shutdown();
+    delete saveStore;
+    delete vm;
+    return 1;
+  }
 
   const double kDt = 1.0 / 60.0;
   auto last = std::chrono::steady_clock::now();
@@ -206,6 +199,7 @@ int runGame(const std::string& path) {
   }
 
   callFn("shutdown", Value::nil());
+  flushLogs();
   win.shutdown();
   audio.shutdown();
   delete saveStore;

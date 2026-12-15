@@ -7,6 +7,7 @@ add_library(bravo_core STATIC
   game_api.cpp
   json.cpp
   package.cpp
+  dev_project.cpp
   save_store.cpp
   assets.cpp
   library.cpp

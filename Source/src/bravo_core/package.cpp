@@ -80,7 +80,8 @@ bool validateManifest(const std::string& manifestText, GamePackage& pkg, std::st
   return true;
 }
 
-bool loadPaletteJson(const std::string& text, Palette& out, std::string& errorOut) {
+bool loadPaletteJson(const std::string& text, Palette& out, std::string& errorOut,
+                     size_t* colorCount) {
   JsonValue root;
   if (!parseJson(text, root, errorOut)) { errorOut = "palette: " + errorOut; return false; }
   const JsonValue* arr = nullptr;
@@ -100,6 +101,7 @@ bool loadPaletteJson(const std::string& text, Palette& out, std::string& errorOu
       return false;
     }
   }
+  if (colorCount) *colorCount = n;
   return true;
 }
 

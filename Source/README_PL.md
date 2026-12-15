@@ -6,6 +6,8 @@ Runtime (emulator) własnej wirtualnej konsoli **Bravo Virtual Console**. Bravo 
 
 > Logo: wrzuć plik graficzny BRAVO do `assets/branding/bravo_text_logo.png` (katalog jest przygotowany; zob. `assets/branding/README.md`).
 
+> **Stan na wydaniu 0.1.0:** aktualny opis (tryb deweloperski `bravo <projekt>` / `--dev`, narzędzia `--check`, `--version`, `--shot`, logi `log()` i zapisy) jest w [README.md](../README.md) w katalogu głównym repozytorium. Poniższe notatki etapowe pochodzą sprzed wydania 0.1.0.
+
 ## Stan projektu
 
 - **Etap 1 – szkielet:** C++17 + CMake + SDL2, `bravo_core` (ekran 160×120, paleta 16 kolorów, tło `#171A21`), okno SDL2 „Bravo — Moron Bytes Game Studio”, skalowanie całkowite bez rozmycia, zamknięcie X/`Esc`. ✅ zbudowane, test `bravo_core_test` przechodzi.

@@ -48,3 +48,18 @@ target_link_libraries(logo_test PRIVATE bravo_platform_sdl bravo_miniz)
 target_compile_definitions(logo_test PRIVATE
   BRAVO_LOGO_PATH="${CMAKE_SOURCE_DIR}/assets/branding/bravo_text_logo.png")
 add_test(NAME logo_test COMMAND logo_test)
+
+# Development mode in bravo_core: bravo.project.json, project discovery around
+# a script, project folder -> GamePackage, dev save slots.
+add_executable(dev_project_test test_dev_project.cpp)
+target_link_libraries(dev_project_test PRIVATE bravo_core)
+add_test(NAME dev_project_test COMMAND dev_project_test)
+
+# User-facing CLI: runs the real bravo.exe for --version, --check and --shot on
+# a .brv, a BravoGE project folder, a script inside it and a loose script.
+add_test(NAME cli_test
+  COMMAND ${CMAKE_COMMAND}
+    -DBRAVO_EXE=$<TARGET_FILE:bravo>
+    -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
+    -DWORK_DIR=${CMAKE_BINARY_DIR}/cli_test
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/cli_smoke.cmake)
