@@ -1,0 +1,28 @@
+{
+  "name": "BRAVO - a tiny fantasy console",
+  "short_name": "BRAVO",
+  "description": "Bravo: 160x120 fantasy console, EasyScript games and the BravoGE editor.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#171A21",
+  "theme_color": "#171A21",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

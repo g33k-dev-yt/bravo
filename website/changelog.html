@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Changelog - Bravo and BravoGE</title>
+<meta name="description" content="Every Bravo and BravoGE release, rendered from the real GitHub release notes.">
+<meta name="theme-color" content="#171A21">
+<link rel="canonical" href="https://bravo-emu.vercel.app/changelog">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:site_name" content="BRAVO">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Changelog - Bravo and BravoGE">
+<meta property="og:description" content="Every Bravo and BravoGE release, rendered from the real GitHub release notes.">
+<meta property="og:url" content="https://bravo-emu.vercel.app/changelog">
+<meta property="og:image" content="https://bravo-emu.vercel.app/assets/og/changelog.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bravo pixel-art preview: changelog">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Changelog - Bravo and BravoGE">
+<meta name="twitter:description" content="Every Bravo and BravoGE release, rendered from the real GitHub release notes.">
+<meta name="twitter:image" content="https://bravo-emu.vercel.app/assets/og/changelog.png">
+<link rel="stylesheet" href="styles.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site">
+  <div class="wrap bar-inner">
+    <a class="brand" href="index.html" aria-label="Bravo home">
+      <img src="assets/logo.png" alt="" width="34" height="34">
+      <span>BRAVO<b>_</b></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a class="opt" href="index.html#games">Games</a>
+      <a class="opt" href="index.html#bravoge">BravoGE</a>
+      <a class="opt" href="index.html#engine">Engine</a>
+      <a class="opt" href="docs.html">Docs</a>
+      <a class="opt" href="changelog.html">Changelog</a>
+      <a href="index.html#download">Download</a>
+      <a href="https://github.com/g33k-dev-yt/bravo" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="wrap page-head">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / Changelog</nav>
+    <h1>Changelog</h1>
+    <p class="sub">Generated from the real GitHub release notes of Bravo and BravoGE
+      every time the site is built. Newest first; every entry links to its release
+      page. Beta builds are pre-releases.</p>
+  </section>
+  <section class="wrap">
+
+    <article class="release" id="v0.2.1-beta">
+      <div class="release-head">
+        <h2>BravoGE 0.2.1 Beta - Scene view workspace, objects, scripts and generated src/main.es</h2><span class="badge pink">Beta - pre-release</span><span class="badge muted">BravoGE</span>
+        <span class="release-meta">2026-12-15 | v0.2.1-beta</span>
+      </div>
+      <div class="release-body">
+        <h2>BravoGE 0.2.1 beta - Unity + PICO-8 workspace and the scene system</h2>
+<p><b>BravoGE - A Moron Bytes Game Studio Product</b></p>
+<p>Version 0.2.1 beta turns the workspace into a Unity / Godot style dock layout drawn in the Bravo pixel-art theme, and adds a real <b>scene system</b>: place objects on the 160x120 screen at exactly 4x (640x480 - the R36S resolution), drag scripts onto them, edit an object in the Inspector, and let BravoGE generate <code>src/main.es</code> for the real Bravo runtime.</p>
+<img src="assets/bravoge/scene.png" alt="BravoGE scene workspace" width="1360" height="830" loading="lazy">
+<h3>Download</h3>
+<table><thead><tr><th>Platform</th><th>File</th><th>Notes</th></tr></thead><tbody><tr><td>Windows x64</td><td><code>BravoGE_Setup_0.2.1.exe</code></td><td><b>Recommended.</b> Installs BravoGE with its bundled Qt libraries into <code>%LOCALAPPDATA%\Programs\BravoGE</code> (no admin prompt), adds Start Menu and optional desktop shortcuts and an uninstaller. Projects, settings and recovery copies are kept on upgrade and uninstall.</td></tr><tr><td>Windows x64</td><td><code>BravoGE_Windows_0.2.1.zip</code></td><td>Portable folder - unzip the <b>whole</b> folder, keep it together, run <code>BravoGE.exe</code>. Qt is bundled; no Qt install needed.</td></tr></tbody></table>
+<p>BravoGE does not bundle <code>bravo.exe</code>: install Bravo (0.1.0 or newer for development mode) or set <code>BRAVO_RUNTIME</code>.</p>
+<h3>What is new</h3>
+<ul><li><b>Workspace layout</b> - top toolbar (Save, Play, Stop, Export), far-left icon rail, left <b>PROJECT / ASSETS</b> dock with OBJECTS and the SCRIPTS shelf, centre tool page, right <b>Inspector</b> dock and bottom <b>PROBLEMS / LOG</b> dock with a console prompt. Everything is square-cornered pixel art in the Bravo palette with hand-drawn pixel icons.</li><li><b>Scene mode</b> - adding an object or a script turns a plain project into a scene project. The hand-written <code>src/main.es</code> is kept as <code>scripts/main_backup.es</code>; BravoGE now generates <code>src/main.es</code> from <code>objects.json</code> + <code>scripts/*.es</code> and writes all three on Save.</li><li><b>Scene view</b> - 160x120 screen at exactly 4x, 4/8 px grid, object sprites, selection border and handles, drag to move (Shift snaps to 8 px), drop highlight when a script is dragged over the stage.</li><li><b>Objects and Inspector</b> - add, remove, rename (validated, unique), change sprite, x/y, <code>draw_sprite</code>, attach / detach scripts.</li><li><b>Scripts</b> - five built-in presets (Player, Enemy, Coin, Platform, Bouncer) and custom scripts in <code>scripts/&lt;id&gt;.es</code>. Drag onto an object or use Attach. Each instance is rewritten per object (<code>o1_x</code>, <code>o1_mover_speed</code>, ...) so two objects can share a script without sharing state.</li><li><b>Generated script and Code tool</b> - <code>src/main.es</code> is read-only in scene mode; custom scripts are editable and presets are read-only. <b>Show src/main.es</b> jumps back to the generated script.</li><li><b>Console prompt</b> - <code>help</code>, <code>run</code>/<code>play</code>, <code>stop</code>, <code>save</code>, <code>export</code>, <code>clear</code>, <code>version</code>, <code>scene</code>, <code>scripts</code>, <code>ls</code>, <code>cat &lt;file&gt;</code>.</li><li><b>Branding</b> - new pixel-art logo, wordmark and Easy-Code mark generated by <code>tools/make_branding.py</code>.</li></ul>
+<h3>Still planned</h3>
+<p>Rooms, UI and 3D stay disabled in the tool rail under SOON with <code>Planned - ...</code> tooltips. Nothing pretends to work.</p>
+<h3>Existing 0.2.0 features</h3>
+<p>Projects, saving guards, the EasyScript editor with live checks, preview in the real Bravo runtime, <code>.brv</code> export, sprite/palette editor, tile map editor, WAV import and autosave/recovery are all still there.</p>
+<h3>Under the hood</h3>
+<ul><li>New scene core (<code>scene.h/.cpp</code>) with 32 unit tests (<code>test_scene</code>).</li><li>New widgets: <code>SceneView</code>, <code>ProjectPanel</code>, <code>InspectorPanel</code>, pixel icon set.</li><li>New UI suite <code>test_scene_ui</code> driving the real workspace offscreen.</li><li>All eleven CTest suites pass.</li></ul>
+        <p class="release-assets">Downloads: <a href="https://github.com/g33k-dev-yt/bravoge/releases/download/v0.2.1-beta/BravoGE_Setup_0.2.1.exe" target="_blank" rel="noopener">BravoGE_Setup_0.2.1.exe (~ 27.4 MB)</a><a href="https://github.com/g33k-dev-yt/bravoge/releases/download/v0.2.1-beta/BravoGE_Windows_0.2.1.zip" target="_blank" rel="noopener">BravoGE_Windows_0.2.1.zip (~ 30.6 MB)</a></p>
+        <p class="release-assets"><a href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.2.1-beta" target="_blank" rel="noopener">Release page on GitHub &gt;&gt;</a></p>
+      </div>
+    </article>
+    <article class="release" id="v0.2.0">
+      <div class="release-head">
+        <h2>BravoGE 0.2.0 Beta - Export, sprites, maps, audio and autosave</h2><span class="badge pink">Beta - pre-release</span><span class="badge muted">BravoGE</span>
+        <span class="release-meta">2026-12-15 | v0.2.0</span>
+      </div>
+      <div class="release-body">
+        <h2>BravoGE - 0.2.0 (Stages 4-6): export, sprites, maps, audio and autosave</h2>
+<p><b>BravoGE - A Moron Bytes Game Studio Product</b></p>
+<p>Version 0.2.0 completes the 2D workflow of the roadmap. BravoGE can now validate a project and build a <code>.brv</code> package that standalone Bravo runs, edit the palette and pixel sprites, lay out tile maps with a whole-map preview, import WAV sounds and keep unsaved work safe with autosave and recovery. Windows, C++17, CMake and Qt 6 Widgets.</p>
+<h3>Download</h3>
+<table><thead><tr><th>Platform</th><th>File</th><th>Notes</th></tr></thead><tbody><tr><td>Windows x64</td><td><code>BravoGE_Setup_0.2.0.exe</code></td><td><b>Recommended.</b> Installs BravoGE with its bundled Qt libraries into <code>%LOCALAPPDATA%\Programs\BravoGE</code> (no admin prompt), adds Start Menu and optional desktop shortcuts and an uninstaller. Your project folders and settings are kept on upgrade and uninstall.</td></tr><tr><td>Windows x64</td><td><code>BravoGE_Windows_0.2.0.zip</code></td><td>Portable folder - unzip the <b>whole</b> folder, keep it together, run <code>BravoGE.exe</code>. Qt is bundled; no Qt install needed.</td></tr></tbody></table>
+<p>Do not run <code>BravoGE.exe</code> straight from the ZIP window or copy the exe by itself: it needs the Qt DLLs that sit next to it and Windows then reports <i>Qt6Widgets.dll was not found</i>. Use the installer, or unzip the whole folder.</p>
+<p>The packages include <code>vc_redist.x64.exe</code> for machines that do not have the MSVC runtime yet; run it once if Windows asks for it. They do <b>not</b> bundle <code>bravo.exe</code>: install Bravo 0.1.0 or newer (or set <code>BRAVO_RUNTIME</code> to the full path of a <code>bravo.exe</code>).</p>
+<h3>What is new in 0.2.0</h3>
+<h4>Stage 4 - Validation and <code>.brv</code> export</h4>
+<ul><li><b>Export</b> (<code>Ctrl+E</code>, the top-bar button or <b>Run &gt; Export .brv...</b>) saves all unsaved work first, validates the project and writes <code>exports/&lt;slug&gt;.brv</code> atomically. Exporting the same project twice gives byte-identical packages.</li><li><b>Validation</b> runs before anything is written: errors refuse the export and leave an existing package untouched; warnings never block. Every problem is listed in the <b>Log</b> as <code>ERROR  &lt;file&gt;: &lt;message&gt;</code> / <code>WARNING  ...</code>, the <b>Export status</b> label says <i>Export refused: N error(s) - see Log</i>, and a message box names the first errors.</li><li><b>What is checked</b>: manifest fields, the palette (2..256 <code>#RRGGBB</code> colours, inside the 256-colour limit), the entry script (empty, non-ASCII, unclosed strings, unbalanced brackets), <code>assets/sprites.png</code> (8-bit indexed PNG whose indices fit the palette), <code>assets/sprites.json</code> (valid names, rectangles inside the sheet), every map (8x8 tiles, dimensions, cell count, tile names that exist on the sheet) and every sound (PCM WAV, 8 or 16 bit, complete file). Archive limits match Bravo&#x27;s ZIP reader.</li><li><b>What is written</b>: a plain ZIP with no parent folder - <code>manifest.json</code> (<code>format_version</code> 1, <code>api_version</code> 1, id <code>bravoge.&lt;slug&gt;</code>, title, entry, 160x120 screen, palette, optional <code>instr_limit</code>), <code>src/main.es</code>, the palette, the sprite sheet and <code>sprites.json</code>, the maps and the sounds. The member name without <code>.wav</code> is the <code>play()</code> id, e.g. <code>play(&quot;assets/audio/win&quot;)</code>.</li><li>The top bar always says where the package stands: <i>Export: not built yet</i>, the built file and size, <i>Export out of date - export again (Ctrl+E)</i> after any edit, or the failure state. Nothing pretends an old package is current.</li></ul>
+<h4>Stage 5 - Sprites and palette</h4>
+<img src="assets/bravoge/sprites.png" alt="BravoGE sprites tool" width="1360" height="830" loading="lazy">
+<ul><li><b>Palette always on screen</b>: all 16 default colours are visible in two rows of eight without opening a window; larger palettes scroll inside the same box. The selected colour is spelled out (<code>Selected colour: 3 #FF5C8D</code>, with <code>(transparent)</code> for the transparent index) and each swatch&#x27;s tooltip gives its number and hex value - colour never carries meaning alone.</li><li><b>Pixel canvas</b> with a subtle grid, an outline around the selected sprite and the other sprites dimmed. Tools: <b>Pencil</b> (<code>P</code>), <b>Eraser</b> (<code>E</code>, paints the transparent index), <b>Fill</b> (<code>F</code>, flood fill kept inside the selected sprite) and <b>Picker</b> (<code>I</code>). Right-click erases.</li><li><b>Selection boundaries</b>: drawing is limited to the selected sprite&#x27;s rectangle, so editing one sprite never changes a neighbour or another asset.</li><li><b>Sprite list</b> (<code>hero  -  8x8 at 0,0</code>): <b>New...</b> adds an 8x8 sprite (the sheet grows to the right), <b>Rename...</b> and <b>Remove</b> work on the name. Invalid or duplicate names are refused with a reason.</li><li><b>Undo / Redo</b> (<code>Ctrl+Z</code> / <code>Ctrl+Y</code>) cover pixel changes, palette edits and added, renamed or removed sprites, with a visible <i>Undo: N | Redo: M</i> count.</li><li><b>Zoom</b> (<code>-</code>, <code>+</code>, <code>Fit</code>, <code>Ctrl</code> + mouse wheel) and a status line naming the selected sprite, tool and colour.</li><li><b>Save sprites</b> writes an 8-bit indexed <code>assets/sprites.png</code> using the project palette and <code>assets/sprites.json</code> (<code>sheet</code>, <code>transparent_index</code>, <code>sprites{name:{x,y,w,h}}</code>). A new sprite appears in the Map tool&#x27;s tile picker at once.</li><li><b>Edit colour...</b> changes the RGB of the selected palette slot; the swatch, label, canvas and map tiles update immediately, and the edit is undoable.</li></ul>
+<h4>Stage 6 - Maps, WAV import, autosave and recovery</h4>
+<ul><li><b>Map editor</b> for <code>assets/maps/*.json</code>, built from 8x8 tiles on the project sprite sheet. The <b>tile picker</b> lists <i>Erase (empty cell)</i> plus every sprite with its icon and size and names the selected tile beneath it (<code>Selected tile: &quot;gem&quot; (8x8)</code>). Unknown tile names are refused with a reason.</li><li><b>Canvas and whole-map preview</b>: one square per tile with a subtle grid, left click paints, right click erases. A whole-map preview is always visible next to the map size in tiles, cells and pixels; unknown sprite names in a hand-edited map are drawn with a red tint and <code>?</code>.</li><li><b>Map list</b>: <b>New map...</b> (name, file name, size 1..64 tiles per side), <b>Resize...</b> (keeps overlapping cells, blanks new ones), <b>Delete map...</b> (asks first), <b>Save map</b>. Switching maps with unsaved changes asks <b>Save / Discard / Cancel</b>. Painting and resizing are undoable.</li><li>A map file that cannot be read is reported in the Log with its file name; the other maps still open.</li><li><b>Audio</b> imports WAV files into <code>assets/audio/&lt;name&gt;.wav</code> (sound names: letters, digits, <code>_</code>, <code>-</code>). Each sound is listed with its id, validity, format (rate, channels, bits), size and the exact call to use, e.g. <code>play(&quot;assets/audio/win&quot;)</code>. Import copies the file, validates it first and refuses an existing name, an invalid name or a non-PCM WAV with a reason. <b>Remove sound</b> asks first.</li></ul>
+<ul><li><b>Autosave and recovery</b>: 20 seconds after work becomes unsaved and every 20 seconds while it stays unsaved, BravoGE writes <code>.bravoge/recovery.json</code> inside the project folder. It holds the script, the dirty sprite sheet and palette and the dirty maps, and <b>never replaces the saved project files</b>.</li><li>Opening a project whose recovery copy differs from disk shows <b>Recover Unsaved Work?</b> naming what differs (<code>src/main.es</code>, <code>sprites</code>, <code>palette</code>, <code>maps/&lt;name&gt;</code>): <b>Recover</b> puts the unsaved work back in the editors in memory and marks the project dirty; <b>Discard</b> removes the copy. A stale or unreadable copy is removed silently or logged and removed. Saving drops it.</li><li><b>Save</b> (<code>Ctrl+S</code>) writes <code>src/main.es</code>, then the changed sprites and palette, the current map and the manifest, using <code>QSaveFile</code> throughout. Unsaved work in any tool counts together and shows as <code>*</code> in the title bar.</li></ul>
+<h3>Still planned (not in this version)</h3>
+<ul><li>Rooms, UI and 3D - later; they stay disabled in the tool rail with <code>Planned</code> tooltips and are named as planned in the start screen footer and the About dialog.</li></ul>
+<p>BravoGE is <b>not</b> a runtime and does not ship its own EasyScript interpreter. The R36S handheld is supported by the Bravo runtime only, never by BravoGE.</p>
+<h3>Checks run for this release</h3>
+<ul><li>Debug build with MSVC 14.52 + Qt 6.8.3 (Ninja); CTest <b>9/9 suites passed</b>: <code>test_project</code> 27, <code>test_lint</code> 11, <code>test_theme</code> 6, <code>test_preview</code> 14, <code>test_assets</code> 41, <code>test_export</code> 29 (+1 opt-in skipped), <code>test_recovery</code> 13, <code>test_highlighter</code> 9, <code>test_ui</code> 28 (+1 opt-in skipped), 0 failed.</li><li><b>End-to-end with the real standalone Bravo 0.1.0 runtime</b> (<code>BRAVO_RUNTIME</code> set; <code>bravo.exe</code> built from the Bravo source at <code>Bravo\Source\build\src\bravo_app\bravo.exe</code>): <code>test_export realBravoAcceptsExportedPackages</code> passed - <code>bravo --check</code> and <code>bravo --shot</code> accept and render both the starter project and a game with edited sprites, a map and a sound. <code>test_ui realRuntimeAcceptsUiEditedExport</code> passed - a project edited only through the window (paint a sprite, add a sprite, create and paint a map, import a WAV, edit the script) was exported with <code>Ctrl+E</code> and accepted and rendered by Bravo.</li><li>Screenshots in <code>docs/screenshots/</code> (start, workspace, sprites, maps, audio, about) rendered offscreen from the real widgets by <code>tools/screenshot.cpp</code>.</li><li>The packaged portable exe launches from <code>dist/BravoGE/</code> with Qt removed from <code>PATH</code>; exe metadata reports FileVersion/ProductVersion <code>0.2.0</code>, Company <code>Moron Bytes Game Studio</code>, Description <code>BravoGE - A Moron Bytes Game Studio Product</code>. The zip has 31 entries under a single <code>BravoGE/</code> folder.</li></ul>
+<h3>Links</h3>
+<ul><li>Source: &lt;https://github.com/g33k-dev-yt/bravoge&gt;</li><li>Bravo console: &lt;https://bravo-emu.vercel.app&gt;</li></ul>
+<hr>
+<p>BravoGE - A Moron Bytes Game Studio Product - Moron Bytes Game Studio</p>
+        <p class="release-assets">Downloads: <a href="https://github.com/g33k-dev-yt/bravoge/releases/download/v0.2.0/BravoGE_Setup_0.2.0.exe" target="_blank" rel="noopener">BravoGE_Setup_0.2.0.exe (~ 27.3 MB)</a><a href="https://github.com/g33k-dev-yt/bravoge/releases/download/v0.2.0/BravoGE_Windows_0.2.0.zip" target="_blank" rel="noopener">BravoGE_Windows_0.2.0.zip (~ 30.5 MB)</a></p>
+        <p class="release-assets"><a href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.2.0" target="_blank" rel="noopener">Release page on GitHub &gt;&gt;</a></p>
+      </div>
+    </article>
+    <article class="release" id="v0.1.0">
+      <div class="release-head">
+        <h2>Bravo 0.1.0 Beta - development mode for BravoGE, validation and CLI tools</h2><span class="badge pink">Beta - pre-release</span><span class="badge muted">Bravo</span>
+        <span class="release-meta">2026-12-15 | v0.1.0</span>
+      </div>
+      <div class="release-body">
+        <h2>Bravo Virtual Console - 0.1.0</h2>
+<p>A tiny fantasy console: <b>160x120</b>, <b>256 colors</b>, games written in <b>EasyScript</b> and shipped as <code>.brv</code> packages. Version 0.1.0 adds the development mode for <b>BravoGE</b> projects and the command-line checks that make the runtime usable from an editor, a script or CI.</p>
+<p>Website: &lt;https://bravo-emu.vercel.app&gt;</p>
+<h3>Downloads</h3>
+<table><thead><tr><th>Platform</th><th>File</th><th>Notes</th></tr></thead><tbody><tr><td>Windows</td><td><code>Bravo_Setup_0.1.0.exe</code></td><td>Installer, shortcuts, keeps saves on uninstall</td></tr><tr><td>Windows</td><td><code>Bravo_Windows_portable_0.1.0.zip</code></td><td>No install needed</td></tr><tr><td>R36S</td><td><code>Bravo_R36S_0.1.0.zip</code></td><td>ARM64 build of 0.1.0; see <code>INSTALL_R36S.md</code> inside</td></tr><tr><td>Source</td><td><code>Bravo_Source_0.1.0.zip</code></td><td>C++17 - CMake - SDL2</td></tr></tbody></table>
+<p>All four are in <code>releases/0.1.0/</code> in this repository and attached to the GitHub release <code>v0.1.0</code>.</p>
+<h3>What&#x27;s new in 0.1.0</h3>
+<h4>Development mode: run a BravoGE project folder directly</h4>
+<p>No <code>.brv</code> export needed while working on a game:</p>
+<pre>bravo path\to\project            :: folder with bravo.project.json
+bravo path\to\project\src\main.es  :: a script inside the project
+bravo --dev path\to\project      :: the same, stated explicitly</pre>
+<ul><li>Bravo walks up from the script (up to eight parent folders) to the nearest <code>bravo.project.json</code>, validates the manifest (format <code>bravoge-project</code>, version 1, safe entry / palette / sprite paths) and turns the project into the **same in-memory <code>GamePackage</code>** a <code>.brv</code> produces. The VM, the GameAPI, the renderer and the screen do not know where the game came from.</li><li>Read from the project: palette (<code>assets.palette</code>, default <code>assets/palette.json</code>), sprite sheet (<code>assets/sprites.png</code> + <code>assets/sprites.json</code>), tile maps (<code>assets/maps/*.json</code>), sounds (<code>assets/audio/**/*.wav</code>, recursive, member names relative to the project root - <code>play(&quot;assets/audio/win&quot;)</code> works exactly as in a package).</li><li>Saves always go to <code>bravo_saves/&lt;id&gt;/saves.txt</code> in the Bravo data folder. A development run uses its own slot **<code>dev.&lt;slug&gt;</code>**, so it never touches the saves of the exported game. A loose <code>.es</code> outside any project gets <code>dev.loose-&lt;stem&gt;-&lt;hash&gt;</code> (stable FNV-1a hash of its path).</li><li>A folder without <code>bravo.project.json</code> is reported as an error; an invalid manifest or palette names the file; a missing palette, a half sprite pair or an unreadable asset becomes a warning on stderr and the game still starts.</li><li>The window title ends with <code>- Bravo (dev)</code> for project and loose runs (<code>&lt;title&gt; - Bravo</code> for <code>.brv</code> packages).</li><li>Diagnostics on stdout (and therefore in BravoGE&#x27;s Log tab): <code>Bravo: tryb deweloperski: projekt &quot;&lt;name&gt;&quot; (&lt;folder&gt;)</code>, <code>Bravo: paleta: N kolorow (...)</code>, <code>Bravo: sprite&#x27;y: ...</code>, <code>Bravo: mapy: N</code>, <code>Bravo: dzwieki: N</code>, <code>Bravo: zapisy: bravo_saves/&lt;id&gt;/saves.txt</code>.</li></ul>
+<h4><code>--check</code>: validate without opening a window</h4>
+<pre>bravo --check game.brv
+bravo --check path\to\project
+bravo --check path\to\project\src\main.es
+bravo --check loose.es</pre>
+<p>Checks the package / project structure, palette, sprite sheet, tile maps, WAV files (parsed without an audio device) and the EasyScript itself (lexer, parser, top-level code). Exit code <b>0</b> = ready to run, <b>1</b> = at least one problem. Located errors keep the runtime format the editor already understands:</p>
+<pre>Bravo: C:\Games\space\src\main.es:3:9 - nieznany znak &#x27;?&#x27;</pre>
+<p>and a failed check ends with <code>Bravo: sprawdzono &quot;&lt;title&gt;&quot; - N problem(ow)</code> (a clean one with <code>brak bledow, gra gotowa do uruchomienia</code>). <code>--check</code> never writes save files.</p>
+<h4><code>--version</code></h4>
+<p><code>bravo --version</code> (or <code>-v</code>) prints <code>Bravo 0.1.0 - A Moron Bytes Game Studio Product</code>.</p>
+<h4>Runtime behaviour</h4>
+<ul><li><code>log(&quot;...&quot;)</code> lines are now printed <b>live</b> to stdout as <code>Bravo: log: &lt;text&gt;</code>, so BravoGE shows them in the Log tab while the game runs (also in <code>--check</code> and <code>--shot</code>).</li><li>Sound slots are registered even when no audio device opens (<code>Bravo: dzwiek niedostepny (...) - gra bez dzwieku</code> on stdout): <code>play()</code> finds its sound and stays silent instead of reporting an unknown sound. A bad WAV file is reported per member: <code>Bravo: dzwiek &quot;&lt;member&gt;&quot;: nieprawidlowy plik WAV</code>.</li><li>The framebuffer is cleared to the palette&#x27;s index 0 for every kind of game; a loose script now also gets a save store; sprite and map problems are reported on stderr with the member name.</li><li><b>Windows executable:</b> <code>bravo.exe</code> is a console-subsystem program, so <code>--check</code>, <code>--version</code> and <code>--shot</code> print straight to the shell and return a real exit code (scriptable, pipe-friendly). When the launcher or a game is started by double-clicking, Bravo hides the console window Windows gave it and shows only the game; a console shared with a terminal is left alone.</li><li><code>--shot out.ppm &lt;game&gt; [--steps=N]</code> accepts a <code>.brv</code>, a project folder or a loose script, with sprites, maps and palette attached.</li></ul>
+<h3>BravoGE 0.1.0</h3>
+<p>Released the same day: <b>BravoGE - A Moron Bytes Game Studio Product</b> 0.1.0 with the EasyScript editor (syntax colouring, smart indentation, Ctrl+/ comments) and live preview in the real Bravo runtime (Run / Stop, Log and Problems). Its preview uses the development mode described above. &lt;https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.1.0&gt;</p>
+<h3>What&#x27;s in the box (unchanged games)</h3>
+<ul><li><b>Simple Chess</b> - full rules (castling, en passant, promotion), three bot levels built on negamax + alpha-beta + quiescence search, 2-player and bot-vs-bot modes.</li><li><b>Tiny Garden</b>, <b>Star Dodger</b>, <b>Brick Buster</b> - small bilingual games.</li><li>Launcher with cover grid, collections, search, playtime tracking and keyboard / mouse / gamepad input. English and Polish UI everywhere.</li></ul>
+<h3>Checks run for this release</h3>
+<ul><li>Windows build (LLVM-MinGW, Ninja, Release): CTest <b>13/13 suites pass</b>, including the new <code>dev_project_test</code> (manifest validation, project discovery around a script, project folder -&gt; <code>GamePackage</code>, dev save slots) and <code>cli_test</code>, which runs the real <code>bravo.exe</code> for <code>--version</code>, <code>--check</code> and <code>--shot</code> on a <code>.brv</code>, a project folder, a script inside it and a loose script, plus the error paths (missing manifest, missing file, broken script with file:line:column, bad WAV).</li><li>R36S ARM64 cross-build (<code>aarch64-linux-gnu-g++</code>): the same <b>13/13 suites pass</b> under <code>qemu-aarch64</code>.</li><li>Headless comparison: a project folder in development mode and the same files packed as <code>.brv</code> give <b>pixel-identical frames</b> for Tiny Garden, Star Dodger and Brick Buster (palette, sprite sheet and tile map included).</li><li>A real run (headless SDL drivers) of a loose script printed <code>Bravo: log: ...</code> live and wrote <code>bravo_saves/dev.loose-.../saves.txt</code>; <code>--check</code> and <code>--shot</code> wrote no save files.</li></ul>
+<p>Known limits: R36S performance and controls are still verified under qemu, not on physical hardware.</p>
+<h3>Notes</h3>
+<ul><li>Saves live in <code>bravo_saves\</code> and launcher settings in <code>bravo_data\launcher_state.json</code>, both next to the executable.</li><li>A game can declare its own per-frame instruction budget in <code>manifest.json</code> (<code>&quot;instr_limit&quot;</code>); Simple Chess uses 12,000,000 so the search never hits the console&#x27;s default safety cap.</li></ul>
+        <p class="release-assets">Downloads: <a href="https://github.com/g33k-dev-yt/bravo/releases/download/v0.1.0/Bravo_R36S_0.1.0.zip" target="_blank" rel="noopener">Bravo_R36S_0.1.0.zip (~ 1.1 MB)</a><a href="https://github.com/g33k-dev-yt/bravo/releases/download/v0.1.0/Bravo_Setup_0.1.0.exe" target="_blank" rel="noopener">Bravo_Setup_0.1.0.exe (~ 1.0 MB)</a><a href="https://github.com/g33k-dev-yt/bravo/releases/download/v0.1.0/Bravo_Source_0.1.0.zip" target="_blank" rel="noopener">Bravo_Source_0.1.0.zip (~ 243 KB)</a><a href="https://github.com/g33k-dev-yt/bravo/releases/download/v0.1.0/Bravo_Windows_portable_0.1.0.zip" target="_blank" rel="noopener">Bravo_Windows_portable_0.1.0.zip (~ 1.2 MB)</a></p>
+        <p class="release-assets"><a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v0.1.0" target="_blank" rel="noopener">Release page on GitHub &gt;&gt;</a></p>
+      </div>
+    </article>
+    <article class="release" id="v0.1.0">
+      <div class="release-head">
+        <h2>BravoGE 0.1.0 Beta - EasyScript editor and live preview in the Bravo runtime</h2><span class="badge pink">Beta - pre-release</span><span class="badge muted">BravoGE</span>
+        <span class="release-meta">2026-12-15 | v0.1.0</span>
+      </div>
+      <div class="release-body">
+        <h2>BravoGE - 0.1.0 (Stages 2-3): the EasyScript editor and live preview</h2>
+<p><b>BravoGE - A Moron Bytes Game Studio Product</b></p>
+<p>Version 0.1.0 builds on the first release (beta 1.0.0, Stage 1) and adds the two stages that make BravoGE usable for writing and running a game: a real EasyScript editor and a preview that runs the game in the **same Bravo runtime that plays <code>.brv</code> packages**. Windows, C++17, CMake and Qt 6 Widgets.</p>
+<h3>Download</h3>
+<table><thead><tr><th>Platform</th><th>File</th><th>Notes</th></tr></thead><tbody><tr><td>Windows x64</td><td><code>BravoGE_Windows_0.1.0.zip</code></td><td>Portable folder - unzip, keep it together, run <code>BravoGE.exe</code>. Qt is bundled; no Qt install needed.</td></tr></tbody></table>
+<p>The zip includes <code>vc_redist.x64.exe</code> for machines that do not have the MSVC runtime yet; run it once if Windows asks for it. It does <b>not</b> bundle <code>bravo.exe</code>: install Bravo 0.1.0 or newer (or set <code>BRAVO_RUNTIME</code> to the full path of a <code>bravo.exe</code>).</p>
+<h3>What is new in 0.1.0</h3>
+<h4>Stage 2 - EasyScript editor</h4>
+<ul><li><b>Syntax colouring</b> driven by the Bravo lexer&#x27;s own keyword and built-in lists (the tests compare them against Bravo&#x27;s source): keywords pink demi-bold, literals and numbers warm, built-in functions and the name after <code>function</code> lime, strings green, comments muted italic. An unterminated string is marked red with a wavy underline; user-defined function calls stay plain so the editor never claims a name is built in when Bravo would disagree.</li><li><b>Smart indentation</b>: Enter keeps the indentation and adds 4 spaces after <code>{</code>; if the text after the caret begins with <code>}</code>, Enter moves that brace to its own line first. Tab inserts 4 spaces. Typing <code>}</code> on an indentation-only line outdents it one level.</li><li><b>Ctrl+/</b> toggles <code># </code> comments on the selected lines, keeping indentation.</li><li><b>Cursor position</b> (<code>Ln X, Col Y</code>) in the editor bar.</li><li>Shortcuts: <code>Ctrl+N</code>, <code>Ctrl+O</code>, <code>Ctrl+S</code>, <code>Ctrl+Z</code> / <code>Ctrl+Y</code>, <code>Ctrl+/</code>, <code>F5</code>, <code>Shift+F5</code>.</li></ul>
+<h4>Stage 3 - Preview in the real Bravo runtime</h4>
+<ul><li><b>Run</b> (<code>F5</code>) saves unsaved edits first, then starts <code>bravo.exe</code> on <code>src/main.es</code> with the project folder as the working directory. <b>Stop</b> (<code>Shift+F5</code>) asks the runtime to close and kills it after a second if it does not. Both are also in the new <b>Run</b> menu.</li><li><b>Runtime discovery</b>: <code>BRAVO_RUNTIME</code> or <code>BRAVO_EXE</code> (an explicit override is authoritative - a bad path is reported, never silently replaced), then <code>bravo.exe</code> / <code>Bravo.exe</code> next to <code>BravoGE.exe</code> or in <code>runtime/</code>, then the standard install folders (<code>%ProgramFiles%\Bravo</code>, <code>%LOCALAPPDATA%\Programs\ Bravo</code>), then <code>bravo.exe</code> on <code>PATH</code>. If nothing is found, the Log lists every path that was tried.</li><li><b>Log and error capture</b>: Bravo&#x27;s stdout goes to the <b>Log</b> tab. Its error lines (<code>Bravo: &lt;file&gt;:&lt;line&gt;:&lt;col&gt; - &lt;message&gt;</code> and <code>Bravo: blad wykonania w &lt;fn&gt;(): &lt;file&gt;:&lt;line&gt;:&lt;col&gt; - &lt;message&gt;</code>) become clickable rows in <b>Problems</b> next to the live checks, with line and column; clicking one jumps there.</li><li><b>Clear states</b>: the top bar shows <i>Preview: not started (F5)</i>, <i>starting...</i>, <i>running</i>, <i>stopping...</i>, <i>stopped</i>, <i>stopped with errors</i>, <i>unavailable - see Log</i>, and <i>Preview out of date - run again (F5)</i> after editing the script following a preview. Runtime findings are dropped on the next edit because they describe the old text. Closing the project, switching projects or closing BravoGE stops a running preview.</li><li><b>Development mode</b>: Bravo 0.1.0 and newer recognise that the script is inside a BravoGE project folder and use the project&#x27;s palette, sprites, maps and sounds plus an isolated <code>dev.&lt;slug&gt;</code> save slot - no <code>.brv</code> export needed to see the game as the project describes it.</li></ul>
+<h3>Still planned (not in this version)</h3>
+<ul><li>Stage 4 - validation and <code>.brv</code> export (Export is disabled and labelled <i>planned</i>).</li><li>Stage 5 - sprite and palette editor.</li><li>Stage 6 - map editor, WAV import, autosave and recovery.</li><li>Rooms, UI and 3D - later; the first version is a 2D console.</li></ul>
+<p>BravoGE is <b>not</b> a runtime and does not ship its own EasyScript interpreter. The R36S handheld is supported by the Bravo runtime only, never by BravoGE.</p>
+<h3>Checks run for this release</h3>
+<ul><li>Debug build with MSVC 14.52 + Qt 6.8.3 (Ninja); CTest <b>6/6 suites passed</b>: <code>test_project</code> 27, <code>test_lint</code> 11, <code>test_theme</code> 6, <code>test_preview</code> 14, <code>test_highlighter</code> 9, <code>test_ui</code> 21 (0 failed). <code>test_ui</code> drives Run and Stop through <code>tests/fake_bravo.cpp</code> and includes one test against the installed Bravo runtime (<code>C:\Program Files\Bravo\bravo.exe</code>), which passed.</li><li>Screenshots in <code>docs/screenshots/</code> rendered offscreen from the real widgets by <code>tools/screenshot.cpp</code>.</li><li>The packaged portable exe launches from <code>dist/BravoGE/</code> with Qt removed from <code>PATH</code>; exe version metadata reports <code>0.1.0</code>.</li></ul>
+<h3>Links</h3>
+<ul><li>Source: &lt;https://github.com/g33k-dev-yt/bravoge&gt;</li><li>Bravo console: &lt;https://bravo-emu.vercel.app&gt;</li></ul>
+<hr>
+<p>BravoGE - A Moron Bytes Game Studio Product - Moron Bytes Game Studio</p>
+        <p class="release-assets">Downloads: <a href="https://github.com/g33k-dev-yt/bravoge/releases/download/v0.1.0/BravoGE_Windows_0.1.0.zip" target="_blank" rel="noopener">BravoGE_Windows_0.1.0.zip (~ 30.4 MB)</a></p>
+        <p class="release-assets"><a href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.1.0" target="_blank" rel="noopener">Release page on GitHub &gt;&gt;</a></p>
+      </div>
+    </article>
+    <article class="release" id="v1.0.0-beta">
+      <div class="release-head">
+        <h2>BravoGE Beta 1.0.0 - Stage 1</h2><span class="badge pink">Beta - pre-release</span><span class="badge muted">BravoGE</span>
+        <span class="release-meta">2026-12-15 | v1.0.0-beta</span>
+      </div>
+      <div class="release-body">
+        <h2>BravoGE - beta 1.0.0 (Stage 1)</h2>
+<p><b>BravoGE - A Moron Bytes Game Studio Product</b></p>
+<p>The first release of BravoGE: a desktop project manager and editor for games made for the Bravo virtual console. Windows, C++17, CMake and Qt 6 Widgets.</p>
+<h3>Download</h3>
+<table><thead><tr><th>Platform</th><th>File</th><th>Notes</th></tr></thead><tbody><tr><td>Windows x64</td><td><code>BravoGE_Windows_beta_1.0.0.zip</code></td><td>Portable folder - unzip, keep it together, run <code>BravoGE.exe</code>. Qt is bundled; no Qt install needed.</td></tr></tbody></table>
+<p>The zip includes <code>vc_redist.x64.exe</code> for machines that do not have the MSVC runtime yet; run it once if Windows asks for it.</p>
+<h3>What is in this release</h3>
+<ul><li><b>Start screen</b> with New Game, Open Project and Recent Projects. The headline reads <i>&quot;Run your game anytime.&quot;</i> and a visible note says that preview is planned.</li><li><b>New Game</b> asks for a name and a folder and creates only inside that folder: <code>bravo.project.json</code>, <code>src/main.es</code>, <code>assets/palette.json</code> (16 default colours, 1..256 allowed), <code>assets/sprites/</code>, <code>exports/</code> and a short project <code>README.md</code>. Existing files are never overwritten - the dialog names the files that are in the way.</li><li><b>Open Project</b> validates the manifest (<code>format</code>, <code>format_version</code>, entry path, palette, paths that would leave the project folder). A broken project shows an error and keeps the current one open.</li><li><b>Save</b> writes the script, manifest and palette atomically (<code>QSaveFile</code>). Unsaved edits show as <code>*</code> in the title; closing or switching projects asks <b>Save / Discard / Cancel</b>. Cancel aborts, a failed save keeps the window open.</li><li><b>Workspace</b> with a top bar (Save, Run, Stop, Export), a left tool rail (Code active; Sprites, Map, Audio, Rooms, UI and 3D disabled with <code>Planned</code> tooltips), a code editor with line numbers and a highlighted current line, and the bottom <b>Errors &amp; Log</b> panel.</li><li><b>Live EasyScript checks</b> while typing: non-ASCII characters, unclosed or extra brackets, unclosed strings, and unknown function calls with a &quot;Did you mean ...?&quot; suggestion built from Bravo&#x27;s real built-in list. This is a conservative helper, not a parser - the Bravo runtime stays the judge.</li><li><b>Branding</b> throughout: window title, About dialog, Windows resource metadata and start screen carry <i>BravoGE - A Moron Bytes Game Studio Product</i> by <i>Moron Bytes Game Studio</i>. The icon is a pixel &quot;B&quot; with the Bravo lime spine and a pink editor caret.</li></ul>
+<img src="assets/bravoge/start.png" alt="BravoGE start screen" width="1360" height="830" loading="lazy">
+<h3>What is not in this release</h3>
+<p>BravoGE is <b>not</b> a runtime and does not ship its own EasyScript interpreter. Run, Stop and Export are visible but disabled and labelled <i>planned</i>; the preview will launch the same Bravo runtime that plays exported <code>.brv</code> packages.</p>
+<ul><li>Stage 2 - editor polish: EasyScript syntax highlighting, smarter indentation.</li><li>Stage 3 - preview in the real Bravo runtime (Run / Stop).</li><li>Stage 4 - validation and <code>.brv</code> export.</li><li>Stage 5 - sprite and palette editor.</li><li>Stage 6 - map editor, WAV import, autosave and recovery.</li></ul>
+<p>The R36S handheld is supported by the Bravo runtime only, never by BravoGE.</p>
+<h3>Checks run for this release</h3>
+<ul><li>Debug build with MSVC 14.52 + Qt 6.8.3 (Ninja); CTest <b>4/4 suites passed</b>: <code>test_project</code> 27, <code>test_lint</code> 11, <code>test_theme</code> 6, <code>test_ui</code> 12 (0 failed).</li><li>Screenshots in <code>docs/screenshots/</code> rendered offscreen from the real widgets by <code>tools/screenshot.cpp</code>.</li><li>The packaged portable exe launches from <code>dist/BravoGE/</code> with Qt removed from <code>PATH</code>; exe version metadata reports <code>1.0.0-beta</code>.</li></ul>
+<h3>Links</h3>
+<ul><li>Source: &lt;https://github.com/g33k-dev-yt/bravoge&gt;</li><li>Bravo console: &lt;https://bravo-emu.vercel.app&gt;</li></ul>
+<hr>
+<p>BravoGE - A Moron Bytes Game Studio Product - Moron Bytes Game Studio</p>
+        <p class="release-assets">Downloads: <a href="https://github.com/g33k-dev-yt/bravoge/releases/download/v1.0.0-beta/BravoGE_Windows_beta_1.0.0.zip" target="_blank" rel="noopener">BravoGE_Windows_beta_1.0.0.zip (~ 30.4 MB)</a></p>
+        <p class="release-assets"><a href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v1.0.0-beta" target="_blank" rel="noopener">Release page on GitHub &gt;&gt;</a></p>
+      </div>
+    </article>
+    <article class="release" id="v1.0.0-beta">
+      <div class="release-head">
+        <h2>Bravo Beta 1.0.0</h2><span class="badge pink">Beta - pre-release</span><span class="badge muted">Bravo</span>
+        <span class="release-meta">2026-12-14 | v1.0.0-beta</span>
+      </div>
+      <div class="release-body">
+        <h2>Bravo Virtual Console - beta 1.0.0</h2>
+<p>A tiny fantasy console: <b>160x120</b>, <b>256 colors</b>, games written in <b>EasyScript</b> and shipped as <code>.brv</code> packages.</p>
+<p>Website: &lt;https://bravo-emu.vercel.app&gt;</p>
+<h3>Downloads</h3>
+<table><thead><tr><th>Platform</th><th>File</th><th>Notes</th></tr></thead><tbody><tr><td>Windows</td><td><code>Bravo_Setup_beta_1.0.0.exe</code></td><td>Installer, shortcuts, keeps saves on uninstall</td></tr><tr><td>Windows</td><td><code>Bravo_Windows_portable_beta_1.0.0.zip</code></td><td>No install needed</td></tr><tr><td>R36S</td><td><code>Bravo_R36S_beta_1.0.0.zip</code></td><td>ARM64; see <code>INSTALL_R36S.md</code> inside</td></tr><tr><td>Source</td><td><code>Bravo_Source_beta_1.0.0.zip</code></td><td>C++17 - CMake - SDL2</td></tr></tbody></table>
+<h3>What&#x27;s in the box</h3>
+<ul><li><b>Simple Chess</b> - full rules (castling, en passant, promotion), three bot levels built on negamax + alpha-beta + quiescence search, piece-square tables, pawn structure, killer moves. 2-player and bot-vs-bot modes.</li><li><b>Tiny Garden</b>, <b>Star Dodger</b>, <b>Brick Buster</b> - small bilingual games.</li><li>Launcher with cover grid, custom collections, search, playtime tracking and full keyboard / mouse / gamepad input.</li><li>English and Polish UI everywhere.</li></ul>
+<h3>Notes</h3>
+<ul><li>Saves live in <code>bravo_saves\</code> and launcher settings in <code>bravo_data\launcher_state.json</code>, both next to the executable.</li><li>A game can declare its own per-frame instruction budget in <code>manifest.json</code> (<code>&quot;instr_limit&quot;</code>); Simple Chess uses 12,000,000 so the search never hits the console&#x27;s default safety cap.</li><li>R36S builds are cross-compiled with <code>aarch64-linux-gnu-g++</code>; the CLI is <code>bravo &lt;game.brv&gt;</code> or launch via the included <code>Bravo.sh</code>.</li></ul>
+<p>Known limits: R36S performance is verified under qemu, not on physical hardware. Bundled art is the built-in 8-bit sprite set.</p>
+        <p class="release-assets">Downloads: <a href="https://github.com/g33k-dev-yt/bravo/releases/download/v1.0.0-beta/Bravo_R36S_beta_1.0.0.zip" target="_blank" rel="noopener">Bravo_R36S_beta_1.0.0.zip (~ 1.1 MB)</a><a href="https://github.com/g33k-dev-yt/bravo/releases/download/v1.0.0-beta/Bravo_Setup_beta_1.0.0.exe" target="_blank" rel="noopener">Bravo_Setup_beta_1.0.0.exe (~ 1.0 MB)</a><a href="https://github.com/g33k-dev-yt/bravo/releases/download/v1.0.0-beta/Bravo_Source_beta_1.0.0.zip" target="_blank" rel="noopener">Bravo_Source_beta_1.0.0.zip (~ 6.8 MB)</a><a href="https://github.com/g33k-dev-yt/bravo/releases/download/v1.0.0-beta/Bravo_Windows_portable_beta_1.0.0.zip" target="_blank" rel="noopener">Bravo_Windows_portable_beta_1.0.0.zip (~ 1.2 MB)</a></p>
+        <p class="release-assets"><a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v1.0.0-beta" target="_blank" rel="noopener">Release page on GitHub &gt;&gt;</a></p>
+      </div>
+    </article>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap foot">
+    <div class="who"><b>BRAVO</b><br>A Moron Bytes Game Studio Product</div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="index.html#games">Games</a>
+      <a href="index.html#bravoge">BravoGE</a>
+      <a href="index.html#download">Download</a>
+      <a href="docs.html">Docs</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="legal.html">Legal</a>
+      <a href="https://github.com/g33k-dev-yt/bravo/releases" target="_blank" rel="noopener">Releases</a>
+    </nav>
+  </div>
+  <div class="wrap legal">
+    Bravo 0.1.0 Beta  |  BravoGE 0.2.1 Beta  |  160x120  |  256 colours  |  EN/PL - pixel art generated for this site.
+    Fonts: Press Start 2P &amp; VT323 (SIL OFL).
+  </div>
+</footer>
+
+<div class="consent" id="consent" role="region" aria-label="Storage notice" hidden>
+  <p>This site sets no tracking cookies and runs no analytics. Your choice here is stored only in this browser.
+    Read the <a href="legal.html#cookies">cookie notice</a>.</p>
+  <button type="button" data-consent="ok">OK</button>
+  <button type="button" class="ghost" data-consent="essential">Essential only</button>
+</div>
+</body>
+</html>

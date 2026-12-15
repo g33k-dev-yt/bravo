@@ -3,47 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BRAVO - a tiny fantasy console  |  0.1.0</title>
-<meta name="description" content="Bravo is a 160x120 fantasy console with 256 colors and games written in EasyScript. Version 0.1.0 adds development mode for BravoGE projects, --check and --version tools and live log(). For Windows and the R36S handheld. A Moron Bytes Game Studio product.">
+<meta name="color-scheme" content="dark">
+<title>BRAVO - a tiny fantasy console | Bravo 0.1.0 Beta and BravoGE 0.2.1 Beta</title>
+<meta name="description" content="Bravo is a 160x120 fantasy console with 256 colors and games written in EasyScript. BravoGE 0.2.1 Beta adds a scene view, objects, scripts, an inspector and a console. Windows and the R36S handheld. A Moron Bytes Game Studio product.">
 <meta name="theme-color" content="#171A21">
-<link rel="icon" href="assets/favicon.png" type="image/png">
-<link rel="apple-touch-icon" href="assets/logo.png">
-<meta property="og:title" content="BRAVO - a tiny fantasy console">
-<meta property="og:description" content="160x120. 256 colors. Four games. Version 0.1.0 for Windows and R36S.">
-<meta property="og:image" content="assets/console.png">
+<link rel="canonical" href="https://bravo-emu.vercel.app/">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:site_name" content="BRAVO">
 <meta property="og:type" content="website">
+<meta property="og:title" content="BRAVO - a tiny fantasy console | Bravo 0.1.0 Beta and BravoGE 0.2.1 Beta">
+<meta property="og:description" content="Bravo is a 160x120 fantasy console with 256 colors and games written in EasyScript. BravoGE 0.2.1 Beta adds a scene view, objects, scripts, an inspector and a console. Windows and the R36S handheld. A Moron Bytes Game Studio product.">
+<meta property="og:url" content="https://bravo-emu.vercel.app/">
+<meta property="og:image" content="https://bravo-emu.vercel.app/assets/og/home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bravo pixel-art preview: home">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BRAVO - a tiny fantasy console | Bravo 0.1.0 Beta and BravoGE 0.2.1 Beta">
+<meta name="twitter:description" content="Bravo is a 160x120 fantasy console with 256 colors and games written in EasyScript. BravoGE 0.2.1 Beta adds a scene view, objects, scripts, an inspector and a console. Windows and the R36S handheld. A Moron Bytes Game Studio product.">
+<meta name="twitter:image" content="https://bravo-emu.vercel.app/assets/og/home.png">
 <link rel="stylesheet" href="styles.css">
+<script src="assets/site.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="site">
   <div class="wrap bar-inner">
-    <a class="brand" href="#top" aria-label="Bravo home">
+    <a class="brand" href="index.html" aria-label="Bravo home">
       <img src="assets/logo.png" alt="" width="34" height="34">
       <span>BRAVO<b>_</b></span>
     </a>
     <nav class="nav" aria-label="Main">
-      <a class="opt" href="#games">Games</a>
-      <a class="opt" href="#index">Index</a>
-      <a class="opt" href="#engine">Engine</a>
-      <a href="#download">Download</a>
+      <a class="opt" href="index.html#games">Games</a>
+      <a class="opt" href="index.html#bravoge">BravoGE</a>
+      <a class="opt" href="index.html#engine">Engine</a>
+      <a class="opt" href="docs.html">Docs</a>
+      <a class="opt" href="changelog.html">Changelog</a>
+      <a href="index.html#download">Download</a>
       <a href="https://github.com/g33k-dev-yt/bravo" target="_blank" rel="noopener">GitHub</a>
     </nav>
   </div>
 </header>
 
 <main id="main">
+
   <section class="hero wrap" id="top">
     <div class="hero-grid">
       <div>
-        <span class="tag"><i></i>0.1.0  |  out now</span>
+        <span class="tag"><i></i>BravoGE 0.2.1 Beta  |  out now</span>
         <h1>A tiny console.<br><span class="l">Big</span> <span class="p">ideas.</span></h1>
         <p class="lead">Bravo is a fantasy virtual console: a <b>160X120</b> screen,
           a <b>256-color</b> palette and games written in <b>EasyScript</b>.
-          One launcher, four games, two platforms - your PC and the R36S.</p>
+          One launcher, four games, two platforms - your PC and the R36S.
+          <b>BravoGE</b> is the editor: a scene view, objects, scripts and a real
+          preview in the same Bravo runtime.</p>
         <div class="cta">
-          <a class="btn" href="releases/0.1.0/Bravo_Setup_0.1.0.exe" download>Windows installer</a>
+          <a class="btn" href="releases/0.2.1-beta/BravoGE_Setup_0.2.1-beta.exe" download>BravoGE 0.2.1 Beta installer</a>
           <a class="btn dark" href="#download">All downloads</a>
         </div>
       </div>
@@ -58,8 +78,8 @@
 
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track">
-      <span>160x120 screen</span><span>256 colours</span><span>EasyScript games</span><span>.brv packages</span><span>EN / PL</span><span>Windows</span><span>R36S ARM64</span>
-      <span>160x120 screen</span><span>256 colours</span><span>EasyScript games</span><span>.brv packages</span><span>EN / PL</span><span>Windows</span><span>R36S ARM64</span>
+      <span>160x120 screen</span><span>256 colours</span><span>EasyScript games</span><span>.brv packages</span><span>EN / PL</span><span>Windows</span><span>R36S ARM64</span><span>BravoGE 0.2.1 Beta</span>
+      <span>160x120 screen</span><span>256 colours</span><span>EasyScript games</span><span>.brv packages</span><span>EN / PL</span><span>Windows</span><span>R36S ARM64</span><span>BravoGE 0.2.1 Beta</span>
     </div>
   </div>
 
@@ -69,7 +89,7 @@
       <div class="stat"><b>256</b><span>indexed colors</span></div>
       <div class="stat"><b>04</b><span>games inside</span></div>
       <div class="stat"><b>EN/PL</b><span>bilingual</span></div>
-      <div class="stat"><b>02</b><span>platforms</span></div>
+      <div class="stat"><b>04X</b><span>on R36S 640x480</span></div>
     </div>
   </section>
 
@@ -83,7 +103,7 @@
 
     <div class="games">
       <article class="card">
-        <div class="cover"><img src="assets/cover_chess.png" width="64" height="48"
+        <div class="cover"><img src="assets/cover_chess.png" width="64" height="48" loading="lazy"
              alt="Pixel-art chess cover: a checkered board with a knight."></div>
         <div class="body">
           <h3>Simple Chess <span class="chip lime">strategy</span></h3>
@@ -94,7 +114,7 @@
       </article>
 
       <article class="card">
-        <div class="cover"><img src="assets/cover_garden.png" width="64" height="48"
+        <div class="cover"><img src="assets/cover_garden.png" width="64" height="48" loading="lazy"
              alt="Pixel-art garden cover: soil beds with green sprouts and water drops."></div>
         <div class="body">
           <h3>Tiny Garden <span class="chip lime">cozy</span></h3>
@@ -104,7 +124,7 @@
       </article>
 
       <article class="card">
-        <div class="cover"><img src="assets/cover_dodger.png" width="64" height="48"
+        <div class="cover"><img src="assets/cover_dodger.png" width="64" height="48" loading="lazy"
              alt="Pixel-art space cover: stars falling past a small ship."></div>
         <div class="body">
           <h3>Star Dodger <span class="chip cyan">arcade</span></h3>
@@ -113,7 +133,7 @@
       </article>
 
       <article class="card">
-        <div class="cover"><img src="assets/cover_buster.png" width="64" height="48"
+        <div class="cover"><img src="assets/cover_buster.png" width="64" height="48" loading="lazy"
              alt="Pixel-art brick cover: rows of colored bricks, a paddle and a ball."></div>
         <div class="body">
           <h3>Brick Buster <span class="chip pink">classic</span></h3>
@@ -123,13 +143,62 @@
     </div>
   </section>
 
+  <section class="wrap" id="bravoge">
+    <div class="section-head">
+      <span class="kicker">02  |  bravoge</span>
+      <h2>BravoGE 0.2.1 Beta: the scene view</h2>
+    </div>
+    <p class="sub">The editor now has the dock layout you know from Unity and Godot -
+      object list and script shelf on the left, Scene in the middle, Inspector on the
+      right, Problems and a console at the bottom - drawn in Bravo pixel art.</p>
+
+    <div class="feature">
+      <figure class="shot">
+        <img src="assets/bravoge/scene.png" width="1360" height="830"
+             alt="BravoGE 0.2.1 Beta workspace: object list and script shelf on the left, the 160x120 scene at 4x in the centre, the inspector on the right and a Problems and Log console at the bottom.">
+        <figcaption>BravoGE 0.2.1 Beta - Tiny Garden Scene at 4x (640x480)</figcaption>
+      </figure>
+      <div>
+        <h3>Scene mode</h3>
+        <ul>
+          <li><b>160x120 at exactly 4x</b> on the Scene stage - 640x480, the R36S
+            screen, with a 4/8 pixel grid and no smoothing.</li>
+          <li><b>Objects</b> with a validated name, sprite, x/y, draw toggle and
+            attached scripts. Drag them on the stage; Shift snaps to 8 px.</li>
+          <li><b>Scripts</b>: five read-only presets (Player, Enemy, Coin, Platform,
+            Bouncer) and your own <b>scripts/*.es</b>. Drag a script onto an object
+            or use Attach. Each instance is rewritten per object so two objects can
+            share one script without sharing state.</li>
+          <li><b>Generated src/main.es</b>: BravoGE writes the game script from
+            <b>objects.json</b> + scripts. A hand-written script is kept as
+            <b>scripts/main_backup.es</b> when a plain project becomes a scene.</li>
+          <li><b>Console prompt</b>: <b>help</b>, <b>run</b>, <b>stop</b>,
+            <b>save</b>, <b>export</b>, <b>scene</b>, <b>scripts</b>, <b>ls</b>,
+            <b>cat &lt;file&gt;</b>.</li>
+        </ul>
+        <h3>Same real runtime</h3>
+        <p>Play (F5) still starts the real <b>bravo.exe</b> on the generated script -
+          BravoGE never ships a second interpreter. Export (Ctrl+E) validates the
+          project and writes a deterministic <b>.brv</b> package. Sprites, maps,
+          audio, autosave and recovery work as in 0.2.0. Rooms, UI and 3D stay
+          disabled and labelled as planned.</p>
+        <div class="cta">
+          <a class="btn small" href="releases/0.2.1-beta/BravoGE_Setup_0.2.1-beta.exe" download>Installer 0.2.1 Beta</a>
+          <a class="btn small dark" href="releases/0.2.1-beta/BravoGE_Windows_0.2.1-beta.zip" download>Portable zip</a>
+        </div>
+        <p class="dlnote">Release notes:
+          <a href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.2.1-beta" target="_blank" rel="noopener">BravoGE v0.2.1-beta on GitHub</a>
+          - or read the <a href="changelog.html">changelog</a>.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="wrap" id="index">
     <div class="section-head">
-      <span class="kicker">02  |  index</span>
-      <h2>Everything in 0.1.0</h2>
+      <span class="kicker">03  |  index</span>
+      <h2>Everything on this site</h2>
     </div>
-    <p class="sub">One list, no mystery boxes. What ships today, and what comes
-      next.</p>
+    <p class="sub">One list, no mystery boxes. What ships today, and where to find it.</p>
 
     <div class="index">
       <a class="row" href="#games">
@@ -152,14 +221,24 @@
         <span class="name">Brick Buster<small>brick-breaker</small></span>
         <span class="go">in pack &gt;&gt;</span>
       </a>
-      <a class="row" href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.1.0" target="_blank" rel="noopener">
+      <a class="row" href="#bravoge">
         <span class="num">05</span>
-        <span class="name">BravoGE<small>project manager and EasyScript editor for Bravo - 0.1.0 released</small></span>
+        <span class="name">BravoGE 0.2.1 Beta<small>scene view, objects, scripts, inspector, console - 0.2.1 Beta released</small></span>
         <span class="go">released &gt;&gt;</span>
       </a>
-      <a class="row" href="https://github.com/g33k-dev-yt/bravo" target="_blank" rel="noopener">
+      <a class="row" href="changelog.html">
         <span class="num">06</span>
-        <span class="name">Source code<small>C++17  |  CMake  |  SDL2  |  13 test suites</small></span>
+        <span class="name">Changelog<small>generated from the real GitHub release notes of Bravo and BravoGE</small></span>
+        <span class="go">read &gt;&gt;</span>
+      </a>
+      <a class="row" href="docs.html">
+        <span class="num">07</span>
+        <span class="name">Docs<small>EasyScript, Bravo CLI, BravoGE workspace, R36S setup</small></span>
+        <span class="go">read &gt;&gt;</span>
+      </a>
+      <a class="row" href="https://github.com/g33k-dev-yt/bravo" target="_blank" rel="noopener">
+        <span class="num">08</span>
+        <span class="name">Source code<small>C++17  |  CMake  |  SDL2  |  test suites on GitHub</small></span>
         <span class="go">GitHub &gt;&gt;</span>
       </a>
     </div>
@@ -167,21 +246,31 @@
 
   <section class="wrap" id="engine">
     <div class="section-head">
-      <span class="kicker">03  |  engine</span>
+      <span class="kicker">04  |  engine</span>
       <h2>EasyScript, packages, dev mode</h2>
     </div>
     <p class="sub">Games are plain text scripts inside <span class="px">.brv</span>
       packages. The core has no SDL or ZIP dependencies - the platform layer
-      owns windows, input and audio. Since 0.1.0 Bravo also runs a BravoGE
-      project folder directly and validates it without opening a window.</p>
+      owns windows, input and audio. Bravo also runs a BravoGE project folder
+      directly and validates it without opening a window.</p>
 
-    <div class="code">
-<pre><span class="c"># hello from EasyScript - a chess opening move</span>
-playMove(<span class="k">12</span>, <span class="k">28</span>, <span class="k">1</span>)      <span class="c"># e2 -&gt; e4</span>
+    <div class="codeblock" data-lang="easyscript">
+      <div class="code-head"><span class="lang">EasyScript</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre><span class="c"># hello from EasyScript - a tiny counter that moves a sprite</span>
+let x = <span class="k">72</span>
 
-<span class="c"># a package can declare its own frame budget</span>
-<span class="c"># manifest.json</span>
-{ <span class="s">"instr_limit"</span>: <span class="k">12000000</span> }  <span class="c"># safe cap, per frame</span></pre>
+function init() {
+    log(<span class="s">"ready"</span>)
+}
+
+function update(dt) {
+    <span class="k">if</span> button(button_pressed, <span class="s">"right"</span>) { x += <span class="k">60</span> * dt }
+}
+
+function draw() {
+    clear(<span class="k">0</span>)
+    sprite(<span class="s">"hero"</span>, x, <span class="k">52</span>)
+}</pre>
     </div>
 
     <div class="index" style="margin-top:18px">
@@ -202,7 +291,7 @@ playMove(<span class="k">12</span>, <span class="k">28</span>, <span class="k">1
       </div>
       <div class="row">
         <span class="num">D</span>
-        <span class="name">Development mode<small>bravo path\to\project runs a BravoGE folder as-is - same package, palette, sprites, maps and sounds; saves stay in dev.&lt;slug&gt;</small></span>
+        <span class="name">Development mode<small>bravo path\to\project runs a BravoGE folder as-is - same palette, sprites, maps and sounds; saves stay in dev.&lt;slug&gt;</small></span>
         <span class="go">dev mode</span>
       </div>
       <div class="row">
@@ -215,73 +304,118 @@ playMove(<span class="k">12</span>, <span class="k">28</span>, <span class="k">1
 
   <section class="wrap" id="download">
     <div class="section-head">
-      <span class="kicker">04  |  get it</span>
-      <h2>Download 0.1.0</h2>
+      <span class="kicker">05  |  get it</span>
+      <h2>Download</h2>
     </div>
-    <p class="sub">Same games and launcher everywhere, plus development mode for
-      BravoGE projects, <span class="px">--check</span> and
-      <span class="px">--version</span>. Saves and collections live next to the
-      executable, so nothing is lost on uninstall.</p>
+    <p class="sub">Every hosted file has its SHA-256 shown next to it and listed in
+      <a class="px" style="color:var(--lime)" href="releases/sha256.txt">releases/sha256.txt</a>;
+      hashes are checked against the GitHub release assets on every build.</p>
+
+    <div class="section-head" style="margin-bottom:12px">
+      <h2 style="font-size:15px">BravoGE 0.2.1 Beta - game editor (Windows x64)</h2>
+    </div>
+    <div class="dl">
+      <div class="dlrow">
+        <div class="nm">BravoGE installer<small>recommended  |  bundled Qt  |  per-user install  |  uninstaller  |  keeps projects and settings</small><span class="hash">SHA-256 <code>c484ee1d6fb468c181b0fb826a1a871f9f89d682316a5508b333dcb2734a6016</code></span></div>
+        <span class="sz">~ 27.4 MB</span>
+        <a class="btn small" href="releases/0.2.1-beta/BravoGE_Setup_0.2.1-beta.exe" download>download</a>
+      </div>
+      <div class="dlrow">
+        <div class="nm">BravoGE portable<small>zip  |  unzip the whole folder, run BravoGE.exe  |  no Qt install needed</small><span class="hash">SHA-256 <code>80c2be858f8ac785c05b396e146af98f9a64877119693cb8f71976a5073bf20b</code></span></div>
+        <span class="sz">~ 30.6 MB</span>
+        <a class="btn small dark" href="releases/0.2.1-beta/BravoGE_Windows_0.2.1-beta.zip" download>download</a>
+      </div>
+    </div>
+    <p class="dlnote">No <span class="inline-code">bravo.exe</span> is bundled: install Bravo 0.1.0 Beta (below) or set
+      <span class="inline-code">BRAVO_RUNTIME</span>. Release page:
+      <a href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.2.1-beta" target="_blank" rel="noopener">github.com/g33k-dev-yt/bravoge | v0.2.1-beta</a>.</p>
+
+    <div class="section-head" style="margin:34px 0 12px">
+      <h2 style="font-size:15px">Bravo 0.1.0 Beta - console runtime and launcher</h2>
+    </div>
+    <p class="sub" style="margin-bottom:18px">Same games and launcher everywhere, plus development mode for
+      BravoGE projects, <span class="px">--check</span> and <span class="px">--version</span>. Saves and
+      collections live next to the executable, so nothing is lost on uninstall.</p>
 
     <div class="dl">
       <div class="dlrow">
-        <div class="nm">Windows installer<small>recommended  |  shortcuts included  |  keeps your saves on uninstall</small></div>
+        <div class="nm">Windows installer<small>recommended  |  shortcuts included  |  keeps your saves on uninstall</small><span class="hash">SHA-256 <code>1ce3252e973c1d08df53c804288c7cfd6de9a1e7ce58066cf16817daed8975bc</code></span></div>
         <span class="sz">~ 1.0 MB</span>
-        <a class="btn small" href="releases/0.1.0/Bravo_Setup_0.1.0.exe" download>download .exe</a>
+        <a class="btn small" href="releases/0.1.0/Bravo_Setup_0.1.0.exe" download>download</a>
       </div>
       <div class="dlrow">
-        <div class="nm">Windows portable<small>zip  |  no install, run from any folder</small></div>
+        <div class="nm">Windows portable<small>zip  |  no install, run from any folder</small><span class="hash">SHA-256 <code>b30a8f99d49bfd56983d861190ba74d2ed3f9ff582649c9543427f7a6e81e069</code></span></div>
         <span class="sz">~ 1.2 MB</span>
-        <a class="btn small dark" href="releases/0.1.0/Bravo_Windows_portable_0.1.0.zip" download>download .zip</a>
+        <a class="btn small dark" href="releases/0.1.0/Bravo_Windows_portable_0.1.0.zip" download>download</a>
       </div>
       <div class="dlrow">
-        <div class="nm">R36S handheld<small>ARM64  |  EmulationStation "Ports"  |  setup guide inside</small></div>
+        <div class="nm">R36S handheld<small>ARM64  |  EmulationStation Ports  |  640x480 = 4x the 160x120 screen  |  setup guide inside</small><span class="hash">SHA-256 <code>34733e6389e5b86c96cfbc0898aa7d5723324079127522b98773da2f0c63e950</code></span></div>
         <span class="sz">~ 1.1 MB</span>
-        <a class="btn small dark" href="releases/0.1.0/Bravo_R36S_0.1.0.zip" download>download .zip</a>
+        <a class="btn small dark" href="releases/0.1.0/Bravo_R36S_0.1.0.zip" download>download</a>
       </div>
       <div class="dlrow">
-        <div class="nm">Source code<small>C++17  |  CMake  |  SDL2  |  build it yourself</small></div>
-        <span class="sz">~ 0.24 MB</span>
-        <a class="btn small dark" href="releases/0.1.0/Bravo_Source_0.1.0.zip" download>download .zip</a>
+        <div class="nm">Source code<small>C++17  |  CMake  |  SDL2  |  build it yourself</small><span class="hash">SHA-256 <code>5698b84a241b2e19a624ee8fc4965a0f30c0854e92de15b892debea26a7eec57</code></span></div>
+        <span class="sz">~ 243 KB</span>
+        <a class="btn small dark" href="releases/0.1.0/Bravo_Source_0.1.0.zip" download>download</a>
       </div>
     </div>
 
-    <p class="sub" style="margin:18px 0 0">
-      Full release page and notes:
-      <a class="px" style="color:var(--lime)" href="https://github.com/g33k-dev-yt/bravo/releases/tag/v0.1.0" target="_blank" rel="noopener">github.com/g33k-dev-yt/bravo  |  v0.1.0</a>
-    </p>
-    <p class="sub" style="margin:8px 0 0">
-      Editor for Bravo projects:
-      <a class="px" style="color:var(--lime)" href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.1.0" target="_blank" rel="noopener">github.com/g33k-dev-yt/bravoge  |  v0.1.0</a>
-    </p>
+    <div class="section-head" style="margin:34px 0 12px">
+      <h2 style="font-size:15px">Older package: Bravo beta 1.0.0</h2>
+    </div>
+    <div class="dl">
+      <div class="dlrow">
+        <div class="nm">Windows installer (beta 1.0.0)<small>previous beta build</small><span class="hash">SHA-256 <code>c2ca3416d12dfde1f59fa655e155c67902dad52ee9824aa3850523b48c65725e</code></span></div>
+        <span class="sz">~ 1.0 MB</span>
+        <a class="btn small dark" href="releases/beta_1.0.0/Bravo_Setup_beta_1.0.0.exe" download>download</a>
+      </div>
+      <div class="dlrow">
+        <div class="nm">Windows portable (beta 1.0.0)<small>previous beta build</small><span class="hash">SHA-256 <code>eb3f993dfb8c5338cd1367478787ad16128c94c94cd172115797795cf1c7d714</code></span></div>
+        <span class="sz">~ 1.2 MB</span>
+        <a class="btn small dark" href="releases/beta_1.0.0/Bravo_Windows_portable_beta_1.0.0.zip" download>download</a>
+      </div>
+      <div class="dlrow">
+        <div class="nm">R36S handheld (beta 1.0.0)<small>previous beta build</small><span class="hash">SHA-256 <code>65a1bdf4ba9a0b6a44723507e78f7ab2d0a723756999e7c626c4abb85848c62d</code></span></div>
+        <span class="sz">~ 1.1 MB</span>
+        <a class="btn small dark" href="releases/beta_1.0.0/Bravo_R36S_beta_1.0.0.zip" download>download</a>
+      </div>
+      <div class="dlrow">
+        <div class="nm">Source code (beta 1.0.0)<small>previous beta build</small><span class="hash">SHA-256 <code>1744226db508bd92d91ceb284cb80a64b9dbbdc792e7695f21bfac91141df7f9</code></span></div>
+        <span class="sz">~ 6.8 MB</span>
+        <a class="btn small dark" href="releases/beta_1.0.0/Bravo_Source_beta_1.0.0.zip" download>download</a>
+      </div>
+    </div>
+
+    <p class="dlnote">Full release pages and notes:
+      <a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v0.1.0" target="_blank" rel="noopener">github.com/g33k-dev-yt/bravo | v0.1.0</a> and
+      <a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v1.0.0-beta" target="_blank" rel="noopener">v1.0.0-beta</a>.</p>
   </section>
 </main>
 
 <footer class="site">
   <div class="wrap foot">
     <div class="who"><b>BRAVO</b><br>A Moron Bytes Game Studio Product</div>
-    <nav aria-label="Footer">
-      <a href="#games">Games</a>
-      <a href="#index">Index</a>
-      <a href="#download">Download</a>
-      <a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v0.1.0" target="_blank" rel="noopener">GitHub release</a>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="index.html#games">Games</a>
+      <a href="index.html#bravoge">BravoGE</a>
+      <a href="index.html#download">Download</a>
+      <a href="docs.html">Docs</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="legal.html">Legal</a>
+      <a href="https://github.com/g33k-dev-yt/bravo/releases" target="_blank" rel="noopener">Releases</a>
     </nav>
   </div>
   <div class="wrap legal">
-    0.1.0  |  160x120  |  256 colours  |  EN/PL - pixel art generated for this site.
+    Bravo 0.1.0 Beta  |  BravoGE 0.2.1 Beta  |  160x120  |  256 colours  |  EN/PL - pixel art generated for this site.
     Fonts: Press Start 2P &amp; VT323 (SIL OFL).
-  </div>
-  <div class="wrap legal" style="margin-top:10px">
-    Design cues, in good faith:
-    <a href="https://ntch.design/" target="_blank" rel="noopener">ntch.design</a>  | 
-    <a href="https://ivan.technology/works" target="_blank" rel="noopener">ivan.technology</a>  | 
-    <a href="https://vadimcarazan.com/" target="_blank" rel="noopener">vadimcarazan.com</a>  | 
-    <a href="https://zujistudio.com/" target="_blank" rel="noopener">zujistudio.com</a>  | 
-    <a href="https://memoryquest.nl/en" target="_blank" rel="noopener">memoryquest.nl</a>  | 
-    <a href="https://freecode.sh" target="_blank" rel="noopener">freecode.sh</a> -
-    layout ideas only; every asset here is original or SIL OFL licensed.
   </div>
 </footer>
 
+<div class="consent" id="consent" role="region" aria-label="Storage notice" hidden>
+  <p>This site sets no tracking cookies and runs no analytics. Your choice here is stored only in this browser.
+    Read the <a href="legal.html#cookies">cookie notice</a>.</p>
+  <button type="button" data-consent="ok">OK</button>
+  <button type="button" class="ghost" data-consent="essential">Essential only</button>
+</div>
 </body>
 </html>

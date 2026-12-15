@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Docs - Bravo, EasyScript, BravoGE and R36S</title>
+<meta name="description" content="Bravo and EasyScript reference, command line tools, the BravoGE 0.2.1 Beta workspace and R36S setup.">
+<meta name="theme-color" content="#171A21">
+<link rel="canonical" href="https://bravo-emu.vercel.app/docs">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:site_name" content="BRAVO">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Docs - Bravo, EasyScript, BravoGE and R36S">
+<meta property="og:description" content="Bravo and EasyScript reference, command line tools, the BravoGE 0.2.1 Beta workspace and R36S setup.">
+<meta property="og:url" content="https://bravo-emu.vercel.app/docs">
+<meta property="og:image" content="https://bravo-emu.vercel.app/assets/og/docs.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bravo pixel-art preview: docs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Docs - Bravo, EasyScript, BravoGE and R36S">
+<meta name="twitter:description" content="Bravo and EasyScript reference, command line tools, the BravoGE 0.2.1 Beta workspace and R36S setup.">
+<meta name="twitter:image" content="https://bravo-emu.vercel.app/assets/og/docs.png">
+<link rel="stylesheet" href="styles.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site">
+  <div class="wrap bar-inner">
+    <a class="brand" href="index.html" aria-label="Bravo home">
+      <img src="assets/logo.png" alt="" width="34" height="34">
+      <span>BRAVO<b>_</b></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a class="opt" href="index.html#games">Games</a>
+      <a class="opt" href="index.html#bravoge">BravoGE</a>
+      <a class="opt" href="index.html#engine">Engine</a>
+      <a class="opt" href="docs.html">Docs</a>
+      <a class="opt" href="changelog.html">Changelog</a>
+      <a href="index.html#download">Download</a>
+      <a href="https://github.com/g33k-dev-yt/bravo" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="wrap page-head">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> / Docs</nav>
+    <h1>Docs</h1>
+    <p class="sub">Short, real references for Bravo, EasyScript, the command line,
+      the BravoGE workspace and the R36S.</p>
+    <ul class="doc-index">
+      <li><a href="#bravo">Bravo</a></li>
+      <li><a href="#easyscript">EasyScript</a></li>
+      <li><a href="#cli">Command line</a></li>
+      <li><a href="#bravoge">BravoGE 0.2.1 Beta</a></li>
+      <li><a href="#r36s">R36S</a></li>
+      <li><a href="#build">Build from source</a></li>
+    </ul>
+  </section>
+
+  <section class="wrap" id="bravo">
+    <div class="doc-section">
+      <h2>Bravo in one minute</h2>
+      <ul>
+        <li><b>Screen:</b> 160x120 pixels, integer-scaled. On the R36S (640x480, 4:3)
+          that is exactly 4x with no blur.</li>
+        <li><b>Colour:</b> indexed palette, up to 256 colours; the starter palette has 16.</li>
+        <li><b>Games:</b> a <code>.brv</code> package is a ZIP with a manifest,
+          <code>src/main.es</code>, palette, sprites, maps and WAV sounds. Four games
+          ship with the launcher: Simple Chess, Tiny Garden, Star Dodger, Brick Buster.</li>
+        <li><b>Launcher:</b> covers, shelves, search, playtime and gamepad support,
+          in English and Polish.</li>
+        <li><b>Saves:</b> stored next to the executable (or in the package's data
+          folder) and kept on uninstall. A BravoGE project opened in development mode
+          uses the save slot <code>dev.&lt;slug&gt;</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap" id="easyscript">
+    <div class="doc-section">
+      <h2>EasyScript</h2>
+      <p>EasyScript is the small language Bravo runs. A script is plain text in
+        <code>src/main.es</code>. Bravo calls three hooks if you define them:
+        <code>init()</code> once, <code>update(dt)</code> every frame with the delta
+        time in seconds, and <code>draw()</code> every frame.</p>
+      <h3>Values and syntax</h3>
+      <ul>
+        <li>Numbers, strings, arrays, <code>true</code>, <code>false</code>, <code>nil</code>.</li>
+        <li><code>let</code> declares a variable; a top-level <code>let</code> is global.</li>
+        <li><code>function name(args) { ... }</code>, <code>if</code> / <code>else</code>,
+          <code>while</code>, <code>for x in array</code>, <code>return</code>.</li>
+        <li>Operators <code>+ - * / %</code>, comparisons, <code>and</code>, <code>or</code>,
+          <code>not</code>, plus <code>+= -= *= /=</code>. No closures or function values.</li>
+        <li>Source text must be ASCII; a non-ASCII character is a lexer error.</li>
+      </ul>
+      <h3>Built-in functions</h3>
+      <table>
+        <thead><tr><th>Group</th><th>Functions</th></tr></thead>
+        <tbody>
+          <tr><td>Drawing</td><td><code>clear</code>, <code>pixel</code>, <code>rect</code>, <code>outline</code>, <code>line</code>, <code>text</code>, <code>camera</code>, <code>sprite</code>, <code>map_draw</code></td></tr>
+          <tr><td>Input</td><td><code>button</code>, <code>button_pressed</code>, <code>button_released</code></td></tr>
+          <tr><td>Audio</td><td><code>play</code>, <code>stop_audio</code></td></tr>
+          <tr><td>Helpers</td><td><code>random</code>, <code>random_seed</code>, <code>save_get</code>, <code>save_set</code>, <code>log</code>, <code>language</code></td></tr>
+        </tbody>
+      </table>
+      <div class="codeblock" data-lang="easyscript">
+        <div class="code-head"><span class="lang">EasyScript</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre><span class="c"># a bouncing square - update(dt) moves it, draw() paints it</span>
+let x = <span class="k">60</span>
+let dir = <span class="k">1</span>
+
+function update(dt) {
+    x += <span class="k">40</span> * dir * dt
+    <span class="k">if</span> x &gt; <span class="k">140</span> { dir = -<span class="k">1</span> }
+    <span class="k">if</span> x &lt; <span class="k">4</span> { dir = <span class="k">1</span> }
+}
+
+function draw() {
+    clear(<span class="k">0</span>)
+    rect(x, <span class="k">56</span>, <span class="k">12</span>, <span class="k">12</span>, <span class="k">3</span>)
+}</pre>
+      </div>
+      <h3>Errors</h3>
+      <p>The runtime reports errors as
+        <code>Bravo: &lt;file&gt;:&lt;line&gt;:&lt;col&gt; - &lt;message&gt;</code>.
+        A per-frame instruction budget is set by <code>instr_limit</code> in the
+        package manifest, so a runaway loop stops with an error instead of hanging.</p>
+    </div>
+  </section>
+
+  <section class="wrap" id="cli">
+    <div class="doc-section">
+      <h2>Bravo command line</h2>
+      <table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>bravo --version</code></td><td>Prints the runtime version and exits.</td></tr>
+          <tr><td><code>bravo --check &lt;path&gt;</code></td><td>Validates a <code>.brv</code> package, a BravoGE project folder or a loose script without opening a window. Exit code 0 when valid, 1 on errors; errors carry file, line and column. Modifies nothing.</td></tr>
+          <tr><td><code>bravo path\to\project</code></td><td>Runs a BravoGE project folder directly in development mode: same palette, sprites, maps and sounds as the editor preview, save slot <code>dev.&lt;slug&gt;</code>.</td></tr>
+          <tr><td><code>bravo --shot out.ppm &lt;game&gt; --steps=N</code></td><td>Runs the game headless for N steps and writes the frame as a PPM image - used for deterministic screenshots.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="wrap" id="bravoge">
+    <div class="doc-section">
+      <h2>BravoGE 0.2.1 Beta</h2>
+      <p>BravoGE is the desktop editor for Bravo games (Windows, Qt 6 Widgets).
+        It is not an interpreter: Play (F5) launches the real <code>bravo.exe</code>.
+        Settings like the runtime path live in <code>QSettings</code>; the editor
+        looks for <code>bravo.exe</code> through <code>BRAVO_RUNTIME</code>,
+        <code>BRAVO_EXE</code>, next to <code>BravoGE.exe</code>, in the standard
+        install folders and on <code>PATH</code>.</p>
+      <h3>Workspace</h3>
+      <ul>
+        <li><b>Tool rail:</b> Scene, Code, Sprites, Maps, Audio. Rooms, UI and 3D
+          are disabled under SOON and labelled as planned.</li>
+        <li><b>Project / Assets dock:</b> the OBJECTS list, the SCRIPTS shelf
+          (presets + custom scripts) and shortcuts to Sprites, Maps and Audio.</li>
+        <li><b>Inspector:</b> name, sprite, x/y, <code>draw_sprite</code>, and
+          Attach / Detach for scripts.</li>
+        <li><b>Problems / Log:</b> clickable problems, the session log and a
+          console prompt.</li>
+      </ul>
+      <h3>Scene mode</h3>
+      <p>A new project is a plain script project (hand-written <code>src/main.es</code>).
+        Adding an object or a script switches it to Scene mode: the old script is
+        kept as <code>scripts/main_backup.es</code> and BravoGE generates
+        <code>src/main.es</code> from the scene.</p>
+      <table>
+        <thead><tr><th>File</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>objects.json</code></td><td>Objects: id, name, sprite, x, y, draw_sprite and attached script ids.</td></tr>
+          <tr><td><code>scripts/&lt;id&gt;.es</code></td><td>Your custom scripts. They can read <code>x</code>, <code>y</code> and <code>dt</code>; BravoGE rewrites them per object so each instance keeps its own state.</td></tr>
+          <tr><td><code>src/main.es</code></td><td>Generated from the scene; read-only in the Code tool. Use <b>Show src/main.es</b> to view it.</td></tr>
+        </tbody>
+      </table>
+      <p>Presets are read-only: Player, Enemy, Coin, Platform, Bouncer. Attach a
+        script by dragging it onto an object or with Attach in the Inspector.</p>
+      <h3>Console commands</h3>
+      <p><code>help</code>, <code>run</code> / <code>play</code>, <code>stop</code>,
+        <code>save</code>, <code>export</code>, <code>clear</code>,
+        <code>version</code>, <code>scene</code>, <code>scripts</code>,
+        <code>ls</code>, <code>cat &lt;file&gt;</code>. <code>cat</code> only reads
+        files inside the project folder.</p>
+    </div>
+  </section>
+
+  <section class="wrap" id="r36s">
+    <div class="doc-section">
+      <h2>R36S handheld</h2>
+      <ul>
+        <li>The R36S screen is <b>640x480</b> (4:3) - exactly <b>4x</b> the Bravo
+          160x120 screen. Every pixel becomes a 4x4 block; the image is not blurred.</li>
+        <li>Download the <b>R36S</b> zip from the <a href="index.html#download">downloads</a>
+          section and follow the setup guide inside: copy the <code>ports/BRAVO</code>
+          folder and <code>ports/Bravo.sh</code> into the <code>ports</code> folder of
+          the EmulationStation SD card, then start Bravo from the Ports menu.</li>
+        <li>Bravo is also runnable directly from the shell; saves and collections
+          stay next to the installed program and are not part of the archive.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap" id="build">
+    <div class="doc-section">
+      <h2>Build from source</h2>
+      <h3>Bravo (Windows and R36S)</h3>
+      <p>C++17, CMake 3.21+ and SDL2. The core library has no SDL or ZIP
+        dependencies. The source zip in the downloads section contains the full
+        project; instructions are in the repository README.</p>
+      <h3>BravoGE (Windows)</h3>
+      <p>CMake 3.21+, Ninja, Visual Studio 2022 and Qt 6.8.3 <code>msvc2022_64</code>.
+        From the folder that contains <code>Source</code>:</p>
+      <div class="codeblock" data-lang="batch">
+        <div class="code-head"><span class="lang">Batch</span><button class="copy" type="button" data-copy>Copy</button></div>
+<pre>Source\tools\build_msvc.bat
+Source\tools\package_windows.bat 0.2.1</pre>
+      </div>
+      <p>Repositories:
+        <a href="https://github.com/g33k-dev-yt/bravo" target="_blank" rel="noopener">g33k-dev-yt/bravo</a> and
+        <a href="https://github.com/g33k-dev-yt/bravoge" target="_blank" rel="noopener">g33k-dev-yt/bravoge</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap foot">
+    <div class="who"><b>BRAVO</b><br>A Moron Bytes Game Studio Product</div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="index.html#games">Games</a>
+      <a href="index.html#bravoge">BravoGE</a>
+      <a href="index.html#download">Download</a>
+      <a href="docs.html">Docs</a>
+      <a href="changelog.html">Changelog</a>
+      <a href="legal.html">Legal</a>
+      <a href="https://github.com/g33k-dev-yt/bravo/releases" target="_blank" rel="noopener">Releases</a>
+    </nav>
+  </div>
+  <div class="wrap legal">
+    Bravo 0.1.0 Beta  |  BravoGE 0.2.1 Beta  |  160x120  |  256 colours  |  EN/PL - pixel art generated for this site.
+    Fonts: Press Start 2P &amp; VT323 (SIL OFL).
+  </div>
+</footer>
+
+<div class="consent" id="consent" role="region" aria-label="Storage notice" hidden>
+  <p>This site sets no tracking cookies and runs no analytics. Your choice here is stored only in this browser.
+    Read the <a href="legal.html#cookies">cookie notice</a>.</p>
+  <button type="button" data-consent="ok">OK</button>
+  <button type="button" class="ghost" data-consent="essential">Essential only</button>
+</div>
+</body>
+</html>
