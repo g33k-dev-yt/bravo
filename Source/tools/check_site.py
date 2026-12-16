@@ -39,6 +39,12 @@ BUDGET = {
     "image": 120_000,    # any single non-release image
 }
 
+# The changelog embeds the full notes of every release, so it grows with each
+# release; give it its own ceiling instead of weakening the other pages.
+PAGE_BUDGET = {
+    "changelog": 160_000,
+}
+
 VOID = {"img", "br", "meta", "link", "input", "hr", "source", "area", "base", "col"}
 
 
@@ -47,8 +53,9 @@ def check_html(path: pathlib.Path) -> str:
     html = path.read_text(encoding="utf-8")
     name = path.name
 
-    if len(html.encode("utf-8")) > BUDGET["html"]:
-        problems.append(f"{name}: over HTML budget ({len(html.encode('utf-8'))} bytes)")
+    limit = PAGE_BUDGET.get(slug, BUDGET["html"])
+    if len(html.encode("utf-8")) > limit:
+        problems.append(f"{name}: over HTML budget ({len(html.encode('utf-8'))} bytes, limit {limit})")
 
     for ch in set(html):
         if ord(ch) > 127:

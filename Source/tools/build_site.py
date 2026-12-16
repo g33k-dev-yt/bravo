@@ -37,11 +37,14 @@ REPOS = ["bravo", "bravoge", "easy-code"]
 FOLDER_RELEASE = {
     "0.1.0": ("bravo", "v0.1.0"),
     "0.1.1-beta": ("bravo", "v0.1.1-beta"),
+    "0.1.2-beta": ("bravo", "v0.1.2-beta"),
     "beta_1.0.0": ("bravo", "v1.0.0-beta"),
     "0.2.1-beta": ("bravoge", "v0.2.1-beta"),
     "0.3.0-beta": ("bravoge", "v0.3.0-beta"),
     "0.3.1-beta": ("bravoge", "v0.3.1-beta"),
+    "0.3.2-beta": ("bravoge", "v0.3.2-beta"),
     "easycode-0.1.0-beta": ("easy-code", "v0.1.0-beta"),
+    "easycode-0.1.1-beta": ("easy-code", "v0.1.1-beta"),
 }
 
 OFFLINE = "--offline" in sys.argv
@@ -404,7 +407,7 @@ def layout(slug: str, title: str, desc: str, og: str, body: str) -> str:
     </nav>
   </div>
   <div class="wrap legal">
-    Bravo 0.1.1 Beta  |  BravoGE 0.3.1 Beta  |  Easy-Code 0.1.0 Beta  |  160x120  |  256 colours  |  EN/PL - pixel art generated for this site.
+    Bravo 0.1.2 Beta  |  BravoGE 0.3.2 Beta  |  Easy-Code 0.1.1 Beta  |  160x120  |  256 colours  |  EN/PL - pixel art generated for this site.
     Fonts: Press Start 2P &amp; VT323 (SIL OFL).
   </div>
 </footer>
@@ -433,12 +436,22 @@ def dl_row(name: str, note: str, href: str, rel: str, hashes: dict[str, str], da
 
 
 def build_index(hashes: dict[str, str]) -> str:
-    rel = "releases/0.3.1-beta/"
-    ge_exe = rel + "BravoGE_Setup_0.3.1-beta.exe"
-    ge_zip = rel + "BravoGE_Windows_0.3.1-beta.zip"
-    ecrel = "releases/easycode-0.1.0-beta/"
-    ec_exe = ecrel + "EasyCode_Setup_0.1.0.exe"
-    ec_zip = ecrel + "EasyCode_Windows_0.1.0.zip"
+    rel = "releases/0.3.2-beta/"
+    ge_exe = rel + "BravoGE_Setup_0.3.2-beta.exe"
+    ge_zip = rel + "BravoGE_Windows_0.3.2-beta.zip"
+    ecrel = "releases/easycode-0.1.1-beta/"
+    ec_exe = ecrel + "EasyCode_Setup_0.1.1.exe"
+    ec_zip = ecrel + "EasyCode_Windows_0.1.1.zip"
+    ge031 = "releases/0.3.1-beta/"
+    ge031_rows = "\n".join([
+        dl_row("BravoGE installer (0.3.1 Beta)", "Rooms, UI, 3D and the G1-G14 sidequests; bundles Easy-Code 0.1.0 Beta", ge031 + "BravoGE_Setup_0.3.1-beta.exe", ge031 + "BravoGE_Setup_0.3.1-beta.exe", hashes, True),
+        dl_row("BravoGE portable (0.3.1 Beta)", "zip  |  unzip and run BravoGE.exe or EasyCode.exe", ge031 + "BravoGE_Windows_0.3.1-beta.zip", ge031 + "BravoGE_Windows_0.3.1-beta.zip", hashes, True),
+    ])
+    ec010 = "releases/easycode-0.1.0-beta/"
+    ec010_rows = "\n".join([
+        dl_row("Easy-Code installer (0.1.0 Beta)", "first standalone release: live lint, Format Document, Check and Run", ec010 + "EasyCode_Setup_0.1.0.exe", ec010 + "EasyCode_Setup_0.1.0.exe", hashes, True),
+        dl_row("Easy-Code portable (0.1.0 Beta)", "zip  |  unzip the whole folder, run EasyCode.exe", ec010 + "EasyCode_Windows_0.1.0.zip", ec010 + "EasyCode_Windows_0.1.0.zip", hashes, True),
+    ])
     ge030 = "releases/0.3.0-beta/"
     ge030_rows = "\n".join([
         dl_row("BravoGE installer (0.3.0 Beta)", "rooms, UI, 3D and the G1-G14 sidequests", ge030 + "BravoGE_Setup_0.3.0-beta.exe", ge030 + "BravoGE_Setup_0.3.0-beta.exe", hashes, True),
@@ -449,11 +462,18 @@ def build_index(hashes: dict[str, str]) -> str:
         dl_row("BravoGE installer (0.2.1 Beta)", "scene view, 4x Scene view, objects, script shelf, Inspector, console", ge021 + "BravoGE_Setup_0.2.1-beta.exe", ge021 + "BravoGE_Setup_0.2.1-beta.exe", hashes, True),
         dl_row("BravoGE portable (0.2.1 Beta)", "zip  |  unzip and run BravoGE.exe", ge021 + "BravoGE_Windows_0.2.1-beta.zip", ge021 + "BravoGE_Windows_0.2.1-beta.zip", hashes, True),
     ])
-    b = "releases/0.1.1-beta/"
-    b_exe = b + "Bravo_Setup_0.1.1.exe"
-    b_zip = b + "Bravo_Windows_portable_0.1.1.zip"
-    b_r36s = b + "Bravo_R36S_0.1.1.zip"
-    b_src = b + "Bravo_Source_0.1.1.zip"
+    b = "releases/0.1.2-beta/"
+    b_exe = b + "Bravo_Setup_0.1.2.exe"
+    b_zip = b + "Bravo_Windows_portable_0.1.2.zip"
+    b_r36s = b + "Bravo_R36S_0.1.2.zip"
+    b_src = b + "Bravo_Source_0.1.2.zip"
+    b011 = "releases/0.1.1-beta/"
+    b011_rows = "\n".join([
+        dl_row("Windows installer (0.1.1 Beta)", "F3 overlay, screenshots, input.json, safe saves, R36S installer", b011 + "Bravo_Setup_0.1.1.exe", b011 + "Bravo_Setup_0.1.1.exe", hashes, True),
+        dl_row("Windows portable (0.1.1 Beta)", "no install needed", b011 + "Bravo_Windows_portable_0.1.1.zip", b011 + "Bravo_Windows_portable_0.1.1.zip", hashes, True),
+        dl_row("R36S handheld (0.1.1 Beta)", "ARM64 build with install_bravo_r36s.sh", b011 + "Bravo_R36S_0.1.1.zip", b011 + "Bravo_R36S_0.1.1.zip", hashes, True),
+        dl_row("Source code (0.1.1 Beta)", "source snapshot", b011 + "Bravo_Source_0.1.1.zip", b011 + "Bravo_Source_0.1.1.zip", hashes, True),
+    ])
     b010 = "releases/0.1.0/"
     b010_rows = "\n".join([
         dl_row("Windows installer (0.1.0 Beta)", "development mode, --check, --version, live log()", b010 + "Bravo_Setup_0.1.0.exe", b010 + "Bravo_Setup_0.1.0.exe", hashes, True),
@@ -472,20 +492,21 @@ def build_index(hashes: dict[str, str]) -> str:
   <section class="hero wrap" id="top">
     <div class="hero-grid">
       <div>
-        <span class="tag"><i></i>Bravo 0.1.1 Beta  |  out now</span>
+        <span class="tag"><i></i>Bravo 0.1.2 Beta  |  out now</span>
         <h1>A tiny console.<br><span class="l">Big</span> <span class="p">ideas.</span></h1>
         <p class="lead">Bravo is a fantasy virtual console: a <b>160X120</b> screen,
           a <b>256-color</b> palette and games written in <b>EasyScript</b>.
           One launcher, four games, two platforms - your PC and the R36S.
-          <b>Bravo 0.1.1 Beta</b> adds the F3 debug overlay, screenshots,
-          input.json, safe saves and the R36S installer. <b>BravoGE 0.3.1 Beta</b>
+          <b>Bravo 0.1.2 Beta</b> sharpens EasyScript: located errors with
+          "did you mean" hints, a deterministic formatter, a reference generated
+          from the runtime, seeded randomness and save format v2. <b>BravoGE 0.3.2 Beta</b>
           is the editor: Scene, Code, Sprites, Maps, Audio, Rooms, UI and 3D
           tools, the G1-G14 sidequests, a real preview in the same Bravo
-          runtime and <b>Easy-Code 0.1.0 Beta</b> bundled as EasyCode.exe - the
+          runtime and <b>Easy-Code 0.1.1 Beta</b> bundled as EasyCode.exe - the
           standalone EasyScript editor with live lint, Format Document and the
           same real runtime for Check and Run.</p>
         <div class="cta">
-          <a class="btn" href="{b_exe}" download>Bravo 0.1.1 Beta installer</a>
+          <a class="btn" href="{b_exe}" download>Bravo 0.1.2 Beta installer</a>
           <a class="btn dark" href="#download">All downloads</a>
         </div>
       </div>
@@ -500,8 +521,8 @@ def build_index(hashes: dict[str, str]) -> str:
 
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track">
-      <span>160x120 screen</span><span>256 colours</span><span>EasyScript games</span><span>.brv packages</span><span>EN / PL</span><span>Windows</span><span>R36S ARM64</span><span>Bravo 0.1.1 Beta</span><span>BravoGE 0.3.1 Beta</span><span>Easy-Code 0.1.0 Beta</span>
-      <span>160x120 screen</span><span>256 colours</span><span>EasyScript games</span><span>.brv packages</span><span>EN / PL</span><span>Windows</span><span>R36S ARM64</span><span>Bravo 0.1.1 Beta</span><span>BravoGE 0.3.1 Beta</span><span>Easy-Code 0.1.0 Beta</span>
+      <span>160x120 screen</span><span>256 colours</span><span>EasyScript games</span><span>.brv packages</span><span>EN / PL</span><span>Windows</span><span>R36S ARM64</span><span>Bravo 0.1.2 Beta</span><span>BravoGE 0.3.2 Beta</span><span>Easy-Code 0.1.1 Beta</span>
+      <span>160x120 screen</span><span>256 colours</span><span>EasyScript games</span><span>.brv packages</span><span>EN / PL</span><span>Windows</span><span>R36S ARM64</span><span>Bravo 0.1.2 Beta</span><span>BravoGE 0.3.2 Beta</span><span>Easy-Code 0.1.1 Beta</span>
     </div>
   </div>
 
@@ -568,18 +589,20 @@ def build_index(hashes: dict[str, str]) -> str:
   <section class="wrap" id="bravoge">
     <div class="section-head">
       <span class="kicker">02  |  bravoge</span>
-      <h2>BravoGE 0.3.1 Beta: every tool on the rail is live</h2>
+      <h2>BravoGE 0.3.2 Beta: every tool on the rail is live</h2>
     </div>
     <p class="sub">The editor keeps the Unity and Godot dock layout in Bravo pixel art,
       and Rooms, UI and 3D are real tools now: their JSON files feed the generated
-      src/main.es and the same real bravo.exe preview. 0.3.1 also bundles
-      Easy-Code 0.1.0 Beta as EasyCode.exe inside the package.</p>
+      src/main.es and the same real bravo.exe preview. 0.3.2 keeps the bundled
+      Easy-Code in step (0.1.1 Beta) and makes its EasyScript diagnostics agree
+      with the Bravo 0.1.2 runtime - same wording, same "did you mean" hint, same
+      edit-distance threshold - and its preview reads the new error shape.</p>
 
     <div class="feature">
       <figure class="shot">
         <img src="assets/bravoge/rooms.png" width="1360" height="830"
-             alt="BravoGE 0.3.1 Beta Rooms tool: room list, background, spawn and exit fields on the left, the 160x120 room at 3x in the centre, and the Inspector on the right.">
-        <figcaption>BravoGE 0.3.1 Beta - Rooms tool (3x canvas)</figcaption>
+             alt="BravoGE 0.3.2 Beta Rooms tool: room list, background, spawn and exit fields on the left, the 160x120 room at 3x in the centre, and the Inspector on the right.">
+        <figcaption>BravoGE 0.3.2 Beta - Rooms tool (3x canvas)</figcaption>
       </figure>
       <div>
         <h3>Rooms, UI and 3D</h3>
@@ -604,16 +627,21 @@ def build_index(hashes: dict[str, str]) -> str:
           report dialog, colour-blind-safe colours with a contrast report, remembered
           window state, a Stop button that always terminates, and keyboard copy in
           Problems and Log.</p>
+        <h3>Diagnostics parity (0.3.2)</h3>
+        <p>Unknown functions report the same wording as the runtime, with the
+          hint on its own line and the same edit-distance threshold. The preview
+          still recognises the older wrapper-first error shape, so existing logs
+          stay clickable. EasyCode.exe inside the package is Easy-Code 0.1.1 Beta.</p>
         <h3>Same real runtime</h3>
         <p>Play (F5) still starts the real <b>bravo.exe</b> on the generated script.
           Export (Ctrl+E) validates the project and writes a deterministic <b>.brv</b>
           package. Sprites, maps, audio, autosave and recovery keep working as before.</p>
         <div class="cta">
-          <a class="btn small" href="{ge_exe}" download>Installer 0.3.1 Beta</a>
+          <a class="btn small" href="{ge_exe}" download>Installer 0.3.2 Beta</a>
           <a class="btn small dark" href="{ge_zip}" download>Portable zip</a>
         </div>
-        <p class="dlnote">0.3.1 bundles EasyCode.exe (Easy-Code 0.1.0 Beta). Release notes:
-          <a href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.3.1-beta" target="_blank" rel="noopener">BravoGE v0.3.1-beta on GitHub</a>
+        <p class="dlnote">0.3.2 bundles EasyCode.exe (Easy-Code 0.1.1 Beta). Release notes:
+          <a href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.3.2-beta" target="_blank" rel="noopener">BravoGE v0.3.2-beta on GitHub</a>
           - or read the <a href="changelog.html">changelog</a>.</p>
       </div>
     </div>
@@ -621,13 +649,13 @@ def build_index(hashes: dict[str, str]) -> str:
     <div class="feature" style="margin-top:28px">
       <figure class="shot">
         <img src="assets/bravoge/ui.png" width="1360" height="830" loading="lazy"
-             alt="BravoGE 0.3.1 Beta UI / HUD tool: three HUD elements in a list, position and colour fields, and the label, panel and bar drawn on the 160x120 screen.">
-        <figcaption>BravoGE 0.3.1 Beta - UI / HUD tool</figcaption>
+             alt="BravoGE 0.3.2 Beta UI / HUD tool: three HUD elements in a list, position and colour fields, and the label, panel and bar drawn on the 160x120 screen.">
+        <figcaption>BravoGE 0.3.2 Beta - UI / HUD tool</figcaption>
       </figure>
       <figure class="shot">
         <img src="assets/bravoge/three_d.png" width="1360" height="830" loading="lazy"
-             alt="BravoGE 0.3.1 Beta 3D wireframe tool: a cube, a pyramid and an octahedron drawn as wireframes with spin on and camera distance 160.">
-        <figcaption>BravoGE 0.3.1 Beta - 3D wireframe tool</figcaption>
+             alt="BravoGE 0.3.2 Beta 3D wireframe tool: a cube, a pyramid and an octahedron drawn as wireframes with spin on and camera distance 160.">
+        <figcaption>BravoGE 0.3.2 Beta - 3D wireframe tool</figcaption>
       </figure>
     </div>
   </section>
@@ -635,18 +663,19 @@ def build_index(hashes: dict[str, str]) -> str:
   <section class="wrap" id="easycode">
     <div class="section-head">
       <span class="kicker">03  |  easy-code</span>
-      <h2>Easy-Code 0.1.0 Beta: EasyScript, edited properly</h2>
+      <h2>Easy-Code 0.1.1 Beta: EasyScript, edited properly</h2>
     </div>
     <p class="sub">A standalone EasyScript editor in the same Bravo palette and with the
       same lint rules as BravoGE. It has no interpreter of its own: Check and Run
-      start the real bravo.exe. It also ships as EasyCode.exe inside every BravoGE
-      0.3.1 package.</p>
+      start the real bravo.exe. 0.1.1 keeps the lint tables and Format Document
+      in step with Bravo 0.1.2 and ships as EasyCode.exe inside every BravoGE
+      0.3.2 package.</p>
 
     <div class="feature">
       <figure class="shot">
         <img src="assets/easycode/editor.png" width="1360" height="830" loading="lazy"
-             alt="Easy-Code 0.1.0 Beta editing an EasyScript file: toolbar, tabs, line-numbered code with syntax colouring, the EasyScript reference panel on the right and Problems / Output tabs at the bottom.">
-        <figcaption>Easy-Code 0.1.0 Beta - editor</figcaption>
+             alt="Easy-Code 0.1.1 Beta editing an EasyScript file: toolbar, tabs, line-numbered code with syntax colouring, the EasyScript reference panel on the right and Problems / Output tabs at the bottom.">
+        <figcaption>Easy-Code 0.1.1 Beta - editor</figcaption>
       </figure>
       <div>
         <h3>Edit, check, run</h3>
@@ -663,16 +692,19 @@ def build_index(hashes: dict[str, str]) -> str:
             output and the exit code.</li>
           <li><b>Find / Replace</b> (Ctrl+F, Ctrl+H, F3, Shift+F3), Open Recent,
             drag and drop, unsaved-change prompts and atomic saves.</li>
+          <li><b>0.1.1 parity:</b> the lint tables follow the Bravo 0.1.2 built-in
+            table, and Format Document matches <code>bravo --format</code> (semicolons
+            attach to the previous statement with one space).</li>
           <li><b>Windowless CLI:</b> <code>EasyCode --version</code>,
             <code>--help</code> and <code>--lint &lt;file.es&gt;</code> with exit
             codes 0 / 1 / 2.</li>
         </ul>
         <div class="cta">
-          <a class="btn small" href="{ec_exe}" download>Installer 0.1.0 Beta</a>
+          <a class="btn small" href="{ec_exe}" download>Installer 0.1.1 Beta</a>
           <a class="btn small dark" href="{ec_zip}" download>Portable zip</a>
         </div>
         <p class="dlnote">Release notes:
-          <a href="https://github.com/g33k-dev-yt/easy-code/releases/tag/v0.1.0-beta" target="_blank" rel="noopener">Easy-Code v0.1.0-beta on GitHub</a>
+          <a href="https://github.com/g33k-dev-yt/easy-code/releases/tag/v0.1.1-beta" target="_blank" rel="noopener">Easy-Code v0.1.1-beta on GitHub</a>
           - or read the <a href="changelog.html">changelog</a>.</p>
       </div>
     </div>
@@ -708,17 +740,17 @@ def build_index(hashes: dict[str, str]) -> str:
       </a>
       <a class="row" href="#bravoge">
         <span class="num">05</span>
-        <span class="name">BravoGE 0.3.1 Beta<small>rooms, UI, 3D, the G1-G14 sidequests and bundled EasyCode.exe - 0.3.1 Beta released</small></span>
+        <span class="name">BravoGE 0.3.2 Beta<small>rooms, UI, 3D, the G1-G14 sidequests, diagnostics matched to Bravo 0.1.2 and bundled EasyCode.exe (Easy-Code 0.1.1 Beta) - 0.3.2 Beta released</small></span>
         <span class="go">released &gt;&gt;</span>
       </a>
       <a class="row" href="#easycode">
         <span class="num">06</span>
-        <span class="name">Easy-Code 0.1.0 Beta<small>standalone EasyScript editor: live lint, Format Document, Check and Run in the real Bravo runtime - 0.1.0 Beta released</small></span>
+        <span class="name">Easy-Code 0.1.1 Beta<small>standalone EasyScript editor: live lint, Format Document matched to bravo --format, Check and Run in the real Bravo runtime - 0.1.1 Beta released</small></span>
         <span class="go">released &gt;&gt;</span>
       </a>
       <a class="row" href="#download">
         <span class="num">07</span>
-        <span class="name">Bravo 0.1.1 Beta<small>F3 overlay, screenshots, input.json, save recovery, crash isolation, R36S installer</small></span>
+        <span class="name">Bravo 0.1.2 Beta<small>EasyScript reference from the runtime, located errors with hints, --format, seeded randomness, save format v2</small></span>
         <span class="go">released &gt;&gt;</span>
       </a>
       <a class="row" href="changelog.html">
@@ -747,9 +779,11 @@ def build_index(hashes: dict[str, str]) -> str:
     <p class="sub">Games are plain text scripts inside <span class="px">.brv</span>
       packages. The core has no SDL or ZIP dependencies - the platform layer
       owns windows, input and audio. Bravo also runs a BravoGE project folder
-      directly and validates it without opening a window. Bravo 0.1.1 Beta
-      hardens the runtime: F3 overlay, F12 / L1+R1 screenshots, input.json,
-      atomic saves with .bak recovery, crash isolation, lazy covers,
+      directly and validates it without opening a window. Bravo 0.1.2 Beta
+      sharpens the language: located errors with typo hints, a deterministic
+      formatter, a reference generated from the runtime, seeded randomness and
+      save format v2, building on the F3 overlay, F12 / L1+R1 screenshots,
+      input.json, atomic saves with .bak recovery, crash isolation,
       --check on a folder of .brv and a deterministic --shot.</p>
 
     <div class="codeblock" data-lang="easyscript">
@@ -784,7 +818,7 @@ function draw() {{
       </div>
       <div class="row">
         <span class="num">C</span>
-        <span class="name">Friendly limits<small>a runaway loop reports the exact file, line and column</small></span>
+        <span class="name">Friendly limits<small>a runaway loop reports the exact file, line and column; nesting, argument, call-depth and string limits report a clean error</small></span>
         <span class="go">safe</span>
       </div>
       <div class="row">
@@ -802,6 +836,16 @@ function draw() {{
         <span class="name">R36S installer<small>install_bravo_r36s.sh: install, upgrade, verify, rollback, status, uninstall; SHA-256 checked, saves and own .brv kept</small></span>
         <span class="go">R36S</span>
       </div>
+      <div class="row">
+        <span class="num">G</span>
+        <span class="name">Same result everywhere<small>seeded xorshift32 RNG: the same seed and input give byte-identical --shot frames on Windows x64 and R36S ARM64</small></span>
+        <span class="go">seeded</span>
+      </div>
+      <div class="row">
+        <span class="num">H</span>
+        <span class="name">Reference checked against code<small>bravo_reference writes EASYSCRIPT_REFERENCE.md, EASYSCRIPT_GRAMMAR.md and BUILTIN_AUDIT.md from the runtime tables; tests fail on drift</small></span>
+        <span class="go">generated</span>
+      </div>
     </div>
   </section>
 
@@ -815,26 +859,40 @@ function draw() {{
       hashes are checked against the GitHub release assets on every build.</p>
 
     <div class="section-head" style="margin-bottom:12px">
-      <h2 style="font-size:15px">BravoGE 0.3.1 Beta - game editor (Windows x64)</h2>
+      <h2 style="font-size:15px">BravoGE 0.3.2 Beta - game editor (Windows x64)</h2>
     </div>
     <div class="dl">
-{dl_row("BravoGE installer", "recommended  |  0.3.1 Beta  |  bundled Qt  |  bundled EasyCode.exe  |  per-user install  |  uninstaller  |  keeps projects and settings", ge_exe, ge_exe, hashes, False)}
-{dl_row("BravoGE portable", "zip  |  0.3.1 Beta  |  unzip the whole folder, run BravoGE.exe or EasyCode.exe  |  no Qt install needed", ge_zip, ge_zip, hashes, True)}
+{dl_row("BravoGE installer", "recommended  |  0.3.2 Beta  |  bundled Qt  |  bundled EasyCode.exe  |  per-user install  |  uninstaller  |  keeps projects and settings", ge_exe, ge_exe, hashes, False)}
+{dl_row("BravoGE portable", "zip  |  0.3.2 Beta  |  unzip the whole folder, run BravoGE.exe or EasyCode.exe  |  no Qt install needed", ge_zip, ge_zip, hashes, True)}
     </div>
-    <p class="dlnote">0.3.1 bundles <span class="inline-code">EasyCode.exe</span> (Easy-Code 0.1.0 Beta). No <span class="inline-code">bravo.exe</span> is bundled: install Bravo 0.1.1 Beta (below) or set
+    <p class="dlnote">0.3.2 bundles <span class="inline-code">EasyCode.exe</span> (Easy-Code 0.1.1 Beta). No <span class="inline-code">bravo.exe</span> is bundled: install Bravo 0.1.2 Beta (below) or set
       <span class="inline-code">BRAVO_RUNTIME</span>. Release page:
-      <a href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.3.1-beta" target="_blank" rel="noopener">github.com/g33k-dev-yt/bravoge | v0.3.1-beta</a>.</p>
+      <a href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.3.2-beta" target="_blank" rel="noopener">github.com/g33k-dev-yt/bravoge | v0.3.2-beta</a>.</p>
 
     <div class="section-head" style="margin:34px 0 12px">
-      <h2 style="font-size:15px">Easy-Code 0.1.0 Beta - standalone EasyScript editor (Windows x64)</h2>
+      <h2 style="font-size:15px">Easy-Code 0.1.1 Beta - standalone EasyScript editor (Windows x64)</h2>
     </div>
     <div class="dl">
-{dl_row("Easy-Code installer", "recommended  |  0.1.0 Beta  |  bundled Qt  |  per-user install  |  uninstaller  |  keeps your scripts and settings", ec_exe, ec_exe, hashes, False)}
-{dl_row("Easy-Code portable", "zip  |  0.1.0 Beta  |  unzip the whole folder, run EasyCode.exe  |  no Qt install needed", ec_zip, ec_zip, hashes, True)}
+{dl_row("Easy-Code installer", "recommended  |  0.1.1 Beta  |  bundled Qt  |  per-user install  |  uninstaller  |  keeps your scripts and settings", ec_exe, ec_exe, hashes, False)}
+{dl_row("Easy-Code portable", "zip  |  0.1.1 Beta  |  unzip the whole folder, run EasyCode.exe  |  no Qt install needed", ec_zip, ec_zip, hashes, True)}
     </div>
-    <p class="dlnote">Also included as <span class="inline-code">EasyCode.exe</span> in BravoGE 0.3.1 Beta. Easy-Code needs a Bravo runtime for Check and Run: install Bravo 0.1.1 Beta (below) or set
+    <p class="dlnote">Also included as <span class="inline-code">EasyCode.exe</span> in BravoGE 0.3.2 Beta. Easy-Code needs a Bravo runtime for Check and Run: install Bravo 0.1.2 Beta (below) or set
       <span class="inline-code">BRAVO_RUNTIME</span>. Release page:
-      <a href="https://github.com/g33k-dev-yt/easy-code/releases/tag/v0.1.0-beta" target="_blank" rel="noopener">github.com/g33k-dev-yt/easy-code | v0.1.0-beta</a>.</p>
+      <a href="https://github.com/g33k-dev-yt/easy-code/releases/tag/v0.1.1-beta" target="_blank" rel="noopener">github.com/g33k-dev-yt/easy-code | v0.1.1-beta</a>.</p>
+
+    <div class="section-head" style="margin:34px 0 12px">
+      <h2 style="font-size:15px">Older package: Easy-Code 0.1.0 Beta</h2>
+    </div>
+    <div class="dl">
+{ec010_rows}
+    </div>
+
+    <div class="section-head" style="margin:34px 0 12px">
+      <h2 style="font-size:15px">Older package: BravoGE 0.3.1 Beta</h2>
+    </div>
+    <div class="dl">
+{ge031_rows}
+    </div>
 
     <div class="section-head" style="margin:34px 0 12px">
       <h2 style="font-size:15px">Older package: BravoGE 0.3.0 Beta</h2>
@@ -851,22 +909,31 @@ function draw() {{
     </div>
 
     <div class="section-head" style="margin:34px 0 12px">
-      <h2 style="font-size:15px">Bravo 0.1.1 Beta - console runtime and launcher</h2>
+      <h2 style="font-size:15px">Bravo 0.1.2 Beta - console runtime and launcher</h2>
     </div>
-    <p class="sub" style="margin-bottom:18px">Sidequests B1-B14: F3 debug overlay and F12 / L1+R1 screenshots on
-      device, <span class="px">bravo_data/input.json</span> key mapping, atomic saves with
-      <span class="px">.bak</span> recovery, crash isolation, remembered search/sort/shelf, empty-library path,
-      lazy covers (<span class="px">BRAVO_MEMORY=1</span>), startup timing (<span class="px">BRAVO_TIMING=1</span>),
-      <span class="px">--check</span> on a folder of <span class="px">.brv</span> and a deterministic
-      <span class="px">--shot</span>. The R36S zip adds <span class="px">install_bravo_r36s.sh</span>
+    <p class="sub" style="margin-bottom:18px">Easy-Script sidequests E1-E14: every lexer, parser and runtime error carries
+      file, line and column with a "did you mean" hint when a name is at edit distance 2 or less; limits
+      (nesting, arguments, call depth, string size) report a clean error instead of crashing;
+      <span class="px">bravo --format</span> and Easy-Code's Format Document agree; the EasyScript reference,
+      grammar and built-in audit are generated from the runtime tables and checked for drift; randomness
+      is a portable seeded xorshift32, so the same seed gives byte-identical
+      <span class="px">--shot</span> frames on Windows x64 and R36S ARM64; saves move to format v2 with
+      escaping while v1 files still load. The R36S zip adds <span class="px">install_bravo_r36s.sh</span>
       (install, upgrade, verify, rollback, status, uninstall). Saves and collections live next to the
       executable, so nothing is lost on uninstall.</p>
 
     <div class="dl">
-{dl_row("Windows installer", "recommended  |  0.1.1 Beta  |  shortcuts included  |  keeps your saves on uninstall", b_exe, b_exe, hashes, False)}
-{dl_row("Windows portable", "zip  |  0.1.1 Beta  |  no install, run from any folder", b_zip, b_zip, hashes, True)}
-{dl_row("R36S handheld", "ARM64  |  0.1.1 Beta  |  EmulationStation Ports  |  640x480 = 4x the 160x120 screen  |  installer + setup guide inside", b_r36s, b_r36s, hashes, True)}
-{dl_row("Source code", "C++17  |  CMake  |  SDL2  |  0.1.1 Beta source snapshot", b_src, b_src, hashes, True)}
+{dl_row("Windows installer", "recommended  |  0.1.2 Beta  |  shortcuts included  |  keeps your saves on uninstall", b_exe, b_exe, hashes, False)}
+{dl_row("Windows portable", "zip  |  0.1.2 Beta  |  no install, run from any folder", b_zip, b_zip, hashes, True)}
+{dl_row("R36S handheld", "ARM64  |  0.1.2 Beta  |  EmulationStation Ports  |  640x480 = 4x the 160x120 screen  |  installer + setup guide inside", b_r36s, b_r36s, hashes, True)}
+{dl_row("Source code", "C++17  |  CMake  |  SDL2  |  0.1.2 Beta source snapshot", b_src, b_src, hashes, True)}
+    </div>
+
+    <div class="section-head" style="margin:34px 0 12px">
+      <h2 style="font-size:15px">Older package: Bravo 0.1.1 Beta</h2>
+    </div>
+    <div class="dl">
+{b011_rows}
     </div>
 
     <div class="section-head" style="margin:34px 0 12px">
@@ -884,16 +951,17 @@ function draw() {{
     </div>
 
     <p class="dlnote">Full release pages and notes:
-      <a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v0.1.1-beta" target="_blank" rel="noopener">github.com/g33k-dev-yt/bravo | v0.1.1-beta</a>,
+      <a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v0.1.2-beta" target="_blank" rel="noopener">github.com/g33k-dev-yt/bravo | v0.1.2-beta</a>,
+      <a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v0.1.1-beta" target="_blank" rel="noopener">v0.1.1-beta</a>,
       <a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v0.1.0" target="_blank" rel="noopener">v0.1.0</a> and
       <a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v1.0.0-beta" target="_blank" rel="noopener">v1.0.0-beta</a>.</p>
   </section>"""
     return layout(
         "index",
-        "BRAVO - a tiny fantasy console | Bravo 0.1.1 Beta, BravoGE 0.3.1 Beta and Easy-Code 0.1.0 Beta",
+        "BRAVO - a tiny fantasy console | Bravo 0.1.2 Beta, BravoGE 0.3.2 Beta and Easy-Code 0.1.1 Beta",
         "Bravo is a 160x120 fantasy console with 256 colors and games written in EasyScript. "
-        "Bravo 0.1.1 Beta adds debug overlay, screenshots, input mapping, save recovery and the R36S installer. "
-        "BravoGE 0.3.1 Beta makes Rooms, UI and 3D real tools, adds the G1-G14 sidequests and bundles Easy-Code 0.1.0 Beta, the standalone EasyScript editor. "
+        "Bravo 0.1.2 Beta sharpens EasyScript with located errors and typo hints, a formatter, a generated reference, seeded randomness and save format v2. "
+        "BravoGE 0.3.2 Beta matches the editor's diagnostics to the runtime and bundles Easy-Code 0.1.1 Beta, the standalone EasyScript editor. "
         "Windows and the R36S handheld. A Moron Bytes Game Studio product.",
         "home", body)
 
@@ -911,8 +979,8 @@ def docs_body() -> str:
       <li><a href="#bravo">Bravo</a></li>
       <li><a href="#easyscript">EasyScript</a></li>
       <li><a href="#cli">Command line</a></li>
-      <li><a href="#bravoge">BravoGE 0.3.1 Beta</a></li>
-      <li><a href="#easycode">Easy-Code 0.1.0 Beta</a></li>
+      <li><a href="#bravoge">BravoGE 0.3.2 Beta</a></li>
+      <li><a href="#easycode">Easy-Code 0.1.1 Beta</a></li>
       <li><a href="#r36s">R36S</a></li>
       <li><a href="#build">Build from source</a></li>
     </ul>
@@ -943,6 +1011,14 @@ def docs_body() -> str:
           <code>bravo_data/input.json</code> remaps keys per button; a malformed file
           is reported and the defaults stay. A crashing game returns to the launcher
           with an error code.</li>
+        <li><b>0.1.2:</b> every error uses <code>Bravo: &lt;file&gt;:&lt;line&gt;:&lt;col&gt; - &lt;message&gt;</code>
+          with a "Did you mean ...?" hint when a name is at edit distance 2 or less.
+          <code>bravo --format</code> prints the canonical script and <code>--write</code>
+          saves it atomically. The save format is v2 (<code>!bravo-save v2</code>):
+          tabs, newlines, carriage returns and backslashes in values are escaped,
+          and v1 files still load. <code>--shot</code> uses seed 77 unless
+          <code>BRAVO_SEED</code> sets a decimal u32 seed; the same seed gives the
+          same sequence on Windows x64 and ARM64.</li>
       </ul>
     </div>
   </section>
@@ -1009,7 +1085,8 @@ function draw() {
           <tr><td><code>bravo --check &lt;path&gt;</code></td><td>Validates a <code>.brv</code> package, a BravoGE project folder or a loose script without opening a window. Exit code 0 when valid, 1 on errors; errors carry file, line and column. Modifies nothing.</td></tr>
           <tr><td><code>bravo --check &lt;folder&gt;</code></td><td>Validates every <code>.brv</code> in a folder, prints one verdict per file and a summary (<code>N games: X ok, Y with errors</code>). Empty folder exits 1.</td></tr>
           <tr><td><code>bravo path\\to\\project</code></td><td>Runs a BravoGE project folder directly in development mode: same palette, sprites, maps and sounds as the editor preview, save slot <code>dev.&lt;slug&gt;</code>.</td></tr>
-          <tr><td><code>bravo --shot out.ppm &lt;game&gt; --steps=N</code></td><td>Runs the game headless for N steps and writes the frame as a PPM image. The RNG is seeded, so the same input produces a byte-identical file.</td></tr>
+          <tr><td><code>bravo --format &lt;file&gt; [--write]</code></td><td>Prints the canonical form of a script: 4-space indent from braces, spaces around binary operators, attached semicolons, comments and strings untouched. <code>--write</code> replaces the file atomically.</td></tr>
+          <tr><td><code>bravo --shot out.ppm &lt;game&gt; --steps=N</code></td><td>Runs the game headless for N steps and writes the frame as a PPM image. The RNG is seeded (seed 77, or <code>BRAVO_SEED=N</code>), so the same input produces a byte-identical file on Windows x64 and ARM64.</td></tr>
         </tbody>
       </table>
       <h3>Environment variables</h3>
@@ -1021,6 +1098,8 @@ function draw() {
           <tr><td><code>BRAVO_DEBUG=1</code></td><td>Starts a game with the F3 debug overlay on.</td></tr>
           <tr><td><code>BRAVO_LANG=pl|en</code></td><td>Language of command line messages.</td></tr>
           <tr><td><code>BRAVO_INSTR_LIMIT=N</code></td><td>Overrides the per-frame instruction budget.</td></tr>
+          <tr><td><code>BRAVO_SEED=N</code></td><td>Seed for <code>--shot</code> (decimal u32; default 77). A broken value is ignored.</td></tr>
+          <tr><td><code>BRAVO_PROFILE=1</code></td><td>Prints one VM counter line after a <code>--shot</code> run (<code>Bravo: profile: instr=... evals=... ...</code>).</td></tr>
         </tbody>
       </table>
     </div>
@@ -1028,12 +1107,15 @@ function draw() {
 
   <section class="wrap" id="bravoge">
     <div class="doc-section">
-      <h2>BravoGE 0.3.1 Beta</h2>
+      <h2>BravoGE 0.3.2 Beta</h2>
       <p>BravoGE is the desktop editor for Bravo games (Windows, Qt 6 Widgets).
         It is not an interpreter: Play (F5) launches the real <code>bravo.exe</code>.
         Since 0.3.1 every package also ships <code>EasyCode.exe</code> (Easy-Code
-        0.1.0 Beta) next to <code>BravoGE.exe</code>; BravoGE itself does not call
-        into it.
+        0.1.1 Beta in 0.3.2) next to <code>BravoGE.exe</code>; BravoGE itself does not call
+        into it. 0.3.2 matches the EasyScript diagnostics to the Bravo 0.1.2
+        runtime: same unknown-function wording, hint and edit-distance threshold,
+        and the preview reads the 0.1.2 location-first error shape as well as the
+        older wrapper-first one.
         Settings like the runtime path, interface scale (100 / 125 / 150%) and
         colour-blind-safe palette live in <code>QSettings</code> (Settings dialog);
         the editor looks for <code>bravo.exe</code> through
@@ -1043,7 +1125,7 @@ function draw() {
       <h3>Workspace</h3>
       <ul>
         <li><b>Tool rail:</b> Scene, Code, Sprites, Maps, Audio, Rooms, UI and 3D -
-          every tool is live in 0.3.1 Beta.</li>
+          every tool is live.</li>
         <li><b>Project / Assets dock:</b> the OBJECTS list, the SCRIPTS shelf
           (presets + custom scripts) and shortcuts to Sprites, Maps and Audio.</li>
         <li><b>Inspector:</b> name, sprite, x/y, <code>draw_sprite</code>, and
@@ -1103,7 +1185,7 @@ function draw() {
         <thead><tr><th>Command</th><th>What it does</th></tr></thead>
         <tbody>
           <tr><td><code>BravoGE --validate &lt;path&gt;</code></td><td>Validates a project folder or <code>bravo.project.json</code> without a window. Exit code 0 = no errors, 1 = errors found, 2 = bad arguments.</td></tr>
-          <tr><td><code>BravoGE --version</code></td><td>Prints <code>BravoGE 0.3.1</code> and exits.</td></tr>
+          <tr><td><code>BravoGE --version</code></td><td>Prints <code>BravoGE 0.3.2</code> and exits.</td></tr>
           <tr><td><code>BravoGE --help</code></td><td>Prints the usage text and exit codes.</td></tr>
           <tr><td><code>BravoGE --scale 125</code></td><td>Interface scale for this run (100, 125 or 150).</td></tr>
         </tbody>
@@ -1119,12 +1201,14 @@ function draw() {
 
   <section class="wrap" id="easycode">
     <div class="doc-section">
-      <h2>Easy-Code 0.1.0 Beta</h2>
+      <h2>Easy-Code 0.1.1 Beta</h2>
       <p>Easy-Code is a standalone EasyScript editor (Windows, Qt 6 Widgets) from its
         own repository, <code>g33k-dev-yt/easy-code</code>. It has no interpreter of
         its own: Check and Run start the real <code>bravo.exe</code>. Its lint tables
         are the same keyword, built-in and button lists BravoGE uses, and its tests
-        fail if they drift from the Bravo runtime sources. Every BravoGE 0.3.1
+        fail if they drift from the Bravo runtime sources. 0.1.1 follows the
+        Bravo 0.1.2 built-in table and Format Document matches
+        <code>bravo --format</code>. Every BravoGE 0.3.2
         package includes it as <code>EasyCode.exe</code>.</p>
       <h3>Editor</h3>
       <ul>
@@ -1164,17 +1248,17 @@ function draw() {
         <tbody>
           <tr><td><code>EasyCode [file.es]</code></td><td>Opens the editor, optionally with a script.</td></tr>
           <tr><td><code>EasyCode --lint &lt;file.es&gt;</code></td><td>Checks a script without a window. Diagnostics are <code>&lt;file&gt;:&lt;line&gt;:&lt;column&gt;: &lt;error|warning&gt;: &lt;message&gt;</code>. Exit code 0 clean, 1 issues, 2 bad arguments or unreadable file.</td></tr>
-          <tr><td><code>EasyCode --version</code> / <code>--help</code></td><td>Prints <code>Easy-Code 0.1.0</code> or the usage text and exits.</td></tr>
+          <tr><td><code>EasyCode --version</code> / <code>--help</code></td><td>Prints <code>Easy-Code 0.1.1</code> or the usage text and exits.</td></tr>
         </tbody>
       </table>
       <p>Settings live in <code>QSettings</code> under organisation <code>Moron Bytes</code>,
         application <code>Easy-Code</code>: <code>runtime/path</code>,
         <code>recentFiles</code>, <code>lastDir</code> and <code>window/geometry</code>.</p>
       <p><img src="assets/easycode/problems.png" width="1360" height="830" loading="lazy"
-              alt="Easy-Code 0.1.0 Beta Problems tab listing lint errors and warnings next to the code editor."
+              alt="Easy-Code 0.1.1 Beta Problems tab listing lint errors and warnings next to the code editor."
               style="max-width:100%;height:auto;border:1px solid var(--line)"></p>
       <p><img src="assets/easycode/find.png" width="361" height="192" loading="lazy"
-              alt="Easy-Code 0.1.0 Beta Find and Replace dialog with Find, Replace, Previous, Next and Replace All buttons."
+              alt="Easy-Code 0.1.1 Beta Find and Replace dialog with Find, Replace, Previous, Next and Replace All buttons."
               style="max-width:100%;height:auto;border:1px solid var(--line)"></p>
     </div>
   </section>
@@ -1221,9 +1305,9 @@ function draw() {
       <div class="codeblock" data-lang="batch">
         <div class="code-head"><span class="lang">Batch</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre>Source\\tools\\build_msvc.bat
-Source\\tools\\package_windows.bat 0.3.1</pre>
+Source\\tools\\package_windows.bat 0.3.2</pre>
       </div>
-      <p>BravoGE 0.3.1 builds the bundled Easy-Code from <code>third_party/easycode</code>
+      <p>BravoGE 0.3.2 builds the bundled Easy-Code from <code>third_party/easycode</code>
         and ships it as <code>EasyCode.exe</code>. <code>tools\\sync_easycode.bat</code>
         copies a newer checkout from the sibling <code>EasyCode\\Source</code> folder.</p>
       <h3>Easy-Code (Windows)</h3>
@@ -1231,7 +1315,7 @@ Source\\tools\\package_windows.bat 0.3.1</pre>
       <div class="codeblock" data-lang="batch">
         <div class="code-head"><span class="lang">Batch</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre>Source\\tools\\build_msvc.bat
-Source\\tools\\package_windows.bat 0.1.0</pre>
+Source\\tools\\package_windows.bat 0.1.1</pre>
       </div>
       <p>Set <code>BRAVO_SOURCE_DIR</code> to a Bravo <code>Source</code> folder to run
         Easy-Code's lint drift guard against the runtime sources, and
@@ -1421,7 +1505,7 @@ def main() -> int:
     pages = {
         "index": build_index(hashes),
         "docs": layout("docs", "Docs - Bravo, EasyScript, BravoGE, Easy-Code and R36S",
-                       "Bravo and EasyScript reference, command line tools, the BravoGE 0.3.1 Beta workspace, Easy-Code 0.1.0 Beta and R36S setup.",
+                       "Bravo and EasyScript reference, command line tools, the BravoGE 0.3.2 Beta workspace, Easy-Code 0.1.1 Beta and R36S setup.",
                        "docs", docs_body()),
         "legal": layout("legal", "Legal - Bravo",
                         "Privacy, cookies, terms and licenses for the Bravo website and software.",
