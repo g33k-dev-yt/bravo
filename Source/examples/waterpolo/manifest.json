@@ -1,0 +1,14 @@
+{
+  "format_version": 1,
+  "api_version": 1,
+  "id": "moronbytes.water-polo",
+  "title": "Water Polo",
+  "author": "Moron Bytes Game Studio",
+  "entry": "src/main.es",
+  "screen": {
+    "width": 160,
+    "height": 120
+  },
+  "palette": "assets/palette.json",
+  "instr_limit": 40000000
+}

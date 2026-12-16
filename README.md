@@ -195,6 +195,11 @@ cmake --build build-r36s -j4
 
 ## Games
 
+- **Water Polo — Road to Gold** — 7-a-side water polo (red-capped keeper,
+  6 field players and a bench of substitutes): career season with story, card
+  packs and squad building, fouls, 20 s exclusions, yellow/red cards and
+  penalties, 30 s attack clock, 4 quarters and a golden goal on career ties.
+  Isometric pool, EN/PL UI, keyboard and gamepad.
 - **Simple Chess** — full rules (castling, en passant, promotion), 3 bot levels
   (negamax + alpha-beta + quiescence search with piece-square tables and pawn
   structure), 2-player and bot-vs-bot modes, EN/PL UI.

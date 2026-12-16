@@ -248,7 +248,10 @@ bool SdlWindow::pollEvents() {
       }
       Button b;
       if (keyButton(e.key.keysym.scancode, b)) latch_.note(b);
-      else if (e.key.keysym.sym == SDLK_ESCAPE) quit_ = true;
+      else if (e.key.keysym.sym == SDLK_ESCAPE) {
+        if (escapeOpensMenu_) latch_.note(Button::Start);
+        else quit_ = true;
+      }
       else if (e.key.keysym.sym == SDLK_F11) toggleFullscreen();
     }
     if (e.type == SDL_CONTROLLERBUTTONDOWN) {

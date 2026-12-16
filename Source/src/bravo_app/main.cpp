@@ -101,6 +101,40 @@ struct ShotHost : bravo::GameHost {
   }
 };
 
+// Debug/test helper for --shot: BRAVO_SHOT_SCRIPT="20:a;15:right.a;60:" holds
+// the listed buttons for that many frames (segments end with ';', buttons in a
+// segment are separated by '.' or '+'). Missing frames are idle, so a script
+// can be shorter than --steps.
+std::vector<bravo::Buttons> parseShotScript(const char* text, int steps) {
+  std::vector<bravo::Buttons> out(static_cast<size_t>(steps));
+  if (!text) return out;
+  int frame = 0;
+  std::string s(text);
+  size_t pos = 0;
+  while (pos <= s.size() && frame < steps) {
+    size_t end = s.find(';', pos);
+    if (end == std::string::npos) end = s.size();
+    const std::string seg = s.substr(pos, end - pos);
+    pos = end + 1;
+    const size_t colon = seg.find(':');
+    const int n = std::atoi(seg.substr(0, colon).c_str());
+    bravo::Buttons b;
+    if (colon != std::string::npos) {
+      std::string names = seg.substr(colon + 1);
+      for (char& c : names) if (c == '.') c = ' ';
+      std::istringstream ns(names);
+      std::string name;
+      while (ns >> name) {
+        bravo::Button btn;
+        if (bravo::buttonFromName(name, btn)) b.set(btn, true);
+      }
+    }
+    for (int i = 0; i < n && frame < steps; ++i) out[static_cast<size_t>(frame++)] = b;
+    if (end == s.size()) break;
+  }
+  return out;
+}
+
 int runShot(const std::string& shotPath, const std::string& gamePath, int steps) {
   if (gamePath.empty()) {
     std::cerr << "Bravo: brak gry dla --shot\n";
@@ -155,8 +189,10 @@ int runShot(const std::string& shotPath, const std::string& gamePath, int steps)
     delete ls.vm;
     return 1;
   }
+  const std::vector<bravo::Buttons> shotScript =
+      parseShotScript(std::getenv("BRAVO_SHOT_SCRIPT"), steps);
   for (int s = 0; s < steps; ++s) {
-    in.beginStep(bravo::Buttons{});
+    in.beginStep(shotScript[static_cast<size_t>(s)]);
     host.camX = 0;
     host.camY = 0;
     if (ls.vm->hasFunction("update") &&

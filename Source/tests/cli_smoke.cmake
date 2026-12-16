@@ -210,7 +210,7 @@ expect_not_contains("${out}" "Bravo: start" "startup timing disabled")
 unset(ENV{BRAVO_TIMING})
 
 # ---- E4: every example folder is a gallery entry (manifest.json folder game)
-foreach(example tiny_garden star_dodger brick_buster simple_chess)
+foreach(example tiny_garden star_dodger brick_buster simple_chess waterpolo)
   run_bravo(out err rc --check "${SOURCE_DIR}/examples/${example}")
   expect_rc("${rc}" 0 "--check example ${example}")
   expect_contains("${out}" "manifest.json" "--check example ${example} folder note")

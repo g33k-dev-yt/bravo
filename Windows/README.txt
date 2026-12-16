@@ -112,6 +112,7 @@ Zawartosc
 ---------
   bravo.exe                         runtime + launcher
   games\simple_chess.brv            pelne szachy (3 poziomy bota, EN/PL)
+  games\waterpolo.brv               pilka wodna 7 na 7: kariera, karty, sklad (EN/PL)
   games\tiny_garden.brv             demo
   games\star_dodger.brv             demo
   games\brick_buster.brv            demo

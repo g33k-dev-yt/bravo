@@ -13,6 +13,7 @@ BRAVO/
   Bravo.sh              launcher dla EmulationStation / PortMaster
   games/
     tiny_garden.brv
+    waterpolo.brv
     star_dodger.brv
     brick_buster.brv
     simple_chess.brv
@@ -76,7 +77,7 @@ i zrodla: [INSTALL_R36S.md](INSTALL_R36S.md).
   CR i backslashy; pliki v1 nadal sie wczytuja, nieznana wersja jest
   odtwarzana jak uszkodzona kopia (`.corrupt` + `.bak`).
 - **Gry w paczce**: te same dwujezyczne `.brv` co w wydaniu Windows
-  (`tiny_garden`, `star_dodger`, `brick_buster`, `simple_chess`).
+  (`tiny_garden`, `star_dodger`, `brick_buster`, `simple_chess`, `waterpolo`).
 
 ## Co nowego w 0.1.1-beta
 

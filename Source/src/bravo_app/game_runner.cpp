@@ -154,6 +154,9 @@ int runGame(const std::string& path) {
     win.setTitle(pkg.title + (src.kind == GameKind::Package ? " \u2014 Bravo"
                                                             : " \u2014 Bravo (dev)"));
   }
+  // Runtime hook: a game with on_escape() handles Esc itself as its pause/back
+  // button (the engine delivers it as Start); other games keep Esc = close.
+  win.setEscapeOpensMenu(vm->hasFunction("on_escape"));
   std::cout << "Bravo: gra \"" << (pkg.title.empty() ? path : pkg.title) << "\"\n";
 
   // log() is the developer's own output: show it on stdout (and so in
@@ -169,6 +172,7 @@ int runGame(const std::string& path) {
   };
 
   bool failed = false;
+  bool quitRequested = false;
   auto callFn = [&](const char* name, Value arg) -> bool {
     Value out;
     std::string e;
@@ -182,6 +186,13 @@ int runGame(const std::string& path) {
       return false;
     }
     flushLogs();
+    // Runtime hook: update() returning false asks for a clean exit back to the
+    // launcher (used by in-game "save and quit" menus).
+    if (quitRequested == false && std::string(name) == "update" &&
+        out.type == Value::Bool && !out.boolean) {
+      quitRequested = true;
+      return false;
+    }
     return true;
   };
 
@@ -225,6 +236,7 @@ int runGame(const std::string& path) {
       win.consumePresses(); // the step saw the tap; do not replay it next step
       host.camX = 0; host.camY = 0;
       if (!callFn("update", Value::number(kDt))) { running = false; break; }
+      if (quitRequested) { running = false; break; }
       acc -= kDt;
       steps++;
     }

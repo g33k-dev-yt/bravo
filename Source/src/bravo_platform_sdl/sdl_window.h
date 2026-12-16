@@ -24,6 +24,9 @@ public:
   void refreshGamepad();
   void toggleFullscreen();
   void setTitle(const std::string& title);
+  // Games that define on_escape() get Esc delivered as the Start button
+  // (pause / back menu) instead of the window closing at once.
+  void setEscapeOpensMenu(bool v) { escapeOpensMenu_ = v; }
   bool present(const Framebuffer& fb);
   bool present(const Framebuffer& fb, const Palette& palette);
   void shutdown();
@@ -52,6 +55,7 @@ private:
   bool screenshotRequested_ = false;
   bool debugToggleRequested_ = false;
   bool shotComboHeld_ = false;
+  bool escapeOpensMenu_ = false;
   bool keyButton(int scancode, Button& out) const;
 };
 

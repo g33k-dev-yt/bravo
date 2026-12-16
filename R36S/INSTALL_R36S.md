@@ -57,6 +57,7 @@ Binarka: `R36S/bravo` (Linux ARM64, aarch64). Podgląd zawartości:
     ├── games/
     │   ├── simple_chess.brv
     │   ├── tiny_garden.brv
+    │   ├── waterpolo.brv
     │   ├── star_dodger.brv
     │   └── brick_buster.brv
     ├── assets/branding/bravo_text_logo.png   (opcjonalne logo)
@@ -74,6 +75,7 @@ Gry w wydaniu (wszystkie dwujęzyczne, EN/PL):
 | --- | --- |
 | `simple_chess.brv` | pełne szachy: 3 poziomy bota (łatwy/średni/trudny), wybór koloru, podpowiedź bić, undo; bot liczy ruchy do przodu i dolicza wymiany; sterowanie d-padem i A/B |
 | `tiny_garden.brv` | relaksacyjna gra o podlewaniu grządek |
+| `waterpolo.brv` | piłka wodna 7 na 7: kariera z fabułą, budowanie składu z kart, pakiety, faule, wykluczenia 20 s, żółte/czerwone kartki, rzuty karne, zegar ataku 30 s; widok izometryczny, sterowanie d-padem i A/B |
 | `star_dodger.brv` | unikanie spadających gwiazd |
 | `brick_buster.brv` | klasyczna zbijaczka klocków |
 
