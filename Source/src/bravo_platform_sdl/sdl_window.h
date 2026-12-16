@@ -1,6 +1,7 @@
 #pragma once
 #include "framebuffer.h"
 #include "input.h"
+#include "input_map.h"
 #include "palette.h"
 #include <array>
 #include <string>
@@ -29,6 +30,11 @@ public:
   Buttons buttons() const;      // snapshot from SDL keyboard state
   // Drops remembered short taps. Called after a simulation step consumed them.
   void consumePresses() { latch_.clear(); }
+  // Keyboard mapping loaded from bravo_data/input.json (B5); defaults otherwise.
+  const InputMap& inputMap() const { return inputMap_; }
+  // F12 screenshot request (B4) / F3 debug overlay toggle request (B1).
+  bool takeScreenshotRequest() { const bool v = screenshotRequested_; screenshotRequested_ = false; return v; }
+  bool takeDebugToggle() { const bool v = debugToggleRequested_; debugToggleRequested_ = false; return v; }
 
 private:
   void* window_ = nullptr;
@@ -41,6 +47,12 @@ private:
   void* joystick_ = nullptr; // SDL_Joystick* raw fallback (R36S has no mapping)
   int quitHold_ = 0;         // frames Select+Start has been held (built-in exit)
   PressLatch latch_;         // short taps between frames, see input.h
+  InputMap inputMap_;
+  std::vector<int> keyToButton_; // indexed by SDL scancode, -1 = unmapped
+  bool screenshotRequested_ = false;
+  bool debugToggleRequested_ = false;
+  bool shotComboHeld_ = false;
+  bool keyButton(int scancode, Button& out) const;
 };
 
 } // namespace bravo

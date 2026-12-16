@@ -43,6 +43,13 @@ add_executable(library_test test_library.cpp)
 target_link_libraries(library_test PRIVATE bravo_core)
 add_test(NAME library_test COMMAND library_test)
 
+# Bravo 0.1.1-beta sidequests: atomic writes, save recovery, playtime, view
+# persistence, input mapping, lazy cover cache, debug overlay, PPM screenshots,
+# startup timer and the crash barrier.
+add_executable(sidequests_test test_sidequests.cpp)
+target_link_libraries(sidequests_test PRIVATE bravo_core bravo_platform_sdl bravo_miniz)
+add_test(NAME sidequests_test COMMAND sidequests_test)
+
 add_executable(logo_test test_logo.cpp)
 target_link_libraries(logo_test PRIVATE bravo_platform_sdl bravo_miniz)
 target_compile_definitions(logo_test PRIVATE

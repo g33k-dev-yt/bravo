@@ -1,9 +1,33 @@
-// Launcher localization: English is the default, codes fall back safely.
+// Launcher localization (B12): one table drives both languages. The two
+// language structs are built from ui_strings.inc, so this test walks the same
+// single source instead of maintaining field lists by hand.
 #include "localization.h"
 #include <cassert>
 #include <cstring>
 #include <iostream>
 #include <string>
+#include <vector>
+
+namespace {
+// Every conversion specifier in a printf-style string, in order (%d, %s, ...).
+std::string placeholders(const char* s) {
+  std::string out;
+  for (const char* p = s; *p; ++p) {
+    if (*p == '%' && p[1]) {
+      out += p[1];
+      ++p;
+    }
+  }
+  return out;
+}
+bool asciiOnly(const char* s) {
+  for (const char* p = s; *p; ++p) {
+    const unsigned char c = static_cast<unsigned char>(*p);
+    if (c < 32 || c >= 127) return false;
+  }
+  return true;
+}
+} // namespace
 
 int main() {
   using namespace bravo;
@@ -25,49 +49,42 @@ int main() {
   const UiStrings& en = uiStrings(Language::English);
   const UiStrings& pl = uiStrings(Language::Polish);
   assert(&en == &uiStrings(Language::English));
+  assert(&pl == &uiStrings(Language::Polish));
 
-  // Every field is present: a missing string would render as blank UI.
-  const char* enFields[] = {
-      en.tagline, en.libraryAll, en.libraryRecent, en.categoryAll, en.categoryRecent,
-      en.categoryShortAll, en.categoryShortRecent, en.search, en.games, en.platform,
-      en.countGames, en.emptyRecent1, en.emptyRecent2, en.emptyLibrary1, en.emptyLibrary2,
-      en.format, en.api, en.screen, en.file, en.played, en.last, en.timeLabel, en.screenValue,
-      en.play, en.timesPlayed, en.neverPlayed, en.hints, en.hintsWide, en.footerCount,
-      en.aboutRuntime,
-      en.aboutStudio,
-      en.addGames1, en.addGames2, en.languageLabel, en.collections, en.collectionPrefix,
-      en.noCollections, en.newCollection, en.collectionHint, en.emptyCollection,
-      en.deleteConfirm, en.deleteTitle, en.addedTo, en.removedFrom, en.nameTaken,
-      en.nameEmpty, en.collectionFull, en.saved, en.needCollection, en.renameTitle,
-      en.dialogHints, en.deleteHints, en.countShelf,
+  // Walk the single table: every field exists in both languages, is non-empty,
+  // is printable ASCII (the 3x5 font) and has the same printf placeholders.
+  struct Field {
+    const char* name;
+    const char* en;
+    const char* pl;
   };
-  const char* plFields[] = {
-      pl.tagline, pl.libraryAll, pl.libraryRecent, pl.categoryAll, pl.categoryRecent,
-      pl.categoryShortAll, pl.categoryShortRecent, pl.search, pl.games, pl.platform,
-      pl.countGames, pl.emptyRecent1, pl.emptyRecent2, pl.emptyLibrary1, pl.emptyLibrary2,
-      pl.format, pl.api, pl.screen, pl.file, pl.played, pl.last, pl.timeLabel, pl.screenValue,
-      pl.play, pl.timesPlayed, pl.neverPlayed, pl.hints, pl.hintsWide, pl.footerCount,
-      pl.aboutRuntime,
-      pl.aboutStudio,
-      pl.addGames1, pl.addGames2, pl.languageLabel, pl.collections, pl.collectionPrefix,
-      pl.noCollections, pl.newCollection, pl.collectionHint, pl.emptyCollection,
-      pl.deleteConfirm, pl.deleteTitle, pl.addedTo, pl.removedFrom, pl.nameTaken,
-      pl.nameEmpty, pl.collectionFull, pl.saved, pl.needCollection, pl.renameTitle,
-      pl.dialogHints, pl.deleteHints, pl.countShelf,
+  const Field fields[] = {
+#define X(name, enText, plText) {#name, enText, plText},
+#include "ui_strings.inc"
+#undef X
   };
-  for (const char* s : enFields) assert(s && *s);
-  for (const char* s : plFields) assert(s && *s);
+  const int count = static_cast<int>(sizeof(fields) / sizeof(fields[0]));
+  assert(count >= 50); // the whole launcher UI, not a hand-picked subset
+  int differing = 0;
+  for (const Field& f : fields) {
+    assert(f.name && *f.name);
+    assert(f.en && *f.en);
+    assert(f.pl && *f.pl);
+    assert(asciiOnly(f.en));
+    assert(asciiOnly(f.pl));
+    assert(placeholders(f.en) == placeholders(f.pl));
+    if (std::strcmp(f.en, f.pl) != 0) ++differing;
+  }
+  assert(differing > 30); // Polish is a real translation, not a copy
 
-  // The desktop hint adds the search key; the compact one stays free of it.
+  // Spot checks the UI depends on.
+  assert(std::strcmp(en.play, pl.play) != 0);
+  assert(std::strstr(en.play, "PLAY") != nullptr);
+  assert(std::strstr(pl.play, "GRAJ") != nullptr);
   assert(std::strstr(en.hintsWide, "/") != nullptr);
   assert(std::strstr(pl.hintsWide, "SZUKAJ") != nullptr);
   assert(std::strstr(en.hints, "/") == nullptr);
   assert(std::strstr(pl.hints, "SZUKAJ") == nullptr);
-
-  // The two tables must actually differ, and printf placeholders must survive.
-  assert(std::strcmp(en.play, pl.play) != 0);
-  assert(std::strstr(en.play, "PLAY") != nullptr);
-  assert(std::strstr(pl.play, "GRAJ") != nullptr);
   assert(std::strstr(en.countGames, "%d") != nullptr);
   assert(std::strstr(en.countShelf, "%d") != nullptr);
   assert(std::strstr(pl.countShelf, "%d") != nullptr);
@@ -76,19 +93,24 @@ int main() {
   assert(std::strstr(en.addedTo, "%s") != nullptr);
   assert(std::strstr(pl.removedFrom, "%s") != nullptr);
   assert(std::strstr(pl.timesPlayed, "%d") != nullptr);
-  // Footer: game count + formatted playtime (a string, so %s).
-  assert(std::strstr(en.footerCount, "%d") != nullptr);
   assert(std::strstr(en.footerCount, "%s") != nullptr);
-  assert(std::strstr(pl.footerCount, "%d") != nullptr);
   assert(std::strstr(pl.footerCount, "%s") != nullptr);
   assert(std::strstr(en.timeLabel, "TIME") != nullptr);
   assert(std::strstr(pl.timeLabel, "CZAS") != nullptr);
 
-  // The font is ASCII-only: no byte outside printable ASCII may reach it.
-  for (const char* s : plFields)
-    for (const char* p = s; *p; ++p)
-      assert(static_cast<unsigned char>(*p) >= 32 && static_cast<unsigned char>(*p) < 127);
+  // B10: the empty-library help carries the real folder path in both languages.
+  {
+    const std::string folder = "C:\\Games\\Bravo\\games";
+    const auto enLines = emptyLibraryLines(Language::English, folder);
+    const auto plLines = emptyLibraryLines(Language::Polish, folder);
+    assert(enLines.size() == 4 && plLines.size() == 4);
+    assert(enLines[3] == folder && plLines[3] == folder);
+    assert(enLines[2].find("LOOKS IN") != std::string::npos);
+    assert(plLines[2].find("SZUKA") != std::string::npos);
+    assert(enLines[0] != plLines[0]);
+  }
 
-  std::cout << "localization_test: PASS\n";
+  std::cout << "localization_test: PASS (" << count << " fields, " << differing
+            << " translated)\n";
   return 0;
 }

@@ -61,6 +61,11 @@ Binarka: `R36S/bravo` (Linux ARM64, aarch64). Podgląd zawartości:
     │   └── brick_buster.brv
     ├── assets/branding/bravo_text_logo.png   (opcjonalne logo)
     └── bravo_data/launcher_state.json        (tworzy sie samo: jezyk, kolekcje)
+    bravo_data/screenshots/               zrzuty ekranu (L1+R1 w grze)
+    bravo_data/input.json                 (opcjonalne wlasne mapowanie klawiszy)
+    bravo_saves/                          zapisy gier (saves.txt + .bak)
+    conf/                                 XDG_CONFIG_HOME/XDG_DATA_HOME portu
+    .bravo-install/                       manifest, kopie zapasowe, stan
 ```
 
 Gry w wydaniu (wszystkie dwujęzyczne, EN/PL):
@@ -71,6 +76,35 @@ Gry w wydaniu (wszystkie dwujęzyczne, EN/PL):
 | `tiny_garden.brv` | relaksacyjna gra o podlewaniu grządek |
 | `star_dodger.brv` | unikanie spadających gwiazd |
 | `brick_buster.brv` | klasyczna zbijaczka klocków |
+
+### Instalator (najprostszy sposob)
+
+W paczce jest `install_bravo_r36s.sh` - dziala na R36S (busybox sh) i na PC
+(Debian/WSL). Sprawdza SHA-256 plikow paczki, kopiuje je przez katalog
+roboczy, sprawdza jeszcze raz SHA-256 (lapie uszkodzona karte), robi kopie
+zapasowa podmienianych plikow i dopiero wtedy podmienia pliki. Trzy ostatnie
+kopie zapasowe sluza do `rollback`.
+
+```sh
+# z folderu rozpakowanej paczki:
+sh install_bravo_r36s.sh --source . install     # pierwsza instalacja
+# pozniej, z nowsza paczka:
+sh install_bravo_r36s.sh --source /sciezka/do/nowej/paczki upgrade
+sh install_bravo_r36s.sh verify                 # pliki zgodne z manifestem?
+sh install_bravo_r36s.sh status                 # wersja, zapisy, wlasne gry, kopie
+sh install_bravo_r36s.sh rollback               # powrot do poprzedniej wersji
+sh install_bravo_r36s.sh uninstall              # usuwa program, zostawia dane
+```
+
+Domyslnie instaluje do `/roms/ports` (launcher `/roms/ports/Bravo.sh`, program
+`/roms/ports/BRAVO/`). Opcje: `--source DIR` (folder paczki), `--ports DIR`
+(inny katalog portow), `--root DIR` (drzewo testowe, np. `--root /tmp/r36s`).
+`upgrade`, `rollback` i `uninstall` **nigdy** nie usuwaja `bravo_saves/`,
+`bravo_data/` (kolekcje, ustawienia), `conf/` ani Twoich wlasnych `.brv`.
+Manifest instalacji i kopie zapasowe leza w `/roms/ports/BRAVO/.bravo-install/`.
+
+Po instalacji zrestartuj EmulationStation: **Options -> Quit -> Restart
+Emulation System** i uruchom **Ports -> Bravo**.
 
 ### Wariant A — „Ports” w EmulationStation (zalecany)
 
@@ -120,8 +154,11 @@ czy binarka w ogóle startuje i renderuje, nawet gdy ES zajmuje ekran.
 | B | cofnij (zdejmij filtr, potem wyjdź) |
 | **Y** | **język interfejsu: ENGLISH (domyślny) / POLSKI** |
 | **L1** | dodaj/usuń wybraną grę w otwartej kolekcji |
+| L1 + R1 (w grze) | zrzut ekranu do `bravo_data/screenshots/shot_NNNN.ppm` |
 | **R1** | nowa kolekcja |
 | Select + Start (przytrzymaj ~0,5 s) | wyjście z launchera / portu |
+| L1 + R1 | zrzut ekranu do `bravo_data/screenshots/shot_NNNN.ppm` |
+| F3 (klawiatura USB) | debug overlay: FPS, instrukcje, pamiec |
 
 Język zmienia się też klikiem w znaczek `EN`/`PL` w prawym górnym rogu (jeśli masz
 podłączoną mysz) i zapisuje się w `bravo_data/launcher_state.json`. Wyszukiwanie
@@ -155,6 +192,8 @@ a w stopce `TIME` — suma dla całej biblioteki. Czas dolicza się po powrocie 
 | Start | `start` (pauza / start gry) |
 | Select | `select` |
 | Select + Start (przytrzymaj ~0,5 s) | wyjście z gry / portu (wbudowane) |
+| L1 + R1 | zrzut ekranu do `bravo_data/screenshots/shot_NNNN.ppm` |
+| F3 (klawiatura USB) | debug overlay: FPS, instrukcje, pamiec |
 
 Ważne: na R36S **wszystko jest zwykłym joystickiem** (indeksy 0=B, 1=A, 8..11=dpad,
 12=Select, 13=Start). SDL_GameController zadziała tylko wtedy, gdy istnieje mapowanie.
@@ -193,7 +232,12 @@ Najczęstsze problemy:
 Sprawdzone lokalnie (na Windowsie):
 
 - binarka ARM64 `R36S/bravo` **buduje się** cross-kompilatorem (`aarch64-linux-gnu-g++`),
-- testy jednostkowe (11/11) i tryb `--shot` (zrzut PPM) działają,
+- testy jednostkowe (14/14) przechodza dla ARM64 pod `qemu-aarch64-static`,
+  w tym `sidequests_test`; tryb `--shot` (zrzut PPM) i `--check` dzialaja,
+- `install_bravo_r36s.sh` przechodzi test na drzewie plikow: install, verify,
+  status, upgrade, rollback, uninstall; odrzuca uszkodzona paczke (zly SHA-256)
+  i nie rusza zapisow, ustawien, kolekcji ani wlasnych `.brv`,
+- `--shot` jest deterministyczny (ten sam plik i `--steps` daja identyczny SHA-256),
 - logika mapowania pada R36S jest pokryta testem `gamepad_test`,
 - launcher renderuje **identyczną klatkę** na Windows i na ARM64 (qemu): ten sam
   MD5 zrzutu 640×480 w trybie kompaktowym z otwartą kolekcją.

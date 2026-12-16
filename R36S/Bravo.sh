@@ -8,6 +8,11 @@
 #   3. Restart EmulationStation (Options -> Quit -> Restart Emulation System).
 #   4. Start it from the "Ports" menu. Select+Start quits back to the menu.
 #
+# Or run install_bravo_r36s.sh install / upgrade from this folder (it installs
+# the same layout, verifies SHA-256 and keeps saves/settings; see
+# INSTALL_R36S.md). Bravo 0.1.1: F3 debug overlay (USB keyboard), L1+R1 takes
+# a screenshot into bravo_data/screenshots/, bravo_data/input.json remaps keys.
+#
 # This script works with or without PortMaster installed: when PortMaster's
 # control.txt is present it is used for controls/exit handling, otherwise the
 # script falls back to plain environment setup.
@@ -63,7 +68,7 @@ fi
 export SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-kmsdrm}"
 
 # Bravo looks for games in ./games next to the binary; create it on first run.
-mkdir -p "$GAMEDIR/games"
+mkdir -p "$GAMEDIR/games" "$GAMEDIR/bravo_data/screenshots"
 # Any .brv dropped next to the binary is picked up as well.
 for f in "$GAMEDIR"/*.brv; do
   [ -e "$f" ] && [ ! -e "$GAMEDIR/games/$(basename "$f")" ] && cp -f "$f" "$GAMEDIR/games/"

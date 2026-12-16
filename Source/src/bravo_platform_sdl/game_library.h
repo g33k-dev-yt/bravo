@@ -20,4 +20,8 @@ std::string appBasePath();
 // Launcher state file: <dataDir>/launcher_state.json
 std::string defaultLauncherStatePath();
 
+// Optional keyboard mapping file (B5): bravo_data/input.json. Missing file =
+// the built-in defaults; a malformed file is reported and defaults are used.
+std::string defaultInputMapPath();
+
 } // namespace bravo

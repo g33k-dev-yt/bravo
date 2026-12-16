@@ -1,6 +1,8 @@
 #include "library.h"
+#include "atomic_write.h"
 #include "json.h"
 #include <algorithm>
+#include <cctype>
 #include <ctime>
 #include <fstream>
 #include <sstream>
@@ -24,6 +26,11 @@ std::string nowTimestamp() {
 bool LauncherState::load(const std::string& file, std::string& errorOut) {
   file_ = file;
   recent_.clear();
+  collections_.clear();
+  language_ = "en";
+  query_.clear();
+  sort_ = 0;
+  shelf_.clear();
   std::ifstream f(file);
   if (!f) return true; // first run
   std::stringstream ss;
@@ -41,10 +48,15 @@ bool LauncherState::load(const std::string& file, std::string& errorOut) {
       if (auto* v = it.get("last")) e.last = v->str;
       if (auto* v = it.get("plays")) e.plays = static_cast<int>(v->number);
       if (auto* v = it.get("seconds")) e.seconds = static_cast<int>(v->number);
+      if (auto* v = it.get("ms")) e.ms = static_cast<int>(v->number);
+      if (e.ms < 0 || e.ms > 999) e.ms = 0;
       if (!e.id.empty()) recent_.push_back(e);
     }
   }
   if (auto* v = root.get("language")) language_ = v->str;
+  if (auto* v = root.get("query")) query_ = v->str;
+  if (auto* v = root.get("sort")) setSortMode(static_cast<int>(v->number));
+  if (auto* v = root.get("shelf")) shelf_ = v->str;
   if (auto* arr = root.get("collections")) {
     for (auto& it : arr->arr) {
       Collection c;
@@ -66,16 +78,20 @@ bool LauncherState::load(const std::string& file, std::string& errorOut) {
 }
 
 bool LauncherState::save(const std::string& file) const {
-  std::ofstream f(file, std::ios::trunc);
-  if (!f) return false;
+  // Built in memory, then written atomically (B7): a crash mid-save can never
+  // leave a half-written launcher_state.json that wipes recents and shelves.
+  std::ostringstream f;
   f << "{\"recent\":[";
   for (size_t i = 0; i < recent_.size(); ++i) {
     if (i) f << ",";
     f << "{\"id\":\"" << jsonEscape(recent_[i].id) << "\",\"path\":\""
       << jsonEscape(recent_[i].path) << "\",\"last\":\"" << jsonEscape(recent_[i].last)
-      << "\",\"plays\":" << recent_[i].plays << ",\"seconds\":" << recent_[i].seconds << "}";
+      << "\",\"plays\":" << recent_[i].plays << ",\"seconds\":" << recent_[i].seconds
+      << ",\"ms\":" << recent_[i].ms << "}";
   }
   f << "],\"language\":\"" << jsonEscape(language_) << "\"";
+  f << ",\"query\":\"" << jsonEscape(query_) << "\",\"sort\":" << sort_
+    << ",\"shelf\":\"" << jsonEscape(shelf_) << "\"";
   // Collections are appended inside the same object: one file, one write.
   f << ",\"collections\":[";
   for (size_t i = 0; i < collections_.size(); ++i) {
@@ -88,7 +104,7 @@ bool LauncherState::save(const std::string& file) const {
     f << "]}";
   }
   f << "]}\n";
-  return static_cast<bool>(f);
+  return writeFileAtomic(file, f.str());
 }
 
 const RecentEntry* LauncherState::find(const std::string& id) const {
@@ -113,27 +129,84 @@ void LauncherState::markPlayed(const std::string& id, const std::string& path,
 
 void LauncherState::addPlaytime(const std::string& id, int seconds) {
   if (seconds <= 0) return;
-  for (auto& e : recent_) {
-    if (e.id == id) { e.seconds += seconds; return; }
-  }
-  // A game can be timed before it is recorded; keep the data rather than drop it.
-  RecentEntry e;
-  e.id = id;
-  e.seconds = seconds;
-  recent_.push_back(e);
+  addPlaytimeMs(id, "", static_cast<long long>(seconds) * 1000);
 }
 
 void LauncherState::addPlaytimeByPath(const std::string& path, int seconds) {
   if (seconds <= 0) return;
+  addPlaytimeMs("", path, static_cast<long long>(seconds) * 1000);
+}
+
+void LauncherState::addPlaytimeMs(const std::string& id, const std::string& path,
+                                  long long ms) {
+  if (ms <= 0) return;
+  auto credit = [ms](RecentEntry& e, long long& carry) {
+    carry += ms + e.ms;
+    e.seconds += static_cast<int>(carry / 1000);
+    e.ms = static_cast<int>(carry % 1000);
+  };
   for (auto& e : recent_) {
-    if (e.path == path) { e.seconds += seconds; return; }
+    if ((!id.empty() && e.id == id) || (!path.empty() && e.path == path)) {
+      long long carry = 0;
+      credit(e, carry);
+      return;
+    }
   }
+  if (path.empty()) {
+    // A game can be timed before it is recorded; keep the data rather than drop it.
+    RecentEntry e;
+    e.id = id;
+    long long carry = 0;
+    credit(e, carry);
+    recent_.push_back(e);
+    return;
+  }
+  // Timed by path only for a game the state has never seen: ignore, as before.
 }
 
 int LauncherState::totalSeconds() const {
   int total = 0;
   for (auto& e : recent_) total += e.seconds;
   return total;
+}
+
+LibrarySort nextLibrarySort(LibrarySort s) {
+  switch (s) {
+    case LibrarySort::TitleAZ: return LibrarySort::TitleZA;
+    case LibrarySort::TitleZA: return LibrarySort::LastPlayed;
+    default: return LibrarySort::TitleAZ;
+  }
+}
+
+namespace {
+std::string lowerTitle(const std::string& s) {
+  std::string out;
+  out.reserve(s.size());
+  for (unsigned char c : s) out += static_cast<char>(std::tolower(c));
+  return out;
+}
+} // namespace
+
+int compareLibraryEntries(const LibraryEntry& a, const LibraryEntry& b, LibrarySort sort,
+                          const LauncherState& state) {
+  if (sort == LibrarySort::LastPlayed) {
+    const RecentEntry* ra = state.find(a.id);
+    const RecentEntry* rb = state.find(b.id);
+    const std::string la = (ra && ra->plays > 0) ? ra->last : std::string();
+    const std::string lb = (rb && rb->plays > 0) ? rb->last : std::string();
+    if (la != lb) {
+      if (la.empty()) return 1;   // never played goes after played games
+      if (lb.empty()) return -1;
+      return la > lb ? -1 : 1;    // most recent first ("YYYY-MM-DD HH:MM" sorts as text)
+    }
+  }
+  const std::string ta = lowerTitle(a.title), tb = lowerTitle(b.title);
+  if (ta != tb) {
+    if (sort == LibrarySort::TitleZA) return ta < tb ? 1 : -1;
+    return ta < tb ? -1 : 1;
+  }
+  if (a.id != b.id) return a.id < b.id ? -1 : 1;
+  return 0;
 }
 
 std::string formatPlaytime(int seconds) {

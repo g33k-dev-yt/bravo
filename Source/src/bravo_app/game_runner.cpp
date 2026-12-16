@@ -1,4 +1,5 @@
 #include "game_runner.h"
+#include "debug_overlay.h"
 #include "framebuffer.h"
 #include "game_loader.h"
 #include "game_library.h"
@@ -6,8 +7,10 @@
 #include "library.h"
 #include "palette.h"
 #include "save_store.h"
+#include "screenshot.h"
 #include "sdl_audio.h"
 #include "sdl_window.h"
+#include "startup_timer.h"
 #include "vm.h"
 #include <SDL.h>
 #include <chrono>
@@ -47,6 +50,7 @@ struct AppHost : GameHost {
 } // namespace
 
 int runGame(const std::string& path) {
+  StartupTimer startup;
   Framebuffer fb;
   InputState input;
   AppHost host;
@@ -79,6 +83,7 @@ int runGame(const std::string& path) {
     return 1;
   }
   const GamePackage& pkg = src.pkg;
+  startup.mark("load");
   for (const auto& note : src.notes) std::cout << "Bravo: " << note << "\n";
   for (const auto& warning : src.warnings) std::cerr << "Bravo: " << warning << "\n";
   fb.clear(kDefaultBg);
@@ -102,7 +107,15 @@ int runGame(const std::string& path) {
   // Saves live in bravo_saves/<id>/saves.txt. A development run uses its own
   // slot (dev.<slug>), so it never touches the saves of the exported game.
   saveStore = new SaveStore("bravo_saves", pkg.id);
-  saveStore->load();
+  {
+    // B3: a damaged saves.txt is recovered from saves.txt.bak; tell the player.
+    std::string saveNote;
+    saveStore->load(&saveNote);
+    if (!saveNote.empty()) {
+      std::cout << "Bravo: zapisy: " << saveNote << "\n";
+      std::cout.flush();
+    }
+  }
   host.saves = saveStore;
 
   // Errors carry the script path the user ran, so BravoGE can jump to the
@@ -129,6 +142,7 @@ int runGame(const std::string& path) {
     delete saveStore;
     return 1;
   }
+  startup.mark("window");
   if (!pkg.title.empty()) {
     win.setTitle(pkg.title + (src.kind == GameKind::Package ? " \u2014 Bravo"
                                                             : " \u2014 Bravo (dev)"));
@@ -147,6 +161,7 @@ int runGame(const std::string& path) {
     if (any) std::cout.flush();
   };
 
+  bool failed = false;
   auto callFn = [&](const char* name, Value arg) -> bool {
     Value out;
     std::string e;
@@ -156,6 +171,7 @@ int runGame(const std::string& path) {
     if (!vm->callFunction(name, args, out, e)) {
       flushLogs();
       std::cerr << "Bravo: blad wykonania w " << name << "(): " << e << "\n";
+      failed = true;
       return false;
     }
     flushLogs();
@@ -170,15 +186,30 @@ int runGame(const std::string& path) {
     return 1;
   }
 
+  startup.mark("init");
+
+  // B1: in-game debug overlay. F3 toggles it; BRAVO_DEBUG=1 starts with it on.
+  DebugOverlay overlay;
+  if (const char* dbg = std::getenv("BRAVO_DEBUG")) {
+    overlay.visible = *dbg && !(dbg[0] == '0' && dbg[1] == '\0');
+  }
+  // Keep the id printable-ASCII so the 3x5 font never shows garbage.
+  std::string safeId;
+  for (char c : pkg.id) safeId += (static_cast<unsigned char>(c) >= 32 && static_cast<unsigned char>(c) < 127) ? c : '?';
+  if (safeId.size() > 24) safeId.resize(24);
+  bool firstFrameReported = false;
+
   const double kDt = 1.0 / 60.0;
   auto last = std::chrono::steady_clock::now();
   double acc = 0.0;
   bool running = true;
   while (running) {
     running = win.pollEvents();
+    if (win.takeDebugToggle()) overlay.toggle();
     auto now = std::chrono::steady_clock::now();
     double elapsed = std::chrono::duration<double>(now - last).count();
     last = now;
+    const double rawElapsed = elapsed;
     if (elapsed > 0.25) elapsed = 0.25;
     acc += elapsed;
     int steps = 0;
@@ -192,19 +223,41 @@ int runGame(const std::string& path) {
     }
     if (acc >= kDt) acc = 0;
     if (running) {
+      overlay.frame(rawElapsed);
       if (!callFn("draw", Value::nil())) running = false;
+    }
+    if (running) {
+      if (overlay.visible) overlay.draw(fb, "GAME " + safeId + "\nF3 HIDE  F12 SHOT");
+      // B4: F12 saves the current frame (with the overlay, as seen on screen).
+      if (win.takeScreenshotRequest()) {
+        const std::string shotFile = nextScreenshotPath();
+        if (writePpm(shotFile, fb, pkg.palette)) {
+          std::cout << "Bravo: zrzut ekranu: " << shotFile << "\n";
+          std::cout.flush();
+        } else {
+          std::cerr << "Bravo: nie moge zapisac zrzutu: " << shotFile << "\n";
+        }
+      }
       win.present(fb, pkg.palette);
+      if (!firstFrameReported) {
+        startup.mark("first-frame");
+        printStartupTiming("game", startup);
+        firstFrameReported = true;
+      }
     }
     SDL_Delay(1);
   }
 
+  const bool gameFailed = failed;
   callFn("shutdown", Value::nil());
   flushLogs();
   win.shutdown();
   audio.shutdown();
   delete saveStore;
   delete vm;
-  return 0;
+  // B14: a script error is reported as a non-zero exit so the launcher can
+  // show its message and keep running.
+  return gameFailed ? 1 : 0;
 }
 
 } // namespace bravo

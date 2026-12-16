@@ -12,6 +12,13 @@ add_library(bravo_core STATIC
   assets.cpp
   library.cpp
   localization.cpp
+  atomic_write.cpp
+  cover_cache.cpp
+  input_map.cpp
+  debug_overlay.cpp
+  screenshot.cpp
+  startup_timer.cpp
+  crash_guard.cpp
 )
 target_include_directories(bravo_core PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR}

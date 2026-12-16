@@ -1,27 +1,76 @@
 ﻿#include "sdl_window.h"
+#include "game_library.h"
 #include "gamepad.h"
 #include "palette.h"
 #include <SDL.h>
+#include <fstream>
+#include <iostream>
+#include <iterator>
+#include <sstream>
 #include <vector>
 
 namespace bravo {
 
 namespace {
 
-// One place that maps a physical key to a virtual button, used both for the
-// held state and for latching short taps in pollEvents().
-bool keyButton(SDL_Scancode s, Button& out) {
+// Canonical key name for a physical key, matching input_map.h's list. Used only
+// to build the scancode -> button table from the configurable InputMap (B5).
+const char* keyNameForScancode(SDL_Scancode s) {
   switch (s) {
-    case SDL_SCANCODE_UP: case SDL_SCANCODE_W: out = Button::Up; return true;
-    case SDL_SCANCODE_DOWN: case SDL_SCANCODE_S: out = Button::Down; return true;
-    case SDL_SCANCODE_LEFT: case SDL_SCANCODE_A: out = Button::Left; return true;
-    case SDL_SCANCODE_RIGHT: case SDL_SCANCODE_D: out = Button::Right; return true;
-    case SDL_SCANCODE_Z: case SDL_SCANCODE_K: case SDL_SCANCODE_SPACE: out = Button::A; return true;
-    case SDL_SCANCODE_X: case SDL_SCANCODE_J: out = Button::B; return true;
-    case SDL_SCANCODE_RETURN: case SDL_SCANCODE_KP_ENTER: out = Button::Start; return true;
-    case SDL_SCANCODE_RSHIFT: case SDL_SCANCODE_LSHIFT: out = Button::Select; return true;
-    default: return false;
+    case SDL_SCANCODE_UP: return "up";
+    case SDL_SCANCODE_DOWN: return "down";
+    case SDL_SCANCODE_LEFT: return "left";
+    case SDL_SCANCODE_RIGHT: return "right";
+    case SDL_SCANCODE_SPACE: return "space";
+    case SDL_SCANCODE_RETURN: return "enter";
+    case SDL_SCANCODE_KP_ENTER: return "kp_enter";
+    case SDL_SCANCODE_LSHIFT: return "shift";
+    case SDL_SCANCODE_RSHIFT: return "rshift";
+    case SDL_SCANCODE_TAB: return "tab";
+    case SDL_SCANCODE_BACKSPACE: return "backspace";
+    case SDL_SCANCODE_ESCAPE: return "escape";
+    case SDL_SCANCODE_COMMA: return "comma";
+    case SDL_SCANCODE_PERIOD: return "period";
+    case SDL_SCANCODE_MINUS: return "minus";
+    case SDL_SCANCODE_EQUALS: return "equals";
+    case SDL_SCANCODE_SLASH: return "slash";
+    case SDL_SCANCODE_BACKSLASH: return "backslash";
+    case SDL_SCANCODE_SEMICOLON: return "semicolon";
+    case SDL_SCANCODE_APOSTROPHE: return "apostrophe";
+    case SDL_SCANCODE_LEFTBRACKET: return "lbracket";
+    case SDL_SCANCODE_RIGHTBRACKET: return "rbracket";
+    case SDL_SCANCODE_GRAVE: return "grave";
+    case SDL_SCANCODE_DELETE: return "delete";
+    case SDL_SCANCODE_HOME: return "home";
+    case SDL_SCANCODE_END: return "end";
+    case SDL_SCANCODE_PAGEUP: return "pageup";
+    case SDL_SCANCODE_PAGEDOWN: return "pagedown";
+    case SDL_SCANCODE_INSERT: return "insert";
+    case SDL_SCANCODE_F1: return "f1";
+    case SDL_SCANCODE_F2: return "f2";
+    case SDL_SCANCODE_F3: return "f3";
+    case SDL_SCANCODE_F4: return "f4";
+    case SDL_SCANCODE_F5: return "f5";
+    case SDL_SCANCODE_F6: return "f6";
+    case SDL_SCANCODE_F7: return "f7";
+    case SDL_SCANCODE_F8: return "f8";
+    case SDL_SCANCODE_F9: return "f9";
+    case SDL_SCANCODE_F10: return "f10";
+    case SDL_SCANCODE_F11: return "f11";
+    case SDL_SCANCODE_F12: return "f12";
+    default: break;
   }
+  if (s >= SDL_SCANCODE_A && s <= SDL_SCANCODE_Z) {
+    static const char* letters[] = {"a","b","c","d","e","f","g","h","i","j","k","l","m",
+                                    "n","o","p","q","r","s","t","u","v","w","x","y","z"};
+    return letters[s - SDL_SCANCODE_A];
+  }
+  if (s >= SDL_SCANCODE_1 && s <= SDL_SCANCODE_9) {
+    static const char* digits[] = {"1","2","3","4","5","6","7","8","9"};
+    return digits[s - SDL_SCANCODE_1];
+  }
+  if (s == SDL_SCANCODE_0) return "0";
+  return nullptr;
 }
 
 bool padButton(SDL_GameControllerButton b, Button& out) {
@@ -94,8 +143,49 @@ bool SdlWindow::init(std::string& errorOut) {
   // desktop, and keys would silently go to whatever still has focus.
   SDL_RaiseWindow(static_cast<SDL_Window*>(window_));
 
+  // Keyboard mapping (B5): defaults unless bravo_data/input.json overrides it.
+  // A malformed file never blocks the game - it is reported and defaults stay.
+  inputMap_ = InputMap::defaults();
+  {
+    std::ifstream f(defaultInputMapPath(), std::ios::binary);
+    if (f) {
+      std::ostringstream ss;
+      ss << f.rdbuf();
+      InputMap parsed;
+      std::string inputErr;
+      if (parseInputMap(ss.str(), parsed, inputErr)) {
+        inputMap_ = std::move(parsed);
+      } else {
+        std::cerr << "Bravo: " << inputErr << " - uzywam domyslnego mapowania klawiszy\n";
+        std::cerr.flush();
+      }
+    }
+  }
+  keyToButton_.assign(SDL_NUM_SCANCODES, -1);
+  for (int sc = 0; sc < SDL_NUM_SCANCODES; ++sc) {
+    const char* name = keyNameForScancode(static_cast<SDL_Scancode>(sc));
+    if (!name) continue;
+    for (int b = 0; b < kButtonCount; ++b) {
+      for (const auto& keyName : inputMap_.keys[static_cast<size_t>(b)]) {
+        if (keyName == name) {
+          keyToButton_[static_cast<size_t>(sc)] = b;
+          break;
+        }
+      }
+      if (keyToButton_[static_cast<size_t>(sc)] >= 0) break;
+    }
+  }
+
   initialized_ = true;
   quit_ = false;
+  return true;
+}
+
+bool SdlWindow::keyButton(int scancode, Button& out) const {
+  if (scancode < 0 || scancode >= static_cast<int>(keyToButton_.size())) return false;
+  const int b = keyToButton_[static_cast<size_t>(scancode)];
+  if (b < 0) return false;
+  out = static_cast<Button>(b);
   return true;
 }
 
@@ -146,6 +236,16 @@ bool SdlWindow::pollEvents() {
       joystick_ = nullptr;
     }
     if (e.type == SDL_KEYDOWN) {
+      // Screenshot (F12) and debug overlay (F3) are runtime keys, not game
+      // buttons: they keep working even if the mapping was changed (B1/B4).
+      if (e.key.keysym.sym == SDLK_F12 && !e.key.repeat) {
+        screenshotRequested_ = true;
+        continue;
+      }
+      if (e.key.keysym.sym == SDLK_F3 && !e.key.repeat) {
+        debugToggleRequested_ = true;
+        continue;
+      }
       Button b;
       if (keyButton(e.key.keysym.scancode, b)) latch_.note(b);
       else if (e.key.keysym.sym == SDLK_ESCAPE) quit_ = true;
@@ -160,6 +260,19 @@ bool SdlWindow::pollEvents() {
       if (!gamepad_ && rawButton(e.jbutton.button, b)) latch_.note(b);
     }
   }
+  // L1+R1 takes a screenshot on handhelds without a keyboard (B4). Edge
+  // triggered, so holding the shoulders saves exactly one frame.
+  bool shotCombo = false;
+  if (gamepad_) {
+    auto* gc = static_cast<SDL_GameController*>(gamepad_);
+    shotCombo = SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_LEFTSHOULDER) &&
+                SDL_GameControllerGetButton(gc, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER);
+  } else if (joystick_) {
+    shotCombo = SDL_JoystickGetButton(static_cast<SDL_Joystick*>(joystick_), 4) &&
+                SDL_JoystickGetButton(static_cast<SDL_Joystick*>(joystick_), 5);
+  }
+  if (shotCombo && !shotComboHeld_) screenshotRequested_ = true;
+  shotComboHeld_ = shotCombo;
   // Select+Start (about half a second) quits, so the port can always leave the
   // game even when PortMaster/gptokeyb is not installed.
   if (gamepad_ || joystick_) {
@@ -247,7 +360,7 @@ Buttons SdlWindow::buttons() const {
     for (int sc = 0; sc < SDL_NUM_SCANCODES; ++sc) {
       if (!k[sc]) continue;
       Button btn;
-      if (keyButton(static_cast<SDL_Scancode>(sc), btn)) b.set(btn, true);
+      if (keyButton(sc, btn)) b.set(btn, true);
     }
   }
   return latch_.merge(b); // short taps that started and ended between frames

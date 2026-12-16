@@ -315,6 +315,7 @@ bool UiCanvas::poll(UiInput& in) {
           // library every 30 ms, and holding L must not flip the language.
           case SDLK_r: if (!e.key.repeat) in.rescan = true; break;
           case SDLK_l: if (!e.key.repeat) in.language = true; break;
+          case SDLK_t: if (!e.key.repeat && !typing) in.sort = true; break;
           // Collection keys are one-shot too. They must not fire while a name
           // or search field has focus, otherwise typing "cats" would create,
           // rename and delete shelves mid-word.

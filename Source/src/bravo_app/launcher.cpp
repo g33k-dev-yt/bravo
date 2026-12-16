@@ -4,13 +4,18 @@
 // shadows, inverse selection bars). No anti-aliasing, no gradients.
 // Responsive down to the R36S 640x480 panel (compact: no sidebar).
 #include "launcher.h"
+#include "cover_cache.h"
+#include "crash_guard.h"
 #include "game_library.h"
 #include "game_runner.h"
 #include "launcher_layout.h"
 #include "localization.h"
+#include "memory_info.h"
 #include "palette.h"
 #include "png_loader.h"
+#include "startup_timer.h"
 #include "ui_canvas.h"
+#include <SDL.h>
 #include <algorithm>
 #include <cctype>
 #include <chrono>
@@ -85,19 +90,23 @@ SpriteSheet makeFallbackCover(const LibraryEntry& e) {
   return s;
 }
 
+// B11: entries carry only metadata + palette; covers live in CoverCache and are
+// decoded on first draw.
 struct Entry {
   LibraryEntry game;
-  SpriteSheet cover;
   Palette pal = kTestPalette;
   int coverKey = 0;
 };
 
 struct UiModel {
   std::vector<Entry> entries;
+  CoverCache covers;
+  std::string gamesFolder;   // real folder scanned, shown when the library is empty (B10)
   std::vector<std::string> warnings;
   LauncherState state;
   Language lang = Language::English;
   int category = 0;          // 0 = all, 1 = recent, 2+ = collection (category-2)
+  int sortMode = 0;          // LibrarySort, remembered between runs (B9)
   int selected = 0;
   int firstRow = 0;
   int hover = -1;
@@ -142,11 +151,19 @@ bool matchesQuery(const LibraryEntry& g, const std::string& q) {
 std::vector<int> filtered(const UiModel& m) {
   std::vector<int> idx;
   const std::string q = upper(m.query);
+  auto matches = [&](int i) {
+    return matchesQuery(m.entries[static_cast<size_t>(i)].game, q);
+  };
+  const LibrarySort sort = static_cast<LibrarySort>(m.sortMode);
+  auto cmp = [&](int a, int b) {
+    return compareLibraryEntries(m.entries[static_cast<size_t>(a)].game,
+                                 m.entries[static_cast<size_t>(b)].game, sort, m.state) < 0;
+  };
   if (m.category == 1) {
     for (auto& r : m.state.sortedRecent(32))
       for (size_t i = 0; i < m.entries.size(); ++i) {
         const Entry& e = m.entries[i];
-        if (e.game.id == r.id && matchesQuery(e.game, q)) {
+        if (e.game.id == r.id && matches(static_cast<int>(i))) {
           idx.push_back(static_cast<int>(i));
           break;
         }
@@ -156,15 +173,21 @@ std::vector<int> filtered(const UiModel& m) {
     // the rest of the library. Without the non-members there would be no way
     // to add anything to a shelf you had just created.
     const Collection& c = m.state.collections()[static_cast<size_t>(m.openCollection())];
-    for (size_t i = 0; i < m.entries.size(); ++i)
-      if (c.contains(m.entries[i].game.id) && matchesQuery(m.entries[i].game, q))
-        idx.push_back(static_cast<int>(i));
-    for (size_t i = 0; i < m.entries.size(); ++i)
-      if (!c.contains(m.entries[i].game.id) && matchesQuery(m.entries[i].game, q))
-        idx.push_back(static_cast<int>(i));
+    std::vector<int> members, rest;
+    for (size_t i = 0; i < m.entries.size(); ++i) {
+      if (!matches(static_cast<int>(i))) continue;
+      if (c.contains(m.entries[i].game.id)) members.push_back(static_cast<int>(i));
+      else rest.push_back(static_cast<int>(i));
+    }
+    std::stable_sort(members.begin(), members.end(), cmp);
+    std::stable_sort(rest.begin(), rest.end(), cmp);
+    idx = std::move(members);
+    idx.insert(idx.end(), rest.begin(), rest.end());
   } else {
     for (size_t i = 0; i < m.entries.size(); ++i)
-      if (matchesQuery(m.entries[i].game, q)) idx.push_back(static_cast<int>(i));
+      if (matches(static_cast<int>(i))) idx.push_back(static_cast<int>(i));
+    // B9: A-Z / Z-A / last played, remembered in launcher_state.json.
+    std::stable_sort(idx.begin(), idx.end(), cmp);
   }
   return idx;
 }
@@ -453,7 +476,7 @@ void drawSidebar(UiCanvas& c, const LauncherLayout& L, const UiModel& m,
   }
 }
 
-void drawGrid(UiCanvas& c, const LauncherLayout& L, const UiModel& m,
+void drawGrid(UiCanvas& c, const LauncherLayout& L, UiModel& m,
               const std::vector<int>& idx) {
   const UiStrings& t = m.t();
   const int s = L.scale;
@@ -492,17 +515,37 @@ void drawGrid(UiCanvas& c, const LauncherLayout& L, const UiModel& m,
     const int bx = L.grid.x + L.gap;
     const int by = L.gridTop + L.gap;
     const int bw = std::min(L.grid.w - 2 * L.gap, 360 * s);
-    const int bh = (m.warnings.empty() ? 46 : 46 + 8 * static_cast<int>(m.warnings.size())) * s;
+    // B10: an empty library (not a search with no hits) shows the real folder
+    // Bravo looked in, in the active language.
+    const bool showPath = m.category == 0 && m.query.empty();
+    const int bh = (showPath ? 56 : 46) * s +
+                   (m.warnings.empty() ? 0 : 8 * static_cast<int>(m.warnings.size())) * s;
     dashedFrame(c, UiRect{bx, by, bw, bh}, kDim, s);
-    // A shelf now lists the whole library, so an empty grid means an empty
-    // library (or a search with no hits), not an empty shelf.
-    const char* l1 = m.category == 1 ? t.emptyRecent1 : t.emptyLibrary1;
-    const char* l2 = m.category == 1 ? t.emptyRecent2 : t.emptyLibrary2;
-    c.text(bx + 8 * s, by + 8 * s, l1, kCream, s, bx + bw - 4 * s);
-    c.text(bx + 8 * s, by + 16 * s, l2, kMuted, s, bx + bw - 4 * s);
-    for (size_t i = 0; i < m.warnings.size() && i < 4; ++i)
-      c.text(bx + 8 * s, by + (26 + static_cast<int>(i) * 8) * s,
-             m.warnings[i], kPink, s, bx + bw - 4 * s);
+    if (showPath) {
+      const std::vector<std::string> lines = emptyLibraryLines(m.lang, m.gamesFolder);
+      c.text(bx + 8 * s, by + 8 * s, lines[0], kCream, s, bx + bw - 4 * s);
+      c.text(bx + 8 * s, by + 16 * s, lines[1], kMuted, s, bx + bw - 4 * s);
+      c.text(bx + 8 * s, by + 28 * s, lines[2], kLime, s, bx + bw - 4 * s);
+      // Shrink the path until it fits so the whole real path is readable.
+      // The 3x5 font has '/' but no backslash, so show the path slash-separated.
+      std::string folder = lines[3];
+      for (char& ch : folder) if (ch == '\\') ch = '/';
+      int fsc = s;
+      while (fsc > 1 && c.textWidth(folder, fsc) > bw - 16 * s) fsc--;
+      c.text(bx + 8 * s, by + 36 * s + (5 * s - 5 * fsc), folder, kCream, fsc,
+             bx + bw - 4 * s);
+      for (size_t i = 0; i < m.warnings.size() && i < 4; ++i)
+        c.text(bx + 8 * s, by + (46 + static_cast<int>(i) * 8) * s,
+               m.warnings[i], kPink, s, bx + bw - 4 * s);
+    } else {
+      const char* l1 = m.category == 1 ? t.emptyRecent1 : t.emptyLibrary1;
+      const char* l2 = m.category == 1 ? t.emptyRecent2 : t.emptyLibrary2;
+      c.text(bx + 8 * s, by + 8 * s, l1, kCream, s, bx + bw - 4 * s);
+      c.text(bx + 8 * s, by + 16 * s, l2, kMuted, s, bx + bw - 4 * s);
+      for (size_t i = 0; i < m.warnings.size() && i < 4; ++i)
+        c.text(bx + 8 * s, by + (26 + static_cast<int>(i) * 8) * s,
+               m.warnings[i], kPink, s, bx + bw - 4 * s);
+    }
     return;
   }
 
@@ -510,7 +553,8 @@ void drawGrid(UiCanvas& c, const LauncherLayout& L, const UiModel& m,
   for (int i = 0; i < L.visibleTiles(); ++i) {
     const int flat = firstVisible + i;
     if (flat >= static_cast<int>(idx.size())) break;
-    const Entry& e = m.entries[static_cast<size_t>(idx[static_cast<size_t>(flat)])];
+    const int entryIndex = idx[static_cast<size_t>(flat)];
+    const Entry& e = m.entries[static_cast<size_t>(entryIndex)];
     const UiRect r = tileRect(L, flat, m.firstRow);
     if (r.y + r.h > L.grid.y + L.grid.h - 4) break;
     const bool sel = flat == m.selected;
@@ -521,7 +565,7 @@ void drawGrid(UiCanvas& c, const LauncherLayout& L, const UiModel& m,
     c.bevel(r, kPanelAlt, kEdge, kEdgeDark, 2 * s);
     UiRect art{r.x + 4 * s, r.y + 4 * s, r.w - 8 * s, r.h - 8 * s};
     c.fill(art, kInk);
-    c.drawSheetFit(e.coverKey, e.cover, e.pal,
+    c.drawSheetFit(e.coverKey, m.covers.sheet(entryIndex), e.pal,
                    UiRect{art.x + s, art.y + s, art.w - 2 * s, art.h - 2 * s});
 
     // In a shelf, membership is visible on the cover itself: a lime "*" box on
@@ -563,7 +607,7 @@ void drawGrid(UiCanvas& c, const LauncherLayout& L, const UiModel& m,
   }
 }
 
-void drawDetails(UiCanvas& c, const LauncherLayout& L, const UiModel& m,
+void drawDetails(UiCanvas& c, const LauncherLayout& L, UiModel& m,
                  const std::vector<int>& idx) {
   const UiStrings& t = m.t();
   const int s = L.scale;
@@ -586,7 +630,8 @@ void drawDetails(UiCanvas& c, const LauncherLayout& L, const UiModel& m,
     return;
   }
 
-  const Entry& e = m.entries[static_cast<size_t>(idx[static_cast<size_t>(m.selected)])];
+  const int entryIndex = idx[static_cast<size_t>(m.selected)];
+  const Entry& e = m.entries[static_cast<size_t>(entryIndex)];
   const RecentEntry* rec = m.state.find(e.game.id);
 
   c.text(x, y, e.game.title, kCream, s * 2, x + w);
@@ -606,7 +651,7 @@ void drawDetails(UiCanvas& c, const LauncherLayout& L, const UiModel& m,
   c.fill(cover, kCream);
   c.fill(UiRect{cover.x + s, cover.y + s, cover.w - 2 * s, cover.h - 2 * s}, kEdgeDark);
   c.fill(UiRect{cover.x + 2 * s, cover.y + 2 * s, cover.w - 4 * s, cover.h - 4 * s}, kPanelAlt);
-  c.drawSheetFit(e.coverKey, e.cover, e.pal,
+  c.drawSheetFit(e.coverKey, m.covers.sheet(entryIndex), e.pal,
                  UiRect{cover.x + 3 * s, cover.y + 3 * s, cover.w - 6 * s, cover.h - 6 * s});
   y = cover.y + cover.h + 7 * s;
 
@@ -835,33 +880,51 @@ void loadBranding(UiModel& m) {
 }
 
 void loadGames(UiModel& m) {
+  // B11: the scan keeps only the raw cover PNG bytes per game; decoding happens
+  // lazily in drawGrid/drawDetails through the bounded LRU CoverCache.
+  m.gamesFolder = defaultGamesFolder();
   std::vector<LibraryEntry> games;
-  scanGameFolder(defaultGamesFolder(), games, m.warnings);
+  scanGameFolder(m.gamesFolder, games, m.warnings);
+  m.covers.reset();
+  m.covers.setCapacity(24);
   m.entries.clear();
+  m.entries.reserve(games.size());
   for (size_t i = 0; i < games.size(); ++i) {
     Entry e;
-    e.game = games[i];
+    e.game = std::move(games[i]);
     e.pal = e.game.palette;
     e.coverKey = static_cast<int>(i) + 1;
-    if (e.game.hasCover) {
-      std::string perr;
-      if (!decodeIndexedPng(e.game.coverPng, e.cover, perr)) e.cover = makeFallbackCover(e.game);
-      else e.cover.transparentIndex = -1;
-    } else {
-      e.cover = makeFallbackCover(e.game);
-    }
     m.entries.push_back(std::move(e));
+    // Hand the PNG bytes over to the cache; no second copy stays in the entry.
+    m.covers.add(std::move(m.entries.back().game.coverPng));
   }
+  m.covers.setDecode([](const std::vector<std::uint8_t>& png, SpriteSheet& out,
+                        std::string& err) {
+    if (!decodeIndexedPng(png, out, err)) return false;
+    out.transparentIndex = -1;
+    return true;
+  });
+  m.covers.setFallback([&m](int index) {
+    if (index < 0 || index >= static_cast<int>(m.entries.size())) return SpriteSheet{};
+    return makeFallbackCover(m.entries[static_cast<size_t>(index)].game);
+  });
 }
 
 void saveState(UiModel& m) {
   m.state.setLanguage(languageCode(m.lang));
+  // B9: the last view (search text, sort order, open shelf) survives restarts.
+  m.state.setQuery(m.query);
+  m.state.setSortMode(m.sortMode);
+  const int ci = m.openCollection();
+  m.state.setShelf(ci >= 0 ? m.state.collections()[static_cast<size_t>(ci)].name
+                           : std::string());
   m.state.save(defaultLauncherStatePath());
 }
 
 } // namespace
 
-std::string showLauncher() {
+std::string showLauncher(const std::string& startupToast) {
+  StartupTimer startup;
   UiCanvas canvas;
   std::string err;
   int W = 0, H = 0; // 0 = use the real screen (desktop or R36S panel)
@@ -872,6 +935,7 @@ std::string showLauncher() {
     return {};
   }
 
+  startup.mark("window");
   const char* shotPath = std::getenv("BRAVO_UI_SHOT");
   int shotFrames = 3;
   if (const char* f = std::getenv("BRAVO_UI_FRAMES")) shotFrames = std::atoi(f);
@@ -879,8 +943,20 @@ std::string showLauncher() {
   UiModel m;
   m.state.load(defaultLauncherStatePath(), err);
   m.lang = languageFromCode(m.state.language());
+  // B9: restore the last search text, sort order and open shelf.
+  m.sortMode = m.state.sortMode();
+  m.query = m.state.query();
+  if (!m.state.shelf().empty()) {
+    for (int i = 0; i < m.collectionCount(); ++i) {
+      if (m.state.collections()[static_cast<size_t>(i)].name == m.state.shelf()) {
+        m.category = 2 + i;
+        break;
+      }
+    }
+  }
   loadBranding(m);
   loadGames(m);
+  startup.mark("library");
 
   // Collections remember manifest ids; drop entries whose .brv is gone.
   {
@@ -888,6 +964,7 @@ std::string showLauncher() {
     for (auto& e : m.entries) ids.push_back(e.game.id);
     if (m.state.pruneCollections(ids) > 0) saveState(m);
   }
+  if (!startupToast.empty()) m.notify(startupToast);
 
   // Screenshot hooks: desktop keyboard/mouse injection is unreliable on a live
   // machine, so captures open a shelf or a dialog directly from the env.
@@ -926,6 +1003,13 @@ std::string showLauncher() {
   std::string pick;
   int frame = 0;
   bool running = true;
+  bool firstFrameReported = false;
+  auto reportFirstFrame = [&]() {
+    if (firstFrameReported) return;
+    firstFrameReported = true;
+    startup.mark("first-frame");
+    printStartupTiming("launcher", startup);
+  };
   while (running) {
     UiInput in;
     if (!canvas.poll(in)) break;
@@ -1020,6 +1104,7 @@ std::string showLauncher() {
         running = false;
       }
       canvas.end();
+      reportFirstFrame();
       continue;
     }
     if (m.overlay == 2) {
@@ -1058,13 +1143,17 @@ std::string showLauncher() {
         running = false;
       }
       canvas.end();
+      reportFirstFrame();
       continue;
     }
 
     if (in.quit) {
       if (!m.searchFocus) break;
       m.searchFocus = false;
-      m.query.clear();
+      if (!m.query.empty()) {
+        m.query.clear();
+        saveState(m);
+      }
       m.selected = 0;
       m.firstRow = 0;
       idx = filtered(m);
@@ -1084,6 +1173,17 @@ std::string showLauncher() {
       saveState(m);
     }
 
+    // B9: T cycles the sort order and it is written to launcher_state.json.
+    if (!m.searchFocus && in.sort) {
+      m.sortMode = (m.sortMode + 1) % kLibrarySortCount;
+      m.selected = 0;
+      m.firstRow = 0;
+      saveState(m);
+      const UiStrings& ts = m.t();
+      m.notify(m.sortMode == 0 ? ts.sortAZ : (m.sortMode == 1 ? ts.sortZA : ts.sortRecent));
+      idx = filtered(m);
+    }
+
     if (m.searchFocus && !in.text.empty()) {
       std::string typed = in.text;
       if (in.searchFocus) // the "/" that opened the field is not a query char
@@ -1091,6 +1191,7 @@ std::string showLauncher() {
       if (!typed.empty() && m.query.size() < 24) m.query += typed;
       m.selected = 0;
       m.firstRow = 0;
+      saveState(m); // B9: search text is remembered
       idx = filtered(m);
     }
 
@@ -1191,14 +1292,24 @@ std::string showLauncher() {
     int n = static_cast<int>(idx.size());
     if (in.left) {
       if (m.selected % L.columns == 0) {
-        if (m.category > 0) { m.category--; m.selected = 0; m.firstRow = 0; }
+        if (m.category > 0) {
+          m.category--;
+          m.selected = 0;
+          m.firstRow = 0;
+          saveState(m); // open shelf is remembered (B9)
+        }
       } else m.selected--;
     }
     if (in.right) {
       // "At the end" means the last column or the last game: in compact mode
       // there is no sidebar, so Right is the only way to reach the next shelf.
       if (m.selected % L.columns == L.columns - 1 || m.selected + 1 >= n) {
-        if (m.category < maxCategory) { m.category++; m.selected = 0; m.firstRow = 0; }
+        if (m.category < maxCategory) {
+          m.category++;
+          m.selected = 0;
+          m.firstRow = 0;
+          saveState(m);
+        }
       } else m.selected++;
     }
     if (in.up) m.selected = std::max(0, m.selected - L.columns);
@@ -1267,7 +1378,7 @@ std::string showLauncher() {
     if (in.back) {
       // Backspace edits the search first, then leaves the category, then quits.
       if (m.searchFocus) {
-        if (!m.query.empty()) m.query.pop_back();
+        if (!m.query.empty()) { m.query.pop_back(); saveState(m); }
         else m.searchFocus = false;
         m.selected = 0;
         m.firstRow = 0;
@@ -1275,6 +1386,7 @@ std::string showLauncher() {
         clampSelection(m, L, idx);
       } else if (!m.query.empty()) {
         m.query.clear();
+        saveState(m);
         m.selected = 0;
         m.firstRow = 0;
         idx = filtered(m);
@@ -1307,27 +1419,60 @@ std::string showLauncher() {
       running = false;
     }
     canvas.end();
+    reportFirstFrame();
   }
   canvas.destroy();
+  // B11: memory numbers when BRAVO_MEMORY is set (cover cache + process RSS).
+  if (const char* mem = std::getenv("BRAVO_MEMORY")) {
+    if (*mem && !(mem[0] == '0' && mem[1] == '\0')) {
+      const CoverCache::Stats& st = m.covers.stats();
+      std::cout << "Bravo: pamiec: gry=" << st.total << " z_png=" << st.withPng
+                << " zdekodowane=" << st.decodedCount << "/" << st.total
+                << " dekodowania=" << st.decodeCalls << " awaryjne=" << st.fallbacks
+                << " wysuniete=" << st.evictions
+                << " png=" << formatMemoryBytes(st.pngBytes)
+                << " piksele=" << formatMemoryBytes(st.decodedBytes)
+                << " rss=" << formatMemoryBytes(processMemoryBytes()) << "\n";
+      std::cout.flush();
+    }
+  }
   return pick;
 }
 
 int runLauncherLoop() {
+  std::string startupToast;
   for (;;) {
-    std::string pick = showLauncher();
+    std::string pick = showLauncher(startupToast);
+    startupToast.clear();
     if (pick.empty()) return 0;
     const auto started = std::chrono::steady_clock::now();
-    runGame(pick);
-    const auto spent = std::chrono::duration_cast<std::chrono::seconds>(
-                           std::chrono::steady_clock::now() - started).count();
+    int exitCode = 0;
+    int crashCode = 0;
+    // B14: a game that crashes (access violation, divide by zero, abort,
+    // uncaught exception) or fails at run time lands back in the launcher.
+    const bool normal = runGuarded([&]() { exitCode = runGame(pick); }, crashCode);
+    const long long spentMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+                                  std::chrono::steady_clock::now() - started).count();
+    // B8: millisecond-accurate playtime, sub-second remainders carry over.
     // Record the session after the fact: the launcher already saved "played",
     // this adds the accumulated time. A corrupt state file must not be clobbered.
     const std::string statePath = defaultLauncherStatePath();
     LauncherState state;
     std::string err;
-    if (state.load(statePath, err)) {
-      state.addPlaytimeByPath(pick, static_cast<int>(spent));
+    const bool stateOk = state.load(statePath, err);
+    if (stateOk) {
+      state.addPlaytimeMs("", pick, spentMs);
       state.save(statePath);
+    }
+    if (!normal || exitCode != 0) {
+      const int code = normal ? exitCode : (crashCode ? crashCode : 1);
+      if (!normal) SDL_Quit(); // release a window/device a crashed run left open
+      char msg[160];
+      const Language lang = stateOk ? languageFromCode(state.language()) : Language::English;
+      std::snprintf(msg, sizeof(msg), uiStrings(lang).gameCrashed, code);
+      startupToast = msg;
+      std::cerr << "Bravo: " << startupToast << " (" << pick << ")\n";
+      std::cerr.flush();
     }
   }
 }

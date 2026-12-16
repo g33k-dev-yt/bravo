@@ -16,6 +16,7 @@ struct UiInput {
   bool up = false, down = false, left = false, right = false;
   bool confirm = false, back = false, rescan = false, fullscreen = false;
   bool language = false;   // L key / pad Y: cycle UI language
+  bool sort = false;       // T key: cycle cover-grid sort order (B9)
   bool quit = false;       // Esc: quit unless the caller consumes it
   bool searchFocus = false; // "/" focuses the search field
   bool click = false;

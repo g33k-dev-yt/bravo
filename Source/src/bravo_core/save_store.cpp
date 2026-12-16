@@ -1,4 +1,5 @@
 #include "save_store.h"
+#include "atomic_write.h"
 #include <cctype>
 #include <filesystem>
 #include <fstream>
@@ -28,6 +29,52 @@ std::string sanitizeSaveId(const std::string& id) {
   return out;
 }
 
+namespace {
+
+bool readWholeFile(const std::string& path, std::string& out) {
+  std::ifstream f(path, std::ios::binary);
+  if (!f) return false;
+  std::ostringstream ss;
+  ss << f.rdbuf();
+  out = ss.str();
+  return true;
+}
+
+// Parses "key<TAB>value" lines. Returns false when any non-empty line is
+// malformed (no tab, empty key), but still fills `out` with the good lines so
+// a partial recovery is possible.
+bool parseSaveText(const std::string& text, std::map<std::string, std::string>& out) {
+  out.clear();
+  bool clean = true;
+  std::istringstream in(text);
+  std::string line;
+  while (std::getline(in, line)) {
+    if (!line.empty() && line.back() == '\r') line.pop_back();
+    if (line.empty()) continue;
+    const size_t tab = line.find('\t');
+    if (tab == std::string::npos || tab == 0) {
+      clean = false;
+      continue;
+    }
+    out[line.substr(0, tab)] = line.substr(tab + 1);
+  }
+  return clean;
+}
+
+std::string serialize(const std::map<std::string, std::string>& values) {
+  std::string out;
+  for (const auto& [k, v] : values) out += k + '\t' + v + '\n';
+  return out;
+}
+
+bool isValidSave(const std::string& path, std::map<std::string, std::string>& out) {
+  std::string text;
+  if (!readWholeFile(path, text)) return false;
+  return parseSaveText(text, out);
+}
+
+} // namespace
+
 SaveStore::SaveStore(std::string baseDir, std::string gameId) {
   // resolve "." and ".." style ids already flattened by sanitizeSaveId
   std::string safe = sanitizeSaveId(gameId);
@@ -36,26 +83,50 @@ SaveStore::SaveStore(std::string baseDir, std::string gameId) {
   filePath_ = (fs::path(baseDir) / safe / "saves.txt").string();
 }
 
-bool SaveStore::load() {
-  std::ifstream f(filePath_);
-  if (!f) return true; // first run: no saves yet
-  std::string line;
-  while (std::getline(f, line)) {
-    size_t tab = line.find('\t');
-    if (tab == std::string::npos) continue;
-    values_[line.substr(0, tab)] = line.substr(tab + 1);
+bool SaveStore::load(std::string* noteOut) {
+  recovered_ = false;
+  values_.clear();
+  const std::string mainPath = filePath_;
+  const std::string bakPath = filePath_ + ".bak";
+  std::error_code ec;
+  if (!fs::exists(mainPath, ec)) return true; // first run: no saves yet
+
+  std::string text;
+  std::map<std::string, std::string> parsed;
+  if (readWholeFile(mainPath, text) && parseSaveText(text, parsed)) {
+    values_ = std::move(parsed);
+    return true;
+  }
+
+  // Damaged saves.txt: keep the broken file for inspection, then try the backup.
+  recovered_ = true;
+  fs::copy_file(mainPath, mainPath + ".corrupt", fs::copy_options::overwrite_existing, ec);
+  std::map<std::string, std::string> backup;
+  if (isValidSave(bakPath, backup)) {
+    values_ = std::move(backup);
+    writeFileAtomic(mainPath, serialize(values_));
+    if (noteOut) *noteOut = "saves.txt uszkodzony - przywrocono z saves.txt.bak";
+    return true;
+  }
+  // No usable backup: keep whatever good lines the main file had.
+  values_ = std::move(parsed);
+  if (noteOut) {
+    *noteOut = "saves.txt uszkodzony - odczytano " + std::to_string(values_.size()) +
+               " poprawnych wpisow, brak kopii .bak";
   }
   return true;
 }
 
 bool SaveStore::save() const {
   std::error_code ec;
-  fs::create_directories(fs::path(filePath_).parent_path(), ec);
+  const fs::path dir = fs::path(filePath_).parent_path();
+  fs::create_directories(dir, ec);
   if (ec) return false;
-  std::ofstream f(filePath_, std::ios::trunc);
-  if (!f) return false;
-  for (auto& [k, v] : values_) f << k << '\t' << v << '\n';
-  return static_cast<bool>(f);
+  // Keep the previous good file as the backup before replacing it.
+  if (fs::exists(filePath_, ec)) {
+    fs::copy_file(filePath_, filePath_ + ".bak", fs::copy_options::overwrite_existing, ec);
+  }
+  return writeFileAtomic(filePath_, serialize(values_));
 }
 
 Value SaveStore::get(const std::string& key, const Value& fallback) const {

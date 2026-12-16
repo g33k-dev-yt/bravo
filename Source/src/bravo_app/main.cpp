@@ -8,9 +8,15 @@
 //   bravo game.es                          -> run a script; inside a BravoGE project the
 //                                             project's assets and dev saves are used
 //   bravo --dev <folder|script>            -> the same, stated explicitly
-//   bravo --check <brv|folder|script>      -> validate without opening a window
+//   bravo --check <brv|folder|script>      -> validate without opening a window;
+//                                             a folder without bravo.project.json
+//                                             is checked as a library of *.brv
 //   bravo --shot out.ppm <game> [--steps=N] -> headless PPM frame capture
 //   bravo --version                        -> print the runtime version
+//
+// In a game: F3 = debug overlay, F12 = screenshot to bravo_data/screenshots/.
+// Set BRAVO_TIMING=1 to print startup timing; BRAVO_DEBUG=1 starts with the
+// debug overlay on; BRAVO_MEMORY=1 prints cover-cache and memory numbers.
 //
 // Fixed 60 Hz simulation step (dt = 1/60); rendering decoupled.
 // Close with window X or Esc.
@@ -20,11 +26,15 @@
 #include "input.h"
 #include "launcher.h"
 #include "palette.h"
+#include "screenshot.h"
 #include "sdl_audio.h"
+#include "startup_timer.h"
 #include "vm.h"
 #include <SDL.h>
+#include <algorithm>
+#include <cctype>
 #include <cstdlib>
-#include <fstream>
+#include <filesystem>
 #include <iostream>
 #include <map>
 #include <random>
@@ -61,6 +71,12 @@ struct ShotHost : bravo::GameHost {
   // memory so a game-over screen still runs its save_set calls.
   std::map<std::string, bravo::Value> saveVals;
   double random01() override { return dist(rng); }
+  // B13: --shot/--check follow random_seed() like the real runtime; the default
+  // seed 77 plus a fixed step count makes the captured frame reproducible.
+  bool randomSeed(double seed) override {
+    rng.seed(static_cast<std::mt19937::result_type>(seed));
+    return true;
+  }
   std::string language() const override { return lang; }
   // Headless snapshots have no audio device; a sound must not abort the run.
   bool playSound(const std::string& id) override { (void)id; return true; }
@@ -73,20 +89,6 @@ struct ShotHost : bravo::GameHost {
     return true;
   }
 };
-
-// Headless snapshot: run N fixed steps then write a PPM of the frame.
-bool writePpm(const std::string& path, const bravo::Framebuffer& fb,
-              const bravo::Palette& pal) {
-  std::ofstream f(path, std::ios::binary);
-  if (!f) return false;
-  f << "P6\n" << bravo::Framebuffer::kWidth << " " << bravo::Framebuffer::kHeight << "\n255\n";
-  for (auto idx : fb.pixels) {
-    auto c = pal[idx];
-    char rgb[3] = {static_cast<char>(c.r), static_cast<char>(c.g), static_cast<char>(c.b)};
-    f.write(rgb, 3);
-  }
-  return static_cast<bool>(f);
-}
 
 int runShot(const std::string& shotPath, const std::string& gamePath, int steps) {
   if (gamePath.empty()) {
@@ -154,7 +156,7 @@ int runShot(const std::string& shotPath, const std::string& gamePath, int steps)
     delete ls.vm;
     return 1;
   }
-  bool ok = writePpm(shotPath, fb, src.pkg.palette);
+  bool ok = bravo::writePpm(shotPath, fb, src.pkg.palette);
   for (const auto& line : host.logs) std::cout << "Bravo: log: " << line << "\n";
   delete ls.vm;
   if (!ok) {
@@ -168,7 +170,7 @@ int runShot(const std::string& shotPath, const std::string& gamePath, int steps)
 // Validates a game without opening a window: package or project structure,
 // palette, sprites, maps, sounds and the EasyScript itself (lexer, parser and
 // top-level code). Exit code 0 = ready to run, 1 = at least one problem.
-int runCheck(const std::string& gamePath) {
+int checkOne(const std::string& gamePath) {
   bravo::GameSource src;
   std::string e;
   if (!bravo::loadGameSource(gamePath, src, e)) {
@@ -226,6 +228,63 @@ int runCheck(const std::string& gamePath) {
   std::cout.flush();
   return 0;
 }
+
+bool isBrvFile(const std::filesystem::path& p) {
+  std::string ext = p.extension().string();
+  for (char& c : ext) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+  return ext == ".brv";
+}
+
+// B2: --check on a folder of .brv packages (a folder with bravo.project.json is
+// a BravoGE project and goes through checkOne instead). Every package is
+// checked; a failure in one does not stop the rest.
+int checkBrvFolder(const std::string& folder) {
+  namespace fs = std::filesystem;
+  std::error_code ec;
+  std::vector<fs::path> files;
+  for (auto it = fs::directory_iterator(folder, ec);
+       !ec && it != fs::directory_iterator(); it.increment(ec)) {
+    if (it->is_regular_file() && isBrvFile(it->path())) files.push_back(it->path());
+  }
+  std::sort(files.begin(), files.end());
+  if (files.empty()) {
+    std::cerr << "Bravo: brak plikow .brv w folderze \"" << folder
+              << "\" (ani bravo.project.json / manifest.json)\n";
+    std::cerr.flush();
+    return 1;
+  }
+  int ok = 0, bad = 0;
+  const int n = static_cast<int>(files.size());
+  for (int i = 0; i < n; ++i) {
+    std::cout << "Bravo: [" << (i + 1) << "/" << n << "] " << files[static_cast<size_t>(i)].filename().string() << "\n";
+    std::cout.flush();
+    if (checkOne(files[static_cast<size_t>(i)].string()) == 0) ++ok;
+    else ++bad;
+  }
+  if (bad > 0) {
+    std::cerr << "Bravo: sprawdzono folder \"" << folder << "\" - " << n << " gier: "
+              << ok << " ok, " << bad << " z bledami\n";
+    std::cerr.flush();
+    return 1;
+  }
+  std::cout << "Bravo: sprawdzono folder \"" << folder << "\" - " << n << " gier: "
+            << ok << " ok, 0 z bledami\n";
+  std::cout.flush();
+  return 0;
+}
+
+int runCheck(const std::string& gamePath) {
+  namespace fs = std::filesystem;
+  std::error_code ec;
+  // A dev project (BravoGE bravo.project.json or the older manifest.json) is
+  // checked as one game; any other folder is treated as a library of *.brv.
+  const fs::path dir(gamePath);
+  if (fs::is_directory(dir, ec) && !fs::exists(dir / "bravo.project.json", ec) &&
+      !fs::exists(dir / "manifest.json", ec)) {
+    return checkBrvFolder(gamePath);
+  }
+  return checkOne(gamePath);
+}
 } // namespace
 
 int SDL_main(int argc, char** argv);
@@ -234,6 +293,7 @@ int main(int argc, char** argv) { return SDL_main(argc, argv); }
 #endif
 
 int SDL_main(int argc, char** argv) {
+  bravo::StartupTimer startup;
   std::string shotPath, runPath;
   int shotSteps = 30;
   bool check = false, version = false, devMissingPath = false;
@@ -251,23 +311,33 @@ int SDL_main(int argc, char** argv) {
       else devMissingPath = true;
     } else if (!a.empty() && a[0] != '-') runPath = a;
   }
+  startup.mark("args");
   hideOwnConsole(version || devMissingPath || check || !shotPath.empty());
   if (version) {
     std::cout << "Bravo " << BRAVO_VERSION << " - A Moron Bytes Game Studio Product\n";
     std::cout.flush();
+    bravo::printStartupTiming("cli", startup);
     return 0;
   }
   if (devMissingPath) {
     std::cerr << "Bravo: --dev wymaga sciezki do projektu lub skryptu\n";
     return 1;
   }
-  if (!shotPath.empty()) return runShot(shotPath, runPath, shotSteps);
+  if (!shotPath.empty()) {
+    const int rc = runShot(shotPath, runPath, shotSteps);
+    startup.mark("shot");
+    bravo::printStartupTiming("shot", startup);
+    return rc;
+  }
   if (check) {
     if (runPath.empty()) {
-      std::cerr << "Bravo: --check wymaga sciezki do gry (.brv, katalog projektu lub skrypt .es)\n";
+      std::cerr << "Bravo: --check wymaga sciezki do gry (.brv, katalog gier, katalog projektu lub skrypt .es)\n";
       return 1;
     }
-    return runCheck(runPath);
+    const int rc = runCheck(runPath);
+    startup.mark("check");
+    bravo::printStartupTiming("check", startup);
+    return rc;
   }
   if (!runPath.empty()) return bravo::runGame(runPath);
   return bravo::runLauncherLoop();

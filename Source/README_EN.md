@@ -10,7 +10,7 @@ Bravo nie emuluje Game Boya, NES-a, PICO-8 ani żadnej innej istniejącej konsol
 > Logo: wrzuć plik graficzny BRAVO do `assets/branding/bravo_text_logo.png`
 > (katalog jest przygotowany; zob. `assets/branding/README.md`).
 
-> **As of release 0.1.0:** the current description (development mode
+> **As of release 0.1.1-beta:** the current description (development mode
 > `bravo <project>` / `--dev`, the `--check`, `--version` and `--shot` tools,
 > live `log()` lines and saves) is in [README.md](../README.md) at the
 > repository root. The stage notes below predate 0.1.0.

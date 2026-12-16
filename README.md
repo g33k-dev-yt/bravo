@@ -10,6 +10,19 @@ Branding: *Bravo — A Moron Bytes Game Studio Product*.
 
 ## Releases
 
+**0.1.1-beta** - current release, sidequests B1-B14 + R36S installer
+
+- `releases/0.1.1/Bravo_Setup_0.1.1.exe` - Windows installer
+- `releases/0.1.1/Bravo_Windows_portable_0.1.1.zip` - portable Windows build
+- `releases/0.1.1/Bravo_R36S_0.1.1.zip` - R36S handheld build (ARM64) + installer
+- `releases/0.1.1/Bravo_Source_0.1.1.zip` - source snapshot
+
+On GitHub these are attached to the `v0.1.1-beta` prerelease tag; see
+[RELEASE_NOTES_v0.1.1-beta.md](RELEASE_NOTES_v0.1.1-beta.md) for what changed
+(debug overlay, screenshots, input mapping, save recovery, crash isolation,
+lazy covers, `--check` on a folder of `.brv`, deterministic `--shot`, R36S
+installer).
+
 **0.1.0** — website: <https://bravo-emu.vercel.app>
 
 - `releases/0.1.0/Bravo_Setup_0.1.0.exe` — Windows installer
@@ -60,12 +73,19 @@ bravo --dev path\to\project      :: the same, stated explicitly
 Command-line tools (no window opens):
 
 ```bat
-bravo --version                  :: Bravo 0.1.0 - A Moron Bytes Game Studio Product
+bravo --version                  :: Bravo 0.1.1 - A Moron Bytes Game Studio Product
 bravo --check game.brv           :: validate a package
 bravo --check path\to\project    :: validate a BravoGE project
+bravo --check path\to\folder     :: validate every .brv in a folder (B2)
 bravo --check loose.es           :: validate a loose script
-bravo --shot out.ppm game.brv --steps=N   :: headless PPM frame capture
+bravo --shot out.ppm game.brv --steps=N   :: headless, deterministic PPM frame capture
 ```
+
+Environment variables: `BRAVO_TIMING=1` prints startup timings
+(`Bravo: start launcher: ...`), `BRAVO_MEMORY=1` prints cover cache and memory
+numbers (`Bravo: pamiec: ...`), `BRAVO_DEBUG=1` starts a game with the F3
+overlay on, `BRAVO_LANG=pl|en` picks the CLI message language,
+`BRAVO_INSTR_LIMIT=N` overrides the per-frame instruction budget.
 
 `--check` validates the structure, palette, sprite sheet, tile maps, WAV files
 (parsed without an audio device) and the EasyScript itself. Exit code 0 means
@@ -86,6 +106,23 @@ Development mode is what **BravoGE** 0.1.0
 (<https://github.com/g33k-dev-yt/bravoge>) uses for its live preview: Run / F5
 starts `bravo.exe <project>/src/main.es` from the project folder and shows the
 runtime's output and located errors in its Log and Problems panels.
+
+## Playing (0.1.1)
+
+- Launcher: `T` cycles sorting (A-Z / Z-A / last played), search, sort and the
+  open shelf are remembered in `bravo_data/launcher_state.json`, an empty
+  library shows the real `games\` path it looked in.
+- In game: `F3` toggles the debug overlay (FPS, instructions, memory), `F12`
+  (or `L1+R1` on a pad) saves `bravo_data/screenshots/shot_NNNN.ppm`.
+  A game crash is isolated: Bravo shows the error code and returns to the
+  launcher.
+- `bravo_data/input.json` remaps keyboard keys per button (up, down, left,
+  right, a, b, start, select -> list of key names); a bad file is reported and
+  the defaults stay. See `Windows/README.txt` for the format and key names.
+- Saves are written atomically (`saves.txt` via temp file), `.bak` is kept, a
+  damaged `saves.txt` is copied to `saves.txt.corrupt` and recovered from the
+  backup. Playtime is measured in milliseconds and saved immediately.
+- Covers are decoded lazily (cache of 12) instead of all at once.
 
 ## Build
 
@@ -111,11 +148,14 @@ cmake --build build-r36s -j4
 - `Source/` — emulator core (`bravo_core` has no SDL/miniz deps; includes the
   development-project loader), SDL platform layer, launcher, example games,
   tools, tests (`dev_project_test`, `cli_test` run by CTest)
-- `Windows/` — beta 1.0.0 Windows release folder (untouched by 0.1.0)
-- `R36S/` — beta 1.0.0 R36S release folder (`INSTALL_R36S.md` has setup steps)
-- `releases/0.1.0/` — the 0.1.0 Windows, R36S and source archives
-- `installer/` — NSIS installer script (`bravo.nsi`; `BRAVO_EXE` /
-  `BRAVO_README` defines point it at a fresh build)
+- `Windows/` - Windows release folder (0.1.1 binaries and README)
+- `R36S/` - R36S release folder (0.1.1 ARM64 binary, `Bravo.sh`, installer,
+  `SHA256SUMS`, `VERSION`; `INSTALL_R36S.md` has setup steps)
+- `releases/0.1.0/`, `releases/0.1.1/` - release archives
+- `installer/` - NSIS installer script (`bravo.nsi`; `BRAVO_EXE` /
+  `BRAVO_README` defines point it at a fresh build) and the R36S installer
+  (`installer/r36s/install_bravo_r36s.sh`: install, upgrade, verify, rollback,
+  status, uninstall; SHA-256 checked, keeps saves/settings/own `.brv`)
 - `Bravo_Emulator_Pack/` — authoritative project docs
 - `website/` — project website (static, deployed to Vercel)
 

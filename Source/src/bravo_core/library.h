@@ -27,7 +27,13 @@ struct RecentEntry {
   std::string last;   // "YYYY-MM-DD HH:MM" (sortable)
   int plays = 0;
   int seconds = 0;    // total playtime across all sessions
+  int ms = 0;         // leftover milliseconds (< 1000), so short sessions add up (B8)
 };
+
+// Cover grid sort order (T key in the launcher, remembered between runs).
+enum class LibrarySort { TitleAZ = 0, TitleZA = 1, LastPlayed = 2 };
+inline constexpr int kLibrarySortCount = 3;
+LibrarySort nextLibrarySort(LibrarySort s);
 
 // A user-made list of games. Members are stored by manifest id, so renaming or
 // moving a .brv keeps every collection intact; the launcher drops ids that no
@@ -60,6 +66,9 @@ public:
   // Adds a finished session. Ignores <= 0 so a failed launch adds nothing.
   void addPlaytime(const std::string& id, int seconds);
   void addPlaytimeByPath(const std::string& path, int seconds);
+  // Millisecond-accurate session (B8): matches by id or path, carries the
+  // sub-second remainder into the next session so 3 x 400 ms = 1 second.
+  void addPlaytimeMs(const std::string& id, const std::string& path, long long ms);
   int totalSeconds() const;  // sum over every game in the library state
   // Most recent first, limited to `limit` entries.
   std::vector<RecentEntry> sortedRecent(int limit) const;
@@ -69,6 +78,14 @@ public:
   // UI language code ("en" / "pl"). Defaults to English for first runs.
   const std::string& language() const { return language_; }
   void setLanguage(std::string code) { language_ = std::move(code); }
+
+  // ---- Last launcher view (B9): search text, sort order, open shelf ----
+  const std::string& query() const { return query_; }
+  void setQuery(std::string q) { query_ = std::move(q); }
+  int sortMode() const { return sort_; }
+  void setSortMode(int m) { sort_ = (m < 0 || m >= kLibrarySortCount) ? 0 : m; }
+  const std::string& shelf() const { return shelf_; }   // collection name or ""
+  void setShelf(std::string s) { shelf_ = std::move(s); }
 
   // ---- Custom collections (user-made shelves of games) ----
   const std::vector<Collection>& collections() const { return collections_; }
@@ -93,7 +110,16 @@ private:
   std::vector<Collection> collections_;
   std::string file_;
   std::string language_ = "en";
+  std::string query_;
+  int sort_ = 0;
+  std::string shelf_;
 };
+
+// Orders two library entries for the cover grid. Title orders compare
+// case-insensitively; LastPlayed puts the most recently played game first
+// (using LauncherState::find) and never-played games after, by title.
+int compareLibraryEntries(const LibraryEntry& a, const LibraryEntry& b, LibrarySort sort,
+                          const LauncherState& state);
 
 std::string nowTimestamp(); // local time "YYYY-MM-DD HH:MM"
 

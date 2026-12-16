@@ -74,4 +74,8 @@ std::string defaultLauncherStatePath() {
   return "bravo_data/launcher_state.json";
 }
 
+std::string defaultInputMapPath() {
+  return "bravo_data/input.json";
+}
+
 } // namespace bravo

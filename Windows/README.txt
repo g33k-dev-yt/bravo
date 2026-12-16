@@ -15,9 +15,14 @@ Sterowanie:
   Podwojny klik            uruchom gre mysza
   /                        szukaj (wpisz tytul, Enter zatwierdza, Esc czysci)
   L                        jezyk interfejsu: ENGLISH (domyslny) / POLSKI
+  T                        sortowanie biblioteki: A-Z / Z-A / OSTATNIO GRANE
   R                        odswiez liste gier
   Esc                      wyjscie (w grze: powrot do launchera)
   F11                      pelny ekran
+
+Launcher pamieta miedzy uruchomieniami: jezyk, wyszukiwanie, sortowanie,
+otwarta polke/kategorie i ostatnio wybrana gre. Pusta biblioteka zamiast
+ogolnego komunikatu pokazuje pelna sciezke folderu games\, ktorego szukal Bravo.
 
 Kolekcje (wlasne polki)
 -----------------------
@@ -45,6 +50,43 @@ W grze:
   Enter                    Start
   Shift                    Select
   Esc                      powrot do launchera
+  F3                       debug overlay (FPS, instrukcje, pamiec; BRAVO_DEBUG=1 startuje z wlaczonym)
+  F12 / L1+R1 (pad)        zrzut ekranu do bravo_data\screenshots\shot_NNNN.ppm
+
+Gra, ktora sie wywali (blad skryptu, wyjatek, bledu ochrony pamieci), nie
+zabija launchera: Bravo pokazuje komunikat o kodzie bledu i wraca do biblioteki.
+
+Wlasne mapowanie klawiatury (opcjonalne)
+----------------------------------------
+Plik bravo_data\input.json w formacie akcja -> lista nazw klawiszy, np.:
+
+  {
+    "up": ["up", "w"], "down": ["down", "s"],
+    "left": ["left", "a"], "right": ["right", "d"],
+    "a": ["z", "k", "space"], "b": ["x", "j"],
+    "start": ["enter"], "select": ["shift"]
+  }
+
+Akcje: up, down, left, right, a, b, start, select. Nazwy klawiszy: strzalki,
+litery a-z, cyfry 0-9, space, enter, kp_enter, shift, rshift, tab, backspace,
+escape, f1..f12, przecinek/kropka/myslnik itp. (comma, period, minus, equals,
+slash, backslash, semicolon, apostrophe, lbracket, rbracket, grave, delete,
+home, end, pageup, pagedown, insert). Niepodane akcje zostaja na domyslnych.
+Zly plik (nieznana akcja/klawisz, pusta lista, blad JSON) jest zglaszany na
+stderr, a Bravo gra dalej na domyslnym mapowaniu. F3, F12, F11 i Esc dzialaja
+zawsze, niezaleznie od input.json.
+
+Narzedzia wiersza polecen i zmienne srodowiskowe
+------------------------------------------------
+  bravo --version
+  bravo --check gra.brv
+  bravo --check folder_z_grami        (sprawdza wszystkie .brv w folderze)
+  bravo --shot out.ppm gra.brv --steps=N
+  bravo sciezka\do\projektu          (tryb deweloperski BravoGE)
+  BRAVO_TIMING=1    czasy startu: Bravo: start launcher: ...
+  BRAVO_MEMORY=1    liczby pamieci okladek: Bravo: pamiec: ...
+  BRAVO_DEBUG=1     start gry z wlaczonym debug overlay
+  BRAVO_LANG=pl     jezyk komunikatow CLI (en/pl)
 
 Dodawanie gier
 --------------
@@ -60,6 +102,10 @@ Zawartosc
   assets\branding\bravo_text_logo.png   logo w naglowku
   launcher_preview.png              podglad launchera (ENGLISH)
   launcher_preview_pl.png           podglad launchera (POLSKI)
+  bravo_data\                       tworzy sie przy pierwszym uzyciu:
+                                    launcher_state.json (ustawienia),
+                                    input.json (opcjonalne mapowanie klawiszy),
+                                    screenshots\shot_NNNN.ppm (zrzuty F12)
 
 Uwagi
 -----
@@ -68,7 +114,12 @@ Uwagi
 - Czas gry: Bravo mierzy dlugosc kazdej sesji. W panelu szczegolow widac TIME
   (laczny czas danej gry), a w stopce "TIME" to suma dla calej biblioteki.
   Czas dolicza sie po powrocie z gry do launchera.
-- Zapis stanu gier: folder bravo_saves\ obok bravo.exe.
+- Zapis stanu gier: folder bravo_saves\ obok bravo.exe. Zapisy sa atomowe
+  (bravo_saves\<id>\saves.txt przez plik tymczasowy, z kopia saves.txt.bak).
+  Uszkodzony saves.txt trafia do saves.txt.corrupt, a Bravo odtwarza dane
+  z saves.txt.bak; komunikat o odzyskaniu pokazuje sie na stderr.
+- Czas gry: mierzony w milisekundach i zapisywany od razu po powrocie z gry,
+  wiec liczy sie tez po zamknieciu Bravo bez powrotu do launchera.
 - Szachy: bot nie gra juz "na slepo". Latwy wybiera dobre ruchy z malym
   marginesem losowosci, sredni i trudny licza ruchy do przodu i doliczaja
   wymiany, wiec nie oddaja figur za darmo i widza mata o ruch wczesniej.
