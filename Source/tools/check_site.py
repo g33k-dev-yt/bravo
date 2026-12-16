@@ -266,6 +266,33 @@ def check_pages_link_each_other(hashes: dict[str, str]) -> None:
         if name not in index:
             problems.append(f"index.html: no download link for {name}")
 
+    # Download policy: only the newest Bravo and BravoGE release (installer + source)
+    # is hosted on the website; older packages stay on GitHub.
+    cache = SITE / "releases_cache.json"
+    if cache.exists():
+        import json
+        releases = json.loads(cache.read_text(encoding="utf-8"))
+        by_repo: dict[str, list[dict]] = {}
+        for r in releases:
+            if r.get("repo") in ("bravo", "bravoge") and r.get("tag"):
+                by_repo.setdefault(r["repo"], []).append(r)
+        newest = {repo: max(rows, key=lambda r: r.get("published", ""))["tag"]
+                  for repo, rows in by_repo.items() if rows}
+        folders = {p.name for p in (SITE / "releases").iterdir() if p.is_dir()}
+        expected = {t[1:] for t in newest.values()}
+        if folders != expected:
+            problems.append(f"releases: hosted folders {sorted(folders)} must be only the newest {sorted(expected)}")
+        for repo, tag in newest.items():
+            ver = tag[1:]
+            rows = [p for p in (SITE / "releases" / ver).glob("*") if p.is_file()]
+            names = " ".join(p.name for p in rows)
+            prefix = "Bravo" if repo == "bravo" else "BravoGE"
+            if f"{prefix}_Setup_" not in names:
+                problems.append(f"releases/{ver}: missing the {prefix} installer exe")
+            if f"{prefix}_Source_" not in names:
+                problems.append(f"releases/{ver}: missing the {prefix} source zip")
+        notes.append(f"download policy: only newest hosted ({sorted(folders)})")
+
 
 def main() -> int:
     for slug in PAGES:

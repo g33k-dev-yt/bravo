@@ -34,17 +34,11 @@ BASE_URL = "https://bravo-emu.vercel.app"
 REPOS = ["bravo", "bravoge", "easy-code"]
 
 # Which GitHub release each hosted folder belongs to.
+# Only the newest Bravo and BravoGE release (installer + source) is hosted on
+# the website. Older packages stay on GitHub release pages.
 FOLDER_RELEASE = {
-    "0.1.0": ("bravo", "v0.1.0"),
-    "0.1.1-beta": ("bravo", "v0.1.1-beta"),
     "0.1.2-beta": ("bravo", "v0.1.2-beta"),
-    "beta_1.0.0": ("bravo", "v1.0.0-beta"),
-    "0.2.1-beta": ("bravoge", "v0.2.1-beta"),
-    "0.3.0-beta": ("bravoge", "v0.3.0-beta"),
-    "0.3.1-beta": ("bravoge", "v0.3.1-beta"),
     "0.3.2-beta": ("bravoge", "v0.3.2-beta"),
-    "easycode-0.1.0-beta": ("easy-code", "v0.1.0-beta"),
-    "easycode-0.1.1-beta": ("easy-code", "v0.1.1-beta"),
 }
 
 OFFLINE = "--offline" in sys.argv
@@ -439,55 +433,12 @@ def build_index(hashes: dict[str, str]) -> str:
     rel = "releases/0.3.2-beta/"
     ge_exe = rel + "BravoGE_Setup_0.3.2-beta.exe"
     ge_zip = rel + "BravoGE_Windows_0.3.2-beta.zip"
-    ecrel = "releases/easycode-0.1.1-beta/"
-    ec_exe = ecrel + "EasyCode_Setup_0.1.1.exe"
-    ec_zip = ecrel + "EasyCode_Windows_0.1.1.zip"
-    ge031 = "releases/0.3.1-beta/"
-    ge031_rows = "\n".join([
-        dl_row("BravoGE installer (0.3.1 Beta)", "Rooms, UI, 3D and the G1-G14 sidequests; bundles Easy-Code 0.1.0 Beta", ge031 + "BravoGE_Setup_0.3.1-beta.exe", ge031 + "BravoGE_Setup_0.3.1-beta.exe", hashes, True),
-        dl_row("BravoGE portable (0.3.1 Beta)", "zip  |  unzip and run BravoGE.exe or EasyCode.exe", ge031 + "BravoGE_Windows_0.3.1-beta.zip", ge031 + "BravoGE_Windows_0.3.1-beta.zip", hashes, True),
-    ])
-    ec010 = "releases/easycode-0.1.0-beta/"
-    ec010_rows = "\n".join([
-        dl_row("Easy-Code installer (0.1.0 Beta)", "first standalone release: live lint, Format Document, Check and Run", ec010 + "EasyCode_Setup_0.1.0.exe", ec010 + "EasyCode_Setup_0.1.0.exe", hashes, True),
-        dl_row("Easy-Code portable (0.1.0 Beta)", "zip  |  unzip the whole folder, run EasyCode.exe", ec010 + "EasyCode_Windows_0.1.0.zip", ec010 + "EasyCode_Windows_0.1.0.zip", hashes, True),
-    ])
-    ge030 = "releases/0.3.0-beta/"
-    ge030_rows = "\n".join([
-        dl_row("BravoGE installer (0.3.0 Beta)", "rooms, UI, 3D and the G1-G14 sidequests", ge030 + "BravoGE_Setup_0.3.0-beta.exe", ge030 + "BravoGE_Setup_0.3.0-beta.exe", hashes, True),
-        dl_row("BravoGE portable (0.3.0 Beta)", "zip  |  unzip and run BravoGE.exe", ge030 + "BravoGE_Windows_0.3.0-beta.zip", ge030 + "BravoGE_Windows_0.3.0-beta.zip", hashes, True),
-    ])
-    ge021 = "releases/0.2.1-beta/"
-    ge021_rows = "\n".join([
-        dl_row("BravoGE installer (0.2.1 Beta)", "scene view, 4x Scene view, objects, script shelf, Inspector, console", ge021 + "BravoGE_Setup_0.2.1-beta.exe", ge021 + "BravoGE_Setup_0.2.1-beta.exe", hashes, True),
-        dl_row("BravoGE portable (0.2.1 Beta)", "zip  |  unzip and run BravoGE.exe", ge021 + "BravoGE_Windows_0.2.1-beta.zip", ge021 + "BravoGE_Windows_0.2.1-beta.zip", hashes, True),
-    ])
+    ge_src = rel + "BravoGE_Source_0.3.2-beta.zip"
     b = "releases/0.1.2-beta/"
     b_exe = b + "Bravo_Setup_0.1.2.exe"
     b_zip = b + "Bravo_Windows_portable_0.1.2.zip"
     b_r36s = b + "Bravo_R36S_0.1.2.zip"
     b_src = b + "Bravo_Source_0.1.2.zip"
-    b011 = "releases/0.1.1-beta/"
-    b011_rows = "\n".join([
-        dl_row("Windows installer (0.1.1 Beta)", "F3 overlay, screenshots, input.json, safe saves, R36S installer", b011 + "Bravo_Setup_0.1.1.exe", b011 + "Bravo_Setup_0.1.1.exe", hashes, True),
-        dl_row("Windows portable (0.1.1 Beta)", "no install needed", b011 + "Bravo_Windows_portable_0.1.1.zip", b011 + "Bravo_Windows_portable_0.1.1.zip", hashes, True),
-        dl_row("R36S handheld (0.1.1 Beta)", "ARM64 build with install_bravo_r36s.sh", b011 + "Bravo_R36S_0.1.1.zip", b011 + "Bravo_R36S_0.1.1.zip", hashes, True),
-        dl_row("Source code (0.1.1 Beta)", "source snapshot", b011 + "Bravo_Source_0.1.1.zip", b011 + "Bravo_Source_0.1.1.zip", hashes, True),
-    ])
-    b010 = "releases/0.1.0/"
-    b010_rows = "\n".join([
-        dl_row("Windows installer (0.1.0 Beta)", "development mode, --check, --version, live log()", b010 + "Bravo_Setup_0.1.0.exe", b010 + "Bravo_Setup_0.1.0.exe", hashes, True),
-        dl_row("Windows portable (0.1.0 Beta)", "no install needed", b010 + "Bravo_Windows_portable_0.1.0.zip", b010 + "Bravo_Windows_portable_0.1.0.zip", hashes, True),
-        dl_row("R36S handheld (0.1.0 Beta)", "ARM64 build of 0.1.0", b010 + "Bravo_R36S_0.1.0.zip", b010 + "Bravo_R36S_0.1.0.zip", hashes, True),
-        dl_row("Source code (0.1.0 Beta)", "source snapshot", b010 + "Bravo_Source_0.1.0.zip", b010 + "Bravo_Source_0.1.0.zip", hashes, True),
-    ])
-    old = "releases/beta_1.0.0/"
-    beta_rows = "\n".join([
-        dl_row("Windows installer (beta 1.0.0)", "previous beta build", old + "Bravo_Setup_beta_1.0.0.exe", old + "Bravo_Setup_beta_1.0.0.exe", hashes, True),
-        dl_row("Windows portable (beta 1.0.0)", "previous beta build", old + "Bravo_Windows_portable_beta_1.0.0.zip", old + "Bravo_Windows_portable_beta_1.0.0.zip", hashes, True),
-        dl_row("R36S handheld (beta 1.0.0)", "previous beta build", old + "Bravo_R36S_beta_1.0.0.zip", old + "Bravo_R36S_beta_1.0.0.zip", hashes, True),
-        dl_row("Source code (beta 1.0.0)", "previous beta build", old + "Bravo_Source_beta_1.0.0.zip", old + "Bravo_Source_beta_1.0.0.zip", hashes, True),
-    ])
     body = f"""
   <section class="hero wrap" id="top">
     <div class="hero-grid">
@@ -700,12 +651,12 @@ def build_index(hashes: dict[str, str]) -> str:
             codes 0 / 1 / 2.</li>
         </ul>
         <div class="cta">
-          <a class="btn small" href="{ec_exe}" download>Installer 0.1.1 Beta</a>
-          <a class="btn small dark" href="{ec_zip}" download>Portable zip</a>
+          <a class="btn small" href="https://github.com/g33k-dev-yt/easy-code/releases/tag/v0.1.1-beta" target="_blank" rel="noopener">Easy-Code on GitHub</a>
+          <a class="btn small dark" href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.3.2-beta" target="_blank" rel="noopener">Bundled in BravoGE</a>
         </div>
-        <p class="dlnote">Release notes:
-          <a href="https://github.com/g33k-dev-yt/easy-code/releases/tag/v0.1.1-beta" target="_blank" rel="noopener">Easy-Code v0.1.1-beta on GitHub</a>
-          - or read the <a href="changelog.html">changelog</a>.</p>
+        <p class="dlnote">Easy-Code ships as <code>EasyCode.exe</code> inside every BravoGE 0.3.2
+          package; its standalone installer and source stay on
+          <a href="https://github.com/g33k-dev-yt/easy-code/releases" target="_blank" rel="noopener">GitHub</a>.</p>
       </div>
     </div>
   </section>
@@ -854,9 +805,15 @@ function draw() {{
       <span class="kicker">06  |  get it</span>
       <h2>Download</h2>
     </div>
-    <p class="sub">Every hosted file has its SHA-256 shown next to it and listed in
-      <a class="px" style="color:var(--lime)" href="releases/sha256.txt">releases/sha256.txt</a>;
-      hashes are checked against the GitHub release assets on every build.</p>
+    <div class="dl-intro">
+      <img src="assets/cartridge.png" width="96" height="96" loading="lazy"
+           alt="Pixel-art Bravo cartridge with a lime play triangle on a dark label.">
+      <p class="sub">Only the newest Bravo and BravoGE packages are hosted here:
+        the installer and the source snapshot. Older releases stay on GitHub.
+        Every hosted file has its SHA-256 shown next to it and listed in
+        <a class="px" style="color:var(--lime)" href="releases/sha256.txt">releases/sha256.txt</a>;
+        hashes are checked against the GitHub release assets on every build.</p>
+    </div>
 
     <div class="section-head" style="margin-bottom:12px">
       <h2 style="font-size:15px">BravoGE 0.3.2 Beta - game editor (Windows x64)</h2>
@@ -864,49 +821,11 @@ function draw() {{
     <div class="dl">
 {dl_row("BravoGE installer", "recommended  |  0.3.2 Beta  |  bundled Qt  |  bundled EasyCode.exe  |  per-user install  |  uninstaller  |  keeps projects and settings", ge_exe, ge_exe, hashes, False)}
 {dl_row("BravoGE portable", "zip  |  0.3.2 Beta  |  unzip the whole folder, run BravoGE.exe or EasyCode.exe  |  no Qt install needed", ge_zip, ge_zip, hashes, True)}
+{dl_row("BravoGE source code", "C++17 + Qt 6  |  0.3.2 Beta source snapshot  |  builds with CMake + MSVC", ge_src, ge_src, hashes, True)}
     </div>
     <p class="dlnote">0.3.2 bundles <span class="inline-code">EasyCode.exe</span> (Easy-Code 0.1.1 Beta). No <span class="inline-code">bravo.exe</span> is bundled: install Bravo 0.1.2 Beta (below) or set
       <span class="inline-code">BRAVO_RUNTIME</span>. Release page:
       <a href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.3.2-beta" target="_blank" rel="noopener">github.com/g33k-dev-yt/bravoge | v0.3.2-beta</a>.</p>
-
-    <div class="section-head" style="margin:34px 0 12px">
-      <h2 style="font-size:15px">Easy-Code 0.1.1 Beta - standalone EasyScript editor (Windows x64)</h2>
-    </div>
-    <div class="dl">
-{dl_row("Easy-Code installer", "recommended  |  0.1.1 Beta  |  bundled Qt  |  per-user install  |  uninstaller  |  keeps your scripts and settings", ec_exe, ec_exe, hashes, False)}
-{dl_row("Easy-Code portable", "zip  |  0.1.1 Beta  |  unzip the whole folder, run EasyCode.exe  |  no Qt install needed", ec_zip, ec_zip, hashes, True)}
-    </div>
-    <p class="dlnote">Also included as <span class="inline-code">EasyCode.exe</span> in BravoGE 0.3.2 Beta. Easy-Code needs a Bravo runtime for Check and Run: install Bravo 0.1.2 Beta (below) or set
-      <span class="inline-code">BRAVO_RUNTIME</span>. Release page:
-      <a href="https://github.com/g33k-dev-yt/easy-code/releases/tag/v0.1.1-beta" target="_blank" rel="noopener">github.com/g33k-dev-yt/easy-code | v0.1.1-beta</a>.</p>
-
-    <div class="section-head" style="margin:34px 0 12px">
-      <h2 style="font-size:15px">Older package: Easy-Code 0.1.0 Beta</h2>
-    </div>
-    <div class="dl">
-{ec010_rows}
-    </div>
-
-    <div class="section-head" style="margin:34px 0 12px">
-      <h2 style="font-size:15px">Older package: BravoGE 0.3.1 Beta</h2>
-    </div>
-    <div class="dl">
-{ge031_rows}
-    </div>
-
-    <div class="section-head" style="margin:34px 0 12px">
-      <h2 style="font-size:15px">Older package: BravoGE 0.3.0 Beta</h2>
-    </div>
-    <div class="dl">
-{ge030_rows}
-    </div>
-
-    <div class="section-head" style="margin:34px 0 12px">
-      <h2 style="font-size:15px">Older package: BravoGE 0.2.1 Beta</h2>
-    </div>
-    <div class="dl">
-{ge021_rows}
-    </div>
 
     <div class="section-head" style="margin:34px 0 12px">
       <h2 style="font-size:15px">Bravo 0.1.2 Beta - console runtime and launcher</h2>
@@ -929,32 +848,11 @@ function draw() {{
 {dl_row("Source code", "C++17  |  CMake  |  SDL2  |  0.1.2 Beta source snapshot", b_src, b_src, hashes, True)}
     </div>
 
-    <div class="section-head" style="margin:34px 0 12px">
-      <h2 style="font-size:15px">Older package: Bravo 0.1.1 Beta</h2>
-    </div>
-    <div class="dl">
-{b011_rows}
-    </div>
-
-    <div class="section-head" style="margin:34px 0 12px">
-      <h2 style="font-size:15px">Older package: Bravo 0.1.0 Beta</h2>
-    </div>
-    <div class="dl">
-{b010_rows}
-    </div>
-
-    <div class="section-head" style="margin:34px 0 12px">
-      <h2 style="font-size:15px">Older package: Bravo beta 1.0.0</h2>
-    </div>
-    <div class="dl">
-{beta_rows}
-    </div>
-
-    <p class="dlnote">Full release pages and notes:
-      <a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v0.1.2-beta" target="_blank" rel="noopener">github.com/g33k-dev-yt/bravo | v0.1.2-beta</a>,
-      <a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v0.1.1-beta" target="_blank" rel="noopener">v0.1.1-beta</a>,
-      <a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v0.1.0" target="_blank" rel="noopener">v0.1.0</a> and
-      <a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v1.0.0-beta" target="_blank" rel="noopener">v1.0.0-beta</a>.</p>
+    <p class="dlnote">Older Bravo and BravoGE packages (and every Easy-Code release) are on GitHub:
+      <a href="https://github.com/g33k-dev-yt/bravo/releases" target="_blank" rel="noopener">bravo releases</a>,
+      <a href="https://github.com/g33k-dev-yt/bravoge/releases" target="_blank" rel="noopener">bravoge releases</a> and
+      <a href="https://github.com/g33k-dev-yt/easy-code/releases" target="_blank" rel="noopener">easy-code releases</a>.
+      Full notes: <a href="changelog.html">changelog</a>.</p>
   </section>"""
     return layout(
         "index",

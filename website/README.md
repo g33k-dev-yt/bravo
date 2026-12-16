@@ -2,13 +2,14 @@
 
 Static site for `bravo-emu.vercel.app` (or any static host). No framework and no
 build step at request time: plain HTML, one CSS file, one small JS file.
-Hosted release files live in `releases/`.
+Only the newest Bravo and BravoGE release (installer exe + source zip) is hosted
+in `releases/`; older packages and every Easy-Code package are on GitHub.
 
 ## Pages
 
 | File | URL | Notes |
 | --- | --- | --- |
-| `index.html` | `/` | Console + games + BravoGE 0.2.1 Beta + downloads with SHA-256 |
+| `index.html` | `/` | Console + games + BravoGE + downloads of the newest Bravo/BravoGE only, with SHA-256 |
 | `docs.html` | `/docs` | EasyScript reference, CLI, BravoGE workspace, R36S |
 | `legal.html` | `/legal` | Privacy, cookies, terms, licenses (`#privacy`, `#cookies`, `#terms`, `#licenses`) |
 | `changelog.html` | `/changelog` | **Generated** from the real GitHub release notes of `bravo` and `bravoge` |
@@ -46,6 +47,14 @@ Art and icons:
 ```bat
 python Source\tools\make_site_art.py
 python Source\tools\make_site_icons_og.py
+```
+
+The download-section cartridge (`assets/cartridge.png`, with its `.aseprite`
+source in `Source/tools/art/`) is drawn with Aseprite. Run from the repository
+root:
+
+```bat
+"C:\Users\rafal\Desktop\Asprite\aseprite.exe" -b --script Source\tools\art\make_cartridge.lua
 ```
 
 `make_site_icons_og.py` makes the favicon, apple-touch-icon, web-manifest icons

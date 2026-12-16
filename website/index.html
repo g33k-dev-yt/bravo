@@ -264,12 +264,12 @@
             codes 0 / 1 / 2.</li>
         </ul>
         <div class="cta">
-          <a class="btn small" href="releases/easycode-0.1.1-beta/EasyCode_Setup_0.1.1.exe" download>Installer 0.1.1 Beta</a>
-          <a class="btn small dark" href="releases/easycode-0.1.1-beta/EasyCode_Windows_0.1.1.zip" download>Portable zip</a>
+          <a class="btn small" href="https://github.com/g33k-dev-yt/easy-code/releases/tag/v0.1.1-beta" target="_blank" rel="noopener">Easy-Code on GitHub</a>
+          <a class="btn small dark" href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.3.2-beta" target="_blank" rel="noopener">Bundled in BravoGE</a>
         </div>
-        <p class="dlnote">Release notes:
-          <a href="https://github.com/g33k-dev-yt/easy-code/releases/tag/v0.1.1-beta" target="_blank" rel="noopener">Easy-Code v0.1.1-beta on GitHub</a>
-          - or read the <a href="changelog.html">changelog</a>.</p>
+        <p class="dlnote">Easy-Code ships as <code>EasyCode.exe</code> inside every BravoGE 0.3.2
+          package; its standalone installer and source stay on
+          <a href="https://github.com/g33k-dev-yt/easy-code/releases" target="_blank" rel="noopener">GitHub</a>.</p>
       </div>
     </div>
   </section>
@@ -418,9 +418,15 @@ function draw() {
       <span class="kicker">06  |  get it</span>
       <h2>Download</h2>
     </div>
-    <p class="sub">Every hosted file has its SHA-256 shown next to it and listed in
-      <a class="px" style="color:var(--lime)" href="releases/sha256.txt">releases/sha256.txt</a>;
-      hashes are checked against the GitHub release assets on every build.</p>
+    <div class="dl-intro">
+      <img src="assets/cartridge.png" width="96" height="96" loading="lazy"
+           alt="Pixel-art Bravo cartridge with a lime play triangle on a dark label.">
+      <p class="sub">Only the newest Bravo and BravoGE packages are hosted here:
+        the installer and the source snapshot. Older releases stay on GitHub.
+        Every hosted file has its SHA-256 shown next to it and listed in
+        <a class="px" style="color:var(--lime)" href="releases/sha256.txt">releases/sha256.txt</a>;
+        hashes are checked against the GitHub release assets on every build.</p>
+    </div>
 
     <div class="section-head" style="margin-bottom:12px">
       <h2 style="font-size:15px">BravoGE 0.3.2 Beta - game editor (Windows x64)</h2>
@@ -436,93 +442,15 @@ function draw() {
         <span class="sz">~ 30.9 MB</span>
         <a class="btn small dark" href="releases/0.3.2-beta/BravoGE_Windows_0.3.2-beta.zip" download>download</a>
       </div>
+      <div class="dlrow">
+        <div class="nm">BravoGE source code<small>C++17 + Qt 6  |  0.3.2 Beta source snapshot  |  builds with CMake + MSVC</small><span class="hash">SHA-256 <code>7d541d89673d925cfe8d50a706fc43a0f80b2483a56bba6b75766daeed74247b</code></span></div>
+        <span class="sz">~ 1.4 MB</span>
+        <a class="btn small dark" href="releases/0.3.2-beta/BravoGE_Source_0.3.2-beta.zip" download>download</a>
+      </div>
     </div>
     <p class="dlnote">0.3.2 bundles <span class="inline-code">EasyCode.exe</span> (Easy-Code 0.1.1 Beta). No <span class="inline-code">bravo.exe</span> is bundled: install Bravo 0.1.2 Beta (below) or set
       <span class="inline-code">BRAVO_RUNTIME</span>. Release page:
       <a href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.3.2-beta" target="_blank" rel="noopener">github.com/g33k-dev-yt/bravoge | v0.3.2-beta</a>.</p>
-
-    <div class="section-head" style="margin:34px 0 12px">
-      <h2 style="font-size:15px">Easy-Code 0.1.1 Beta - standalone EasyScript editor (Windows x64)</h2>
-    </div>
-    <div class="dl">
-      <div class="dlrow">
-        <div class="nm">Easy-Code installer<small>recommended  |  0.1.1 Beta  |  bundled Qt  |  per-user install  |  uninstaller  |  keeps your scripts and settings</small><span class="hash">SHA-256 <code>33b54c3f4e4d105062d6c86799f68c1e70e04a6ae16f47a73f10a55c66eadd2a</code></span></div>
-        <span class="sz">~ 27.2 MB</span>
-        <a class="btn small" href="releases/easycode-0.1.1-beta/EasyCode_Setup_0.1.1.exe" download>download</a>
-      </div>
-      <div class="dlrow">
-        <div class="nm">Easy-Code portable<small>zip  |  0.1.1 Beta  |  unzip the whole folder, run EasyCode.exe  |  no Qt install needed</small><span class="hash">SHA-256 <code>69fd0b7e3c3366dc3dd87c69faea060e56876f54083f44efacee6854beff7ad1</code></span></div>
-        <span class="sz">~ 30.4 MB</span>
-        <a class="btn small dark" href="releases/easycode-0.1.1-beta/EasyCode_Windows_0.1.1.zip" download>download</a>
-      </div>
-    </div>
-    <p class="dlnote">Also included as <span class="inline-code">EasyCode.exe</span> in BravoGE 0.3.2 Beta. Easy-Code needs a Bravo runtime for Check and Run: install Bravo 0.1.2 Beta (below) or set
-      <span class="inline-code">BRAVO_RUNTIME</span>. Release page:
-      <a href="https://github.com/g33k-dev-yt/easy-code/releases/tag/v0.1.1-beta" target="_blank" rel="noopener">github.com/g33k-dev-yt/easy-code | v0.1.1-beta</a>.</p>
-
-    <div class="section-head" style="margin:34px 0 12px">
-      <h2 style="font-size:15px">Older package: Easy-Code 0.1.0 Beta</h2>
-    </div>
-    <div class="dl">
-      <div class="dlrow">
-        <div class="nm">Easy-Code installer (0.1.0 Beta)<small>first standalone release: live lint, Format Document, Check and Run</small><span class="hash">SHA-256 <code>ae702ebc68a4368a507365e90abe5656b44461b188e19ce470f0575dea97e3ca</code></span></div>
-        <span class="sz">~ 27.2 MB</span>
-        <a class="btn small dark" href="releases/easycode-0.1.0-beta/EasyCode_Setup_0.1.0.exe" download>download</a>
-      </div>
-      <div class="dlrow">
-        <div class="nm">Easy-Code portable (0.1.0 Beta)<small>zip  |  unzip the whole folder, run EasyCode.exe</small><span class="hash">SHA-256 <code>f52e3cc6e128702df7174cb621e5f730a516912831579da6d83a3c7597675fdc</code></span></div>
-        <span class="sz">~ 30.4 MB</span>
-        <a class="btn small dark" href="releases/easycode-0.1.0-beta/EasyCode_Windows_0.1.0.zip" download>download</a>
-      </div>
-    </div>
-
-    <div class="section-head" style="margin:34px 0 12px">
-      <h2 style="font-size:15px">Older package: BravoGE 0.3.1 Beta</h2>
-    </div>
-    <div class="dl">
-      <div class="dlrow">
-        <div class="nm">BravoGE installer (0.3.1 Beta)<small>Rooms, UI, 3D and the G1-G14 sidequests; bundles Easy-Code 0.1.0 Beta</small><span class="hash">SHA-256 <code>195651dd5fc949337bb44020cbcc5b81cadd07bed0bbb47fb8a0a2a7c264addb</code></span></div>
-        <span class="sz">~ 27.5 MB</span>
-        <a class="btn small dark" href="releases/0.3.1-beta/BravoGE_Setup_0.3.1-beta.exe" download>download</a>
-      </div>
-      <div class="dlrow">
-        <div class="nm">BravoGE portable (0.3.1 Beta)<small>zip  |  unzip and run BravoGE.exe or EasyCode.exe</small><span class="hash">SHA-256 <code>b44210fb3b90c5c4cfdbd920c724a9b49ad7019b374e90e6d745a98185a2c96a</code></span></div>
-        <span class="sz">~ 30.9 MB</span>
-        <a class="btn small dark" href="releases/0.3.1-beta/BravoGE_Windows_0.3.1-beta.zip" download>download</a>
-      </div>
-    </div>
-
-    <div class="section-head" style="margin:34px 0 12px">
-      <h2 style="font-size:15px">Older package: BravoGE 0.3.0 Beta</h2>
-    </div>
-    <div class="dl">
-      <div class="dlrow">
-        <div class="nm">BravoGE installer (0.3.0 Beta)<small>rooms, UI, 3D and the G1-G14 sidequests</small><span class="hash">SHA-256 <code>b42af4db844ec48d03da976d62fe08aebe8c4e78513f1f6e088bf1ff0fbacfd8</code></span></div>
-        <span class="sz">~ 27.5 MB</span>
-        <a class="btn small dark" href="releases/0.3.0-beta/BravoGE_Setup_0.3.0-beta.exe" download>download</a>
-      </div>
-      <div class="dlrow">
-        <div class="nm">BravoGE portable (0.3.0 Beta)<small>zip  |  unzip and run BravoGE.exe</small><span class="hash">SHA-256 <code>a8d7d830927c5b9cb15069824c4d0e6e58b3637de80128cb7b549259b485118b</code></span></div>
-        <span class="sz">~ 30.7 MB</span>
-        <a class="btn small dark" href="releases/0.3.0-beta/BravoGE_Windows_0.3.0-beta.zip" download>download</a>
-      </div>
-    </div>
-
-    <div class="section-head" style="margin:34px 0 12px">
-      <h2 style="font-size:15px">Older package: BravoGE 0.2.1 Beta</h2>
-    </div>
-    <div class="dl">
-      <div class="dlrow">
-        <div class="nm">BravoGE installer (0.2.1 Beta)<small>scene view, 4x Scene view, objects, script shelf, Inspector, console</small><span class="hash">SHA-256 <code>c484ee1d6fb468c181b0fb826a1a871f9f89d682316a5508b333dcb2734a6016</code></span></div>
-        <span class="sz">~ 27.4 MB</span>
-        <a class="btn small dark" href="releases/0.2.1-beta/BravoGE_Setup_0.2.1-beta.exe" download>download</a>
-      </div>
-      <div class="dlrow">
-        <div class="nm">BravoGE portable (0.2.1 Beta)<small>zip  |  unzip and run BravoGE.exe</small><span class="hash">SHA-256 <code>80c2be858f8ac785c05b396e146af98f9a64877119693cb8f71976a5073bf20b</code></span></div>
-        <span class="sz">~ 30.6 MB</span>
-        <a class="btn small dark" href="releases/0.2.1-beta/BravoGE_Windows_0.2.1-beta.zip" download>download</a>
-      </div>
-    </div>
 
     <div class="section-head" style="margin:34px 0 12px">
       <h2 style="font-size:15px">Bravo 0.1.2 Beta - console runtime and launcher</h2>
@@ -561,89 +489,11 @@ function draw() {
       </div>
     </div>
 
-    <div class="section-head" style="margin:34px 0 12px">
-      <h2 style="font-size:15px">Older package: Bravo 0.1.1 Beta</h2>
-    </div>
-    <div class="dl">
-      <div class="dlrow">
-        <div class="nm">Windows installer (0.1.1 Beta)<small>F3 overlay, screenshots, input.json, safe saves, R36S installer</small><span class="hash">SHA-256 <code>11e1c3b26a072d84e3262d4ff2273c41641b96caecd77d4a46497c940d569981</code></span></div>
-        <span class="sz">~ 1.1 MB</span>
-        <a class="btn small dark" href="releases/0.1.1-beta/Bravo_Setup_0.1.1.exe" download>download</a>
-      </div>
-      <div class="dlrow">
-        <div class="nm">Windows portable (0.1.1 Beta)<small>no install needed</small><span class="hash">SHA-256 <code>49d43033ee36ff28cba8401ca04d203139782f7c79224cf5ca975710749f10e1</code></span></div>
-        <span class="sz">~ 1.2 MB</span>
-        <a class="btn small dark" href="releases/0.1.1-beta/Bravo_Windows_portable_0.1.1.zip" download>download</a>
-      </div>
-      <div class="dlrow">
-        <div class="nm">R36S handheld (0.1.1 Beta)<small>ARM64 build with install_bravo_r36s.sh</small><span class="hash">SHA-256 <code>7aa4fbca34e26d407488c2c252990b15afb5b0f1409198d86fa31ccfb37a7262</code></span></div>
-        <span class="sz">~ 1.2 MB</span>
-        <a class="btn small dark" href="releases/0.1.1-beta/Bravo_R36S_0.1.1.zip" download>download</a>
-      </div>
-      <div class="dlrow">
-        <div class="nm">Source code (0.1.1 Beta)<small>source snapshot</small><span class="hash">SHA-256 <code>370a91027670e347dc6f08084be0dc1827625fc2a888ac9b8f2a5b8b16ec73f7</code></span></div>
-        <span class="sz">~ 1.3 MB</span>
-        <a class="btn small dark" href="releases/0.1.1-beta/Bravo_Source_0.1.1.zip" download>download</a>
-      </div>
-    </div>
-
-    <div class="section-head" style="margin:34px 0 12px">
-      <h2 style="font-size:15px">Older package: Bravo 0.1.0 Beta</h2>
-    </div>
-    <div class="dl">
-      <div class="dlrow">
-        <div class="nm">Windows installer (0.1.0 Beta)<small>development mode, --check, --version, live log()</small><span class="hash">SHA-256 <code>1ce3252e973c1d08df53c804288c7cfd6de9a1e7ce58066cf16817daed8975bc</code></span></div>
-        <span class="sz">~ 1.0 MB</span>
-        <a class="btn small dark" href="releases/0.1.0/Bravo_Setup_0.1.0.exe" download>download</a>
-      </div>
-      <div class="dlrow">
-        <div class="nm">Windows portable (0.1.0 Beta)<small>no install needed</small><span class="hash">SHA-256 <code>b30a8f99d49bfd56983d861190ba74d2ed3f9ff582649c9543427f7a6e81e069</code></span></div>
-        <span class="sz">~ 1.2 MB</span>
-        <a class="btn small dark" href="releases/0.1.0/Bravo_Windows_portable_0.1.0.zip" download>download</a>
-      </div>
-      <div class="dlrow">
-        <div class="nm">R36S handheld (0.1.0 Beta)<small>ARM64 build of 0.1.0</small><span class="hash">SHA-256 <code>34733e6389e5b86c96cfbc0898aa7d5723324079127522b98773da2f0c63e950</code></span></div>
-        <span class="sz">~ 1.1 MB</span>
-        <a class="btn small dark" href="releases/0.1.0/Bravo_R36S_0.1.0.zip" download>download</a>
-      </div>
-      <div class="dlrow">
-        <div class="nm">Source code (0.1.0 Beta)<small>source snapshot</small><span class="hash">SHA-256 <code>5698b84a241b2e19a624ee8fc4965a0f30c0854e92de15b892debea26a7eec57</code></span></div>
-        <span class="sz">~ 243 KB</span>
-        <a class="btn small dark" href="releases/0.1.0/Bravo_Source_0.1.0.zip" download>download</a>
-      </div>
-    </div>
-
-    <div class="section-head" style="margin:34px 0 12px">
-      <h2 style="font-size:15px">Older package: Bravo beta 1.0.0</h2>
-    </div>
-    <div class="dl">
-      <div class="dlrow">
-        <div class="nm">Windows installer (beta 1.0.0)<small>previous beta build</small><span class="hash">SHA-256 <code>c2ca3416d12dfde1f59fa655e155c67902dad52ee9824aa3850523b48c65725e</code></span></div>
-        <span class="sz">~ 1.0 MB</span>
-        <a class="btn small dark" href="releases/beta_1.0.0/Bravo_Setup_beta_1.0.0.exe" download>download</a>
-      </div>
-      <div class="dlrow">
-        <div class="nm">Windows portable (beta 1.0.0)<small>previous beta build</small><span class="hash">SHA-256 <code>eb3f993dfb8c5338cd1367478787ad16128c94c94cd172115797795cf1c7d714</code></span></div>
-        <span class="sz">~ 1.2 MB</span>
-        <a class="btn small dark" href="releases/beta_1.0.0/Bravo_Windows_portable_beta_1.0.0.zip" download>download</a>
-      </div>
-      <div class="dlrow">
-        <div class="nm">R36S handheld (beta 1.0.0)<small>previous beta build</small><span class="hash">SHA-256 <code>65a1bdf4ba9a0b6a44723507e78f7ab2d0a723756999e7c626c4abb85848c62d</code></span></div>
-        <span class="sz">~ 1.1 MB</span>
-        <a class="btn small dark" href="releases/beta_1.0.0/Bravo_R36S_beta_1.0.0.zip" download>download</a>
-      </div>
-      <div class="dlrow">
-        <div class="nm">Source code (beta 1.0.0)<small>previous beta build</small><span class="hash">SHA-256 <code>1744226db508bd92d91ceb284cb80a64b9dbbdc792e7695f21bfac91141df7f9</code></span></div>
-        <span class="sz">~ 6.8 MB</span>
-        <a class="btn small dark" href="releases/beta_1.0.0/Bravo_Source_beta_1.0.0.zip" download>download</a>
-      </div>
-    </div>
-
-    <p class="dlnote">Full release pages and notes:
-      <a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v0.1.2-beta" target="_blank" rel="noopener">github.com/g33k-dev-yt/bravo | v0.1.2-beta</a>,
-      <a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v0.1.1-beta" target="_blank" rel="noopener">v0.1.1-beta</a>,
-      <a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v0.1.0" target="_blank" rel="noopener">v0.1.0</a> and
-      <a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v1.0.0-beta" target="_blank" rel="noopener">v1.0.0-beta</a>.</p>
+    <p class="dlnote">Older Bravo and BravoGE packages (and every Easy-Code release) are on GitHub:
+      <a href="https://github.com/g33k-dev-yt/bravo/releases" target="_blank" rel="noopener">bravo releases</a>,
+      <a href="https://github.com/g33k-dev-yt/bravoge/releases" target="_blank" rel="noopener">bravoge releases</a> and
+      <a href="https://github.com/g33k-dev-yt/easy-code/releases" target="_blank" rel="noopener">easy-code releases</a>.
+      Full notes: <a href="changelog.html">changelog</a>.</p>
   </section>
 </main>
 

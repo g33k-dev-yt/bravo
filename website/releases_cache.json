@@ -155,6 +155,12 @@
     "url": "https://github.com/g33k-dev-yt/bravoge/releases/download/v0.3.2-beta/BravoGE_Setup_0.3.2.exe"
    },
    {
+    "name": "BravoGE_Source_0.3.2.zip",
+    "size": 1435806,
+    "digest": "sha256:7d541d89673d925cfe8d50a706fc43a0f80b2483a56bba6b75766daeed74247b",
+    "url": "https://github.com/g33k-dev-yt/bravoge/releases/download/v0.3.2-beta/BravoGE_Source_0.3.2.zip"
+   },
+   {
     "name": "BravoGE_Windows_0.3.2.zip",
     "size": 30864200,
     "digest": "sha256:1b1f09f8dbd16f44c8c840962c49eb1000b2121c9906bd38b44fcd1b7fbee1a1",
