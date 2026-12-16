@@ -38,6 +38,7 @@ FOLDER_RELEASE = {
     "0.1.1-beta": ("bravo", "v0.1.1-beta"),
     "beta_1.0.0": ("bravo", "v1.0.0-beta"),
     "0.2.1-beta": ("bravoge", "v0.2.1-beta"),
+    "0.3.0-beta": ("bravoge", "v0.3.0-beta"),
 }
 
 OFFLINE = "--offline" in sys.argv
@@ -398,7 +399,7 @@ def layout(slug: str, title: str, desc: str, og: str, body: str) -> str:
     </nav>
   </div>
   <div class="wrap legal">
-    Bravo 0.1.1 Beta  |  BravoGE 0.2.1 Beta  |  160x120  |  256 colours  |  EN/PL - pixel art generated for this site.
+    Bravo 0.1.1 Beta  |  BravoGE 0.3.0 Beta  |  160x120  |  256 colours  |  EN/PL - pixel art generated for this site.
     Fonts: Press Start 2P &amp; VT323 (SIL OFL).
   </div>
 </footer>
@@ -427,9 +428,14 @@ def dl_row(name: str, note: str, href: str, rel: str, hashes: dict[str, str], da
 
 
 def build_index(hashes: dict[str, str]) -> str:
-    rel = "releases/0.2.1-beta/"
-    ge_exe = rel + "BravoGE_Setup_0.2.1-beta.exe"
-    ge_zip = rel + "BravoGE_Windows_0.2.1-beta.zip"
+    rel = "releases/0.3.0-beta/"
+    ge_exe = rel + "BravoGE_Setup_0.3.0-beta.exe"
+    ge_zip = rel + "BravoGE_Windows_0.3.0-beta.zip"
+    ge021 = "releases/0.2.1-beta/"
+    ge021_rows = "\n".join([
+        dl_row("BravoGE installer (0.2.1 Beta)", "scene view, 4x Scene view, objects, script shelf, Inspector, console", ge021 + "BravoGE_Setup_0.2.1-beta.exe", ge021 + "BravoGE_Setup_0.2.1-beta.exe", hashes, True),
+        dl_row("BravoGE portable (0.2.1 Beta)", "zip  |  unzip and run BravoGE.exe", ge021 + "BravoGE_Windows_0.2.1-beta.zip", ge021 + "BravoGE_Windows_0.2.1-beta.zip", hashes, True),
+    ])
     b = "releases/0.1.1-beta/"
     b_exe = b + "Bravo_Setup_0.1.1.exe"
     b_zip = b + "Bravo_Windows_portable_0.1.1.zip"
@@ -459,9 +465,10 @@ def build_index(hashes: dict[str, str]) -> str:
           a <b>256-color</b> palette and games written in <b>EasyScript</b>.
           One launcher, four games, two platforms - your PC and the R36S.
           <b>Bravo 0.1.1 Beta</b> adds the F3 debug overlay, screenshots,
-          input.json, safe saves and the R36S installer. <b>BravoGE</b> is the
-          editor: a scene view, objects, scripts and a real preview in the same
-          Bravo runtime.</p>
+          input.json, safe saves and the R36S installer. <b>BravoGE 0.3.0 Beta</b>
+          is the editor: Scene, Code, Sprites, Maps, Audio, Rooms, UI and 3D
+          tools, the G1-G14 sidequests and a real preview in the same Bravo
+          runtime.</p>
         <div class="cta">
           <a class="btn" href="{b_exe}" download>Bravo 0.1.1 Beta installer</a>
           <a class="btn dark" href="#download">All downloads</a>
@@ -478,8 +485,8 @@ def build_index(hashes: dict[str, str]) -> str:
 
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track">
-      <span>160x120 screen</span><span>256 colours</span><span>EasyScript games</span><span>.brv packages</span><span>EN / PL</span><span>Windows</span><span>R36S ARM64</span><span>Bravo 0.1.1 Beta</span><span>BravoGE 0.2.1 Beta</span>
-      <span>160x120 screen</span><span>256 colours</span><span>EasyScript games</span><span>.brv packages</span><span>EN / PL</span><span>Windows</span><span>R36S ARM64</span><span>Bravo 0.1.1 Beta</span><span>BravoGE 0.2.1 Beta</span>
+      <span>160x120 screen</span><span>256 colours</span><span>EasyScript games</span><span>.brv packages</span><span>EN / PL</span><span>Windows</span><span>R36S ARM64</span><span>Bravo 0.1.1 Beta</span><span>BravoGE 0.3.0 Beta</span>
+      <span>160x120 screen</span><span>256 colours</span><span>EasyScript games</span><span>.brv packages</span><span>EN / PL</span><span>Windows</span><span>R36S ARM64</span><span>Bravo 0.1.1 Beta</span><span>BravoGE 0.3.0 Beta</span>
     </div>
   </div>
 
@@ -546,50 +553,66 @@ def build_index(hashes: dict[str, str]) -> str:
   <section class="wrap" id="bravoge">
     <div class="section-head">
       <span class="kicker">02  |  bravoge</span>
-      <h2>BravoGE 0.2.1 Beta: the scene view</h2>
+      <h2>BravoGE 0.3.0 Beta: every tool on the rail is live</h2>
     </div>
-    <p class="sub">The editor now has the dock layout you know from Unity and Godot -
-      object list and script shelf on the left, Scene in the middle, Inspector on the
-      right, Problems and a console at the bottom - drawn in Bravo pixel art.</p>
+    <p class="sub">The editor keeps the Unity and Godot dock layout in Bravo pixel art,
+      and Rooms, UI and 3D are real tools now: their JSON files feed the generated
+      src/main.es and the same real bravo.exe preview.</p>
 
     <div class="feature">
       <figure class="shot">
-        <img src="assets/bravoge/scene.png" width="1360" height="830"
-             alt="BravoGE 0.2.1 Beta workspace: object list and script shelf on the left, the 160x120 scene at 4x in the centre, the inspector on the right and a Problems and Log console at the bottom.">
-        <figcaption>BravoGE 0.2.1 Beta - Tiny Garden Scene at 4x (640x480)</figcaption>
+        <img src="assets/bravoge/rooms.png" width="1360" height="830"
+             alt="BravoGE 0.3.0 Beta Rooms tool: room list, background, spawn and exit fields on the left, the 160x120 room at 3x in the centre, and the Inspector on the right.">
+        <figcaption>BravoGE 0.3.0 Beta - Rooms tool (3x canvas)</figcaption>
       </figure>
       <div>
-        <h3>Scene mode</h3>
+        <h3>Rooms, UI and 3D</h3>
         <ul>
-          <li><b>160x120 at exactly 4x</b> on the Scene stage - 640x480, the R36S
-            screen, with a 4/8 pixel grid and no smoothing.</li>
-          <li><b>Objects</b> with a validated name, sprite, x/y, draw toggle and
-            attached scripts. Drag them on the stage; Shift snaps to 8 px.</li>
-          <li><b>Scripts</b>: five read-only presets (Player, Enemy, Coin, Platform,
-            Bouncer) and your own <b>scripts/*.es</b>. Drag a script onto an object
-            or use Attach. Each instance is rewritten per object so two objects can
-            share one script without sharing state.</li>
-          <li><b>Generated src/main.es</b>: BravoGE writes the game script from
-            <b>objects.json</b> + scripts. A hand-written script is kept as
-            <b>scripts/main_backup.es</b> when a plain project becomes a scene.</li>
-          <li><b>Console prompt</b>: <b>help</b>, <b>run</b>, <b>stop</b>,
-            <b>save</b>, <b>export</b>, <b>scene</b>, <b>scripts</b>, <b>ls</b>,
-            <b>cat &lt;file&gt;</b>.</li>
+          <li><b>Rooms</b>: up to 64 rooms with a map, background colour, spawn point
+            and exits in <b>rooms.json</b>. An exit to a missing room is reported by
+            Validate and Export.</li>
+          <li><b>UI / HUD</b>: labels, panels and bars with position, size, colour and
+            a score variable in <b>ui.json</b>. A bar declares its variable in the
+            generated script.</li>
+          <li><b>3D wireframe</b>: cubes, pyramids and octahedrons with colour, size,
+            camera distance and update spin in <b>world3d.json</b>.</li>
+          <li><b>Generated src/main.es</b> draws all of it with real EasyScript
+            builtins - no second interpreter, no hidden runtime.</li>
         </ul>
+        <h3>G1-G14 sidequests</h3>
+        <p>Find and replace (Ctrl+F / Ctrl+H), the F1 Keyboard Shortcuts dialog,
+          Settings with runtime path and 100 / 125 / 150% scaling, <b>--validate</b>
+          without a window, Save Log, New Game templates (Starter, Dodge, Empty),
+          keyboard-only access, unsaved-change prompts on every exit, external file
+          change detection, a large-file live check that says it paused, a crash
+          report dialog, colour-blind-safe colours with a contrast report, remembered
+          window state, a Stop button that always terminates, and keyboard copy in
+          Problems and Log.</p>
         <h3>Same real runtime</h3>
-        <p>Play (F5) still starts the real <b>bravo.exe</b> on the generated script -
-          BravoGE never ships a second interpreter. Export (Ctrl+E) validates the
-          project and writes a deterministic <b>.brv</b> package. Sprites, maps,
-          audio, autosave and recovery work as in 0.2.0. Rooms, UI and 3D stay
-          disabled and labelled as planned.</p>
+        <p>Play (F5) still starts the real <b>bravo.exe</b> on the generated script.
+          Export (Ctrl+E) validates the project and writes a deterministic <b>.brv</b>
+          package. Sprites, maps, audio, autosave and recovery keep working as before.</p>
         <div class="cta">
-          <a class="btn small" href="{ge_exe}" download>Installer 0.2.1 Beta</a>
+          <a class="btn small" href="{ge_exe}" download>Installer 0.3.0 Beta</a>
           <a class="btn small dark" href="{ge_zip}" download>Portable zip</a>
         </div>
         <p class="dlnote">Release notes:
-          <a href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.2.1-beta" target="_blank" rel="noopener">BravoGE v0.2.1-beta on GitHub</a>
+          <a href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.3.0-beta" target="_blank" rel="noopener">BravoGE v0.3.0-beta on GitHub</a>
           - or read the <a href="changelog.html">changelog</a>.</p>
       </div>
+    </div>
+
+    <div class="feature" style="margin-top:28px">
+      <figure class="shot">
+        <img src="assets/bravoge/ui.png" width="1360" height="830" loading="lazy"
+             alt="BravoGE 0.3.0 Beta UI / HUD tool: three HUD elements in a list, position and colour fields, and the label, panel and bar drawn on the 160x120 screen.">
+        <figcaption>BravoGE 0.3.0 Beta - UI / HUD tool</figcaption>
+      </figure>
+      <figure class="shot">
+        <img src="assets/bravoge/three_d.png" width="1360" height="830" loading="lazy"
+             alt="BravoGE 0.3.0 Beta 3D wireframe tool: a cube, a pyramid and an octahedron drawn as wireframes with spin on and camera distance 160.">
+        <figcaption>BravoGE 0.3.0 Beta - 3D wireframe tool</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -623,7 +646,7 @@ def build_index(hashes: dict[str, str]) -> str:
       </a>
       <a class="row" href="#bravoge">
         <span class="num">05</span>
-        <span class="name">BravoGE 0.2.1 Beta<small>scene view, objects, scripts, inspector, console - 0.2.1 Beta released</small></span>
+        <span class="name">BravoGE 0.3.0 Beta<small>rooms, UI, 3D and the G1-G14 sidequests - 0.3.0 Beta released</small></span>
         <span class="go">released &gt;&gt;</span>
       </a>
       <a class="row" href="#download">
@@ -725,15 +748,22 @@ function draw() {{
       hashes are checked against the GitHub release assets on every build.</p>
 
     <div class="section-head" style="margin-bottom:12px">
-      <h2 style="font-size:15px">BravoGE 0.2.1 Beta - game editor (Windows x64)</h2>
+      <h2 style="font-size:15px">BravoGE 0.3.0 Beta - game editor (Windows x64)</h2>
     </div>
     <div class="dl">
-{dl_row("BravoGE installer", "recommended  |  bundled Qt  |  per-user install  |  uninstaller  |  keeps projects and settings", ge_exe, ge_exe, hashes, False)}
-{dl_row("BravoGE portable", "zip  |  unzip the whole folder, run BravoGE.exe  |  no Qt install needed", ge_zip, ge_zip, hashes, True)}
+{dl_row("BravoGE installer", "recommended  |  0.3.0 Beta  |  bundled Qt  |  per-user install  |  uninstaller  |  keeps projects and settings", ge_exe, ge_exe, hashes, False)}
+{dl_row("BravoGE portable", "zip  |  0.3.0 Beta  |  unzip the whole folder, run BravoGE.exe  |  no Qt install needed", ge_zip, ge_zip, hashes, True)}
     </div>
     <p class="dlnote">No <span class="inline-code">bravo.exe</span> is bundled: install Bravo 0.1.1 Beta (below) or set
       <span class="inline-code">BRAVO_RUNTIME</span>. Release page:
-      <a href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.2.1-beta" target="_blank" rel="noopener">github.com/g33k-dev-yt/bravoge | v0.2.1-beta</a>.</p>
+      <a href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.3.0-beta" target="_blank" rel="noopener">github.com/g33k-dev-yt/bravoge | v0.3.0-beta</a>.</p>
+
+    <div class="section-head" style="margin:34px 0 12px">
+      <h2 style="font-size:15px">Older package: BravoGE 0.2.1 Beta</h2>
+    </div>
+    <div class="dl">
+{ge021_rows}
+    </div>
 
     <div class="section-head" style="margin:34px 0 12px">
       <h2 style="font-size:15px">Bravo 0.1.1 Beta - console runtime and launcher</h2>
@@ -775,10 +805,10 @@ function draw() {{
   </section>"""
     return layout(
         "index",
-        "BRAVO - a tiny fantasy console | Bravo 0.1.1 Beta and BravoGE 0.2.1 Beta",
+        "BRAVO - a tiny fantasy console | Bravo 0.1.1 Beta and BravoGE 0.3.0 Beta",
         "Bravo is a 160x120 fantasy console with 256 colors and games written in EasyScript. "
         "Bravo 0.1.1 Beta adds debug overlay, screenshots, input mapping, save recovery and the R36S installer. "
-        "BravoGE 0.2.1 Beta adds a scene view, objects, scripts, an inspector and a console. "
+        "BravoGE 0.3.0 Beta makes Rooms, UI and 3D real tools and adds the G1-G14 sidequests. "
         "Windows and the R36S handheld. A Moron Bytes Game Studio product.",
         "home", body)
 
@@ -796,7 +826,7 @@ def docs_body() -> str:
       <li><a href="#bravo">Bravo</a></li>
       <li><a href="#easyscript">EasyScript</a></li>
       <li><a href="#cli">Command line</a></li>
-      <li><a href="#bravoge">BravoGE 0.2.1 Beta</a></li>
+      <li><a href="#bravoge">BravoGE 0.3.0 Beta</a></li>
       <li><a href="#r36s">R36S</a></li>
       <li><a href="#build">Build from source</a></li>
     </ul>
@@ -912,28 +942,31 @@ function draw() {
 
   <section class="wrap" id="bravoge">
     <div class="doc-section">
-      <h2>BravoGE 0.2.1 Beta</h2>
+      <h2>BravoGE 0.3.0 Beta</h2>
       <p>BravoGE is the desktop editor for Bravo games (Windows, Qt 6 Widgets).
         It is not an interpreter: Play (F5) launches the real <code>bravo.exe</code>.
-        Settings like the runtime path live in <code>QSettings</code>; the editor
-        looks for <code>bravo.exe</code> through <code>BRAVO_RUNTIME</code>,
-        <code>BRAVO_EXE</code>, next to <code>BravoGE.exe</code>, in the standard
-        install folders and on <code>PATH</code>.</p>
+        Settings like the runtime path, interface scale (100 / 125 / 150%) and
+        colour-blind-safe palette live in <code>QSettings</code> (Settings dialog);
+        the editor looks for <code>bravo.exe</code> through
+        <code>BRAVO_RUNTIME</code>, <code>BRAVO_EXE</code>, next to
+        <code>BravoGE.exe</code>, in the standard install folders, on
+        <code>PATH</code> and at the saved runtime path.</p>
       <h3>Workspace</h3>
       <ul>
-        <li><b>Tool rail:</b> Scene, Code, Sprites, Maps, Audio. Rooms, UI and 3D
-          are disabled under SOON and labelled as planned.</li>
+        <li><b>Tool rail:</b> Scene, Code, Sprites, Maps, Audio, Rooms, UI and 3D -
+          every tool is live in 0.3.0 Beta.</li>
         <li><b>Project / Assets dock:</b> the OBJECTS list, the SCRIPTS shelf
           (presets + custom scripts) and shortcuts to Sprites, Maps and Audio.</li>
         <li><b>Inspector:</b> name, sprite, x/y, <code>draw_sprite</code>, and
           Attach / Detach for scripts.</li>
-        <li><b>Problems / Log:</b> clickable problems, the session log and a
-          console prompt.</li>
+        <li><b>Problems / Log:</b> clickable problems (Enter opens the line, Ctrl+C
+          copies), the session log with Save Log, and a console prompt.</li>
       </ul>
-      <h3>Scene mode</h3>
-      <p>A new project is a plain script project (hand-written <code>src/main.es</code>).
-        Adding an object or a script switches it to Scene mode: the old script is
-        kept as <code>scripts/main_backup.es</code> and BravoGE generates
+      <h3>Scene mode and templates</h3>
+      <p>New Game (Ctrl+N) creates a project from a template: <b>Starter - Hero and
+        Gem</b>, <b>Dodge - Arcade</b> or <b>Empty - Plain Screen</b>. Adding an
+        object or a script to a plain project switches it to Scene mode: the old
+        script is kept as <code>scripts/main_backup.es</code> and BravoGE generates
         <code>src/main.es</code> from the scene.</p>
       <table>
         <thead><tr><th>File</th><th>Meaning</th></tr></thead>
@@ -945,6 +978,47 @@ function draw() {
       </table>
       <p>Presets are read-only: Player, Enemy, Coin, Platform, Bouncer. Attach a
         script by dragging it onto an object or with Attach in the Inspector.</p>
+      <h3>Rooms, UI and 3D (0.3.0 Beta)</h3>
+      <table>
+        <thead><tr><th>File</th><th>Tool</th><th>What it holds</th></tr></thead>
+        <tbody>
+          <tr><td><code>rooms.json</code></td><td>Rooms</td><td>Up to 64 rooms: name, map, background palette index, spawn point and up to 16 exits per room (target room + rectangle).</td></tr>
+          <tr><td><code>ui.json</code></td><td>UI / HUD</td><td>Up to 64 elements: labels, panels and bars with x, y, width, height, colour 0-15; a bar names its variable and maximum.</td></tr>
+          <tr><td><code>world3d.json</code></td><td>3D</td><td>Up to 16 wireframe meshes (cube, pyramid, octahedron) with position, size, colour, camera distance 80-400 and update spin.</td></tr>
+        </tbody>
+      </table>
+      <p>These are authoring files: they are not packed into the <code>.brv</code>.
+        Save regenerates <code>src/main.es</code> with real EasyScript builtins
+        (<code>text</code>, <code>rect</code>, <code>outline</code>, <code>line</code>,
+        <code>clear</code>, <code>map_draw</code>) and declares the UI bar variables.
+        A broken file, an exit to a missing room or a missing map is reported before
+        export.</p>
+      <h3>Sidequests G1-G14 (0.3.0 Beta)</h3>
+      <ul>
+        <li><b>Find / replace</b> (Ctrl+F, Ctrl+H) with match case and Replace All;
+          F1 opens the Keyboard Shortcuts dialog.</li>
+        <li><b>Settings:</b> runtime path, 100 / 125 / 150% interface scale, restart
+          note, colour-blind-safe palette and a contrast report dialog.</li>
+        <li><b>New Game</b> templates, <b>Save Log</b> to a file, unsaved-change
+          prompt on every exit path, external file change detection (reload when
+          clean, one warning when dirty).</li>
+        <li><b>Large files:</b> above 200,000 characters live checking pauses and
+          says so in Problems; Run and Export still check with the Bravo runtime.</li>
+        <li><b>Crash report:</b> an unexpected exit leaves a marker; the next start
+          offers Save Report, Copy Report or Close.</li>
+        <li><b>Reliability:</b> window state is restored, Stop always terminates the
+          preview, and Problems and Log support Ctrl+C / Ctrl+A.</li>
+      </ul>
+      <h3>BravoGE command line</h3>
+      <table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>BravoGE --validate &lt;path&gt;</code></td><td>Validates a project folder or <code>bravo.project.json</code> without a window. Exit code 0 = no errors, 1 = errors found, 2 = bad arguments.</td></tr>
+          <tr><td><code>BravoGE --version</code></td><td>Prints <code>BravoGE 0.3.0</code> and exits.</td></tr>
+          <tr><td><code>BravoGE --help</code></td><td>Prints the usage text and exit codes.</td></tr>
+          <tr><td><code>BravoGE --scale 125</code></td><td>Interface scale for this run (100, 125 or 150).</td></tr>
+        </tbody>
+      </table>
       <h3>Console commands</h3>
       <p><code>help</code>, <code>run</code> / <code>play</code>, <code>stop</code>,
         <code>save</code>, <code>export</code>, <code>clear</code>,
@@ -996,7 +1070,7 @@ function draw() {
       <div class="codeblock" data-lang="batch">
         <div class="code-head"><span class="lang">Batch</span><button class="copy" type="button" data-copy>Copy</button></div>
 <pre>Source\\tools\\build_msvc.bat
-Source\\tools\\package_windows.bat 0.2.1</pre>
+Source\\tools\\package_windows.bat 0.3.0</pre>
       </div>
       <p>Repositories:
         <a href="https://github.com/g33k-dev-yt/bravo" target="_blank" rel="noopener">g33k-dev-yt/bravo</a> and
@@ -1180,7 +1254,7 @@ def main() -> int:
     pages = {
         "index": build_index(hashes),
         "docs": layout("docs", "Docs - Bravo, EasyScript, BravoGE and R36S",
-                       "Bravo and EasyScript reference, command line tools, the BravoGE 0.2.1 Beta workspace and R36S setup.",
+                       "Bravo and EasyScript reference, command line tools, the BravoGE 0.3.0 Beta workspace and R36S setup.",
                        "docs", docs_body()),
         "legal": layout("legal", "Legal - Bravo",
                         "Privacy, cookies, terms and licenses for the Bravo website and software.",
