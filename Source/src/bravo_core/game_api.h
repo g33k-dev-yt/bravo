@@ -56,4 +56,17 @@ const std::vector<BuiltinSpec>& easyScriptBuiltins();
 
 bool isBuiltinName(const std::string& name);
 
+// E33: deprecated built-in aliases. Old names keep working during the
+// transition period; `--check` warns about them (warning, not error) and the
+// policy is documented in docs/EASYSCRIPT_DEPRECATION.md.
+struct DeprecatedBuiltin {
+  const char* oldName;
+  const char* replacement;
+  const char* since;     // version that deprecated it
+  const char* removal;   // version when the old name stops working ("TBD" if open)
+};
+const std::vector<DeprecatedBuiltin>& deprecatedBuiltins();
+// Returns the canonical replacement for a deprecated alias, or nullptr.
+const char* deprecatedBuiltinReplacement(const std::string& name);
+
 } // namespace bravo

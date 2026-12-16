@@ -11,6 +11,9 @@
 //   bravo --check <brv|folder|script>      -> validate without opening a window;
 //                                             a folder without bravo.project.json
 //                                             is checked as a library of *.brv
+//   bravo --check --json <target>          -> the same result as JSON (B20);
+//                                             --strict makes warnings fail too
+//   bravo --self-test                      -> display/input/audio/save check (B21)
 //   bravo --format <script.es> [--write]   -> print the canonically formatted
 //                                             script (--write updates the file)
 //   bravo --shot out.ppm <game> [--steps=N] -> headless PPM frame capture
@@ -31,15 +34,21 @@
 #include "game_runner.h"
 #include "input.h"
 #include "launcher.h"
+#include "launcher_log.h"
 #include "palette.h"
+#include "palette_check.h"
+#include "platform_status.h"
 #include "random_gen.h"
+#include "save_store.h"
 #include "screenshot.h"
 #include "sdl_audio.h"
+#include "sdl_window.h"
 #include "startup_timer.h"
 #include "vm.h"
 #include <SDL.h>
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -219,21 +228,149 @@ int runFormat(const std::string& path, bool write) {
   return 0;
 }
 
+// ---- B20: structured result of --check (shared by text and JSON output).
+struct CheckIssue {
+  std::string severity; // "note" | "warning" | "error"
+  std::string message;
+  std::string file;
+  int line = 0;
+  int column = 0;
+};
+struct CheckReport {
+  std::string path;
+  std::string title;
+  int problems = 0;
+  bool ok = true;
+  bool loaded = true;
+  std::vector<CheckIssue> issues;
+  // E35: --check --verbose timings in milliseconds.
+  double loadMs = 0.0, scriptMs = 0.0, totalMs = 0.0;
+};
+struct CheckOptions {
+  bool json = false;
+  bool strict = false;
+  bool verbose = false;
+};
+
+std::string jsonEscape(const std::string& in) {
+  std::string out;
+  out.reserve(in.size() + 8);
+  for (const unsigned char c : in) {
+    switch (c) {
+      case '"': out += "\\\""; break;
+      case '\\': out += "\\\\"; break;
+      case '\n': out += "\\n"; break;
+      case '\r': out += "\\r"; break;
+      case '\t': out += "\\t"; break;
+      default:
+        if (c < 0x20) {
+          char buf[8];
+          std::snprintf(buf, sizeof buf, "\\u%04x", c);
+          out += buf;
+        } else {
+          out += static_cast<char>(c);
+        }
+    }
+  }
+  return out;
+}
+
+std::string jsonIssue(const CheckIssue& i) {
+  std::string o = "{\"severity\":\"" + i.severity + "\",\"message\":\"" + jsonEscape(i.message) + "\"";
+  if (!i.file.empty()) {
+    o += ",\"file\":\"" + jsonEscape(i.file) + "\",\"line\":" + std::to_string(i.line) +
+         ",\"column\":" + std::to_string(i.column);
+  }
+  o += "}";
+  return o;
+}
+
+// B20: pulls "file:line:col" off the front of a located message so scripts can
+// use positions without re-parsing the human text. Messages without a position
+// (asset, sound, manifest errors) simply have no file/line/column fields.
+void extractPosition(const std::string& msg, std::string& file, int& line, int& col) {
+  file.clear();
+  line = col = 0;
+  const std::string sep = " \xE2\x80\x94 "; // " — "
+  const size_t sepPos = msg.find(sep);
+  const std::string head = sepPos == std::string::npos ? msg : msg.substr(0, sepPos);
+  size_t c2 = head.rfind(':');
+  if (c2 == std::string::npos || c2 + 1 >= head.size()) return;
+  for (size_t i = c2 + 1; i < head.size(); ++i)
+    if (!std::isdigit(static_cast<unsigned char>(head[i]))) return;
+  size_t c1 = head.rfind(':', c2 - 1);
+  if (c1 == std::string::npos || c1 + 1 >= c2) return;
+  for (size_t i = c1 + 1; i < c2; ++i)
+    if (!std::isdigit(static_cast<unsigned char>(head[i]))) return;
+  std::string f = head.substr(0, c1);
+  if (f.empty()) return;
+  file = f;
+  line = std::atoi(head.c_str() + c1 + 1);
+  col = std::atoi(head.c_str() + c2 + 1);
+}
+
+void addIssue(CheckReport& rep, const std::string& severity, const std::string& msg,
+              const std::string& explicitFile = {}, int explicitLine = 0, int explicitCol = 0) {
+  CheckIssue i;
+  i.severity = severity;
+  i.message = msg;
+  if (!explicitFile.empty()) {
+    i.file = explicitFile;
+    i.line = explicitLine;
+    i.column = explicitCol;
+  } else {
+    extractPosition(msg, i.file, i.line, i.column);
+  }
+  rep.issues.push_back(std::move(i));
+}
+
 // Validates a game without opening a window: package or project structure,
 // palette, sprites, maps, sounds and the EasyScript itself (lexer, parser and
 // top-level code). Exit code 0 = ready to run, 1 = at least one problem.
-int checkOne(const std::string& gamePath) {
+int checkOne(const std::string& gamePath, CheckReport& rep, const CheckOptions& opt) {
+  using Clock = std::chrono::steady_clock;
+  const auto tStart = Clock::now();
+  rep.path = gamePath;
+  auto msSince = [](Clock::time_point t0) {
+    return std::chrono::duration<double, std::milli>(Clock::now() - t0).count();
+  };
+  auto out = [&](const std::string& line) { if (!opt.json) std::cout << line << "\n"; };
+  auto err = [&](const std::string& line) { if (!opt.json) std::cerr << line << "\n"; };
+
   bravo::GameSource src;
   std::string e;
   if (!bravo::loadGameSource(gamePath, src, e)) {
-    std::cerr << "Bravo: " << e << "\n";
-    std::cerr.flush();
+    err("Bravo: " + e);
+    if (!opt.json) std::cerr.flush();
+    rep.loaded = false;
+    rep.ok = false;
+    rep.problems = 1;
+    rep.title = std::filesystem::path(gamePath).filename().string();
+    addIssue(rep, "error", e);
+    rep.totalMs = msSince(tStart);
     return 1;
   }
-  for (const auto& note : src.notes) std::cout << "Bravo: " << note << "\n";
+  rep.loadMs = msSince(tStart);
+  rep.title = src.pkg.title.empty() ? gamePath : src.pkg.title;
+  for (const auto& note : src.notes) {
+    out("Bravo: " + note);
+    addIssue(rep, "note", note);
+  }
   int problems = 0;
   for (const auto& warning : src.warnings) {
-    std::cerr << "Bravo: " << warning << "\n";
+    err("Bravo: " + warning);
+    addIssue(rep, "error", warning);
+    ++problems;
+  }
+
+  // E34: min_bravo - the oldest runtime the package declares it needs.
+  if (!src.pkg.minBravo.empty() &&
+      bravo::compareVersionStrings(BRAVO_VERSION, src.pkg.minBravo) < 0) {
+    const std::string msg = "manifest: min_bravo " + src.pkg.minBravo +
+                            " wymaga Bravo >= " + src.pkg.minBravo + " (to jest " +
+                            BRAVO_VERSION + ")";
+    err("Bravo: " + msg);
+    addIssue(rep, "error", msg);
     ++problems;
   }
 
@@ -249,35 +386,74 @@ int checkOne(const std::string& gamePath) {
   std::vector<std::string> assetProblems;
   bravo::attachGameAssets(src.pkg, host, sheet, maps, assetProblems);
   for (const auto& problem : assetProblems) {
-    std::cerr << "Bravo: " << problem << "\n";
+    err("Bravo: " + problem);
+    addIssue(rep, "error", problem);
     ++problems;
   }
 
   // Sound slots are parsed but never played, so no audio device is needed.
   bravo::SdlAudio audio;
   for (const auto& bad : bravo::registerGameSounds(src.pkg, audio)) {
-    std::cerr << "Bravo: dzwiek \"" << bad << "\": nieprawidlowy plik WAV\n";
+    const std::string msg = "dzwiek \"" + bad + "\": nieprawidlowy plik WAV";
+    err("Bravo: " + msg);
+    addIssue(rep, "error", msg);
     ++problems;
   }
 
+  // B24: palette indices must stay in 0..255. Only literal colour arguments
+  // are checked statically; everything else is validated by colorIdx() at run
+  // time. Palette-clean scripts produce no lines here.
+  for (const auto& pi : bravo::checkScriptPalette(src.pkg.entrySource, src.pkg.entryPath, 256)) {
+    err("Bravo: " + pi.file + ":" + std::to_string(pi.line) + ":" + std::to_string(pi.col) +
+        " — " + pi.message);
+    addIssue(rep, "error", pi.message, pi.file, pi.line, pi.col);
+    ++problems;
+  }
+
+  // E33 / E39: deprecated built-in aliases are warnings; --strict promotes
+  // them to failures (for CI that wants a clean bill).
+  for (const auto& du : bravo::checkScriptDeprecated(src.pkg.entrySource, src.pkg.entryPath)) {
+    const std::string where = du.file + ":" + std::to_string(du.line) + ":" + std::to_string(du.col);
+    err("Bravo: uwaga: " + where + " — " + du.message);
+    addIssue(rep, "warning", du.message, du.file, du.line, du.col);
+    if (opt.strict) ++problems;
+  }
+
+  const auto tScript = Clock::now();
   auto ls = bravo::loadScript(src.pkg.entrySource, src.pkg.entryPath, host);
+  rep.scriptMs = msSince(tScript);
   if (!ls.ok) {
-    std::cerr << "Bravo: " << ls.error << "\n";
-    std::cerr.flush();
+    err("Bravo: " + ls.error);
+    if (!opt.json) std::cerr.flush();
     delete ls.vm;
+    addIssue(rep, "error", ls.error);
+    rep.problems = problems + 1;
+    rep.ok = false;
+    rep.totalMs = msSince(tStart);
     return 1;
   }
   delete ls.vm;
-  for (const auto& line : host.logs) std::cout << "Bravo: log: " << line << "\n";
+  for (const auto& line : host.logs) {
+    out("Bravo: log: " + line);
+    addIssue(rep, "note", "log: " + line);
+  }
 
-  const std::string title = src.pkg.title.empty() ? gamePath : src.pkg.title;
+  rep.problems = problems;
+  rep.totalMs = msSince(tStart);
+  rep.ok = problems == 0;
+  if (opt.verbose) {
+    char buf[160];
+    std::snprintf(buf, sizeof buf, "Bravo: czas: wczytanie %.1f ms, skrypt %.1f ms, razem %.1f ms",
+                  rep.loadMs, rep.scriptMs, rep.totalMs);
+    out(buf);
+  }
   if (problems > 0) {
-    std::cerr << "Bravo: sprawdzono \"" << title << "\" - " << problems << " problem(ow)\n";
-    std::cerr.flush();
+    err("Bravo: sprawdzono \"" + rep.title + "\" - " + std::to_string(problems) + " problem(ow)");
+    if (!opt.json) std::cerr.flush();
     return 1;
   }
-  std::cout << "Bravo: sprawdzono \"" << title << "\" - brak bledow, gra gotowa do uruchomienia\n";
-  std::cout.flush();
+  out("Bravo: sprawdzono \"" + rep.title + "\" - brak bledow, gra gotowa do uruchomienia");
+  if (!opt.json) std::cout.flush();
   return 0;
 }
 
@@ -287,10 +463,52 @@ bool isBrvFile(const std::filesystem::path& p) {
   return ext == ".brv";
 }
 
+void printReportJson(const CheckReport& rep, int exitCode) {
+  std::string j = "{\"ok\":" + std::string(rep.ok ? "true" : "false") +
+                  ",\"exitCode\":" + std::to_string(exitCode) +
+                  ",\"path\":\"" + jsonEscape(rep.path) + "\",\"title\":\"" +
+                  jsonEscape(rep.title) + "\",\"kind\":\"game\",\"loaded\":" +
+                  (rep.loaded ? "true" : "false") +
+                  ",\"problems\":" + std::to_string(rep.problems) + ",\"notes\":[";
+  bool first = true;
+  for (const auto& i : rep.issues) {
+    if (i.severity != "note") continue;
+    if (!first) j += ",";
+    first = false;
+    j += "\"" + jsonEscape(i.message) + "\"";
+  }
+  j += "],\"warnings\":[";
+  first = true;
+  for (const auto& i : rep.issues) {
+    if (i.severity != "warning") continue;
+    if (!first) j += ",";
+    first = false;
+    j += jsonIssue(i);
+  }
+  j += "],\"errors\":[";
+  first = true;
+  for (const auto& i : rep.issues) {
+    if (i.severity != "error") continue;
+    if (!first) j += ",";
+    first = false;
+    j += jsonIssue(i);
+  }
+  j += "]";
+  if (rep.loaded) {
+    char buf[128];
+    std::snprintf(buf, sizeof buf, ",\"timings\":{\"loadMs\":%.2f,\"scriptMs\":%.2f,\"totalMs\":%.2f}",
+                  rep.loadMs, rep.scriptMs, rep.totalMs);
+    j += buf;
+  }
+  j += "}";
+  std::cout << j << "\n";
+  std::cout.flush();
+}
+
 // B2: --check on a folder of .brv packages (a folder with bravo.project.json is
 // a BravoGE project and goes through checkOne instead). Every package is
 // checked; a failure in one does not stop the rest.
-int checkBrvFolder(const std::string& folder) {
+int checkBrvFolder(const std::string& folder, const CheckOptions& opt) {
   namespace fs = std::filesystem;
   std::error_code ec;
   std::vector<fs::path> files;
@@ -300,18 +518,72 @@ int checkBrvFolder(const std::string& folder) {
   }
   std::sort(files.begin(), files.end());
   if (files.empty()) {
-    std::cerr << "Bravo: brak plikow .brv w folderze \"" << folder
-              << "\" (ani bravo.project.json / manifest.json)\n";
-    std::cerr.flush();
+    const std::string msg = "brak plikow .brv w folderze \"" + folder +
+                            "\" (ani bravo.project.json / manifest.json)";
+    if (opt.json) {
+      std::cout << "{\"ok\":false,\"exitCode\":1,\"path\":\"" << jsonEscape(folder)
+                << "\",\"kind\":\"folder\",\"notes\":[],\"warnings\":[],\"errors\":[{\"severity\":\"error\",\"message\":\""
+                << jsonEscape(msg) << "\"}],\"games\":[],\"summary\":{\"total\":0,\"ok\":0,\"failed\":0}}\n";
+      std::cout.flush();
+    } else {
+      std::cerr << "Bravo: " << msg << "\n";
+      std::cerr.flush();
+    }
     return 1;
   }
   int ok = 0, bad = 0;
   const int n = static_cast<int>(files.size());
+  std::vector<CheckReport> reps;
+  reps.reserve(files.size());
   for (int i = 0; i < n; ++i) {
-    std::cout << "Bravo: [" << (i + 1) << "/" << n << "] " << files[static_cast<size_t>(i)].filename().string() << "\n";
+    if (!opt.json) {
+      std::cout << "Bravo: [" << (i + 1) << "/" << n << "] "
+                << files[static_cast<size_t>(i)].filename().string() << "\n";
+      std::cout.flush();
+    }
+    CheckReport rep;
+    const int rc = checkOne(files[static_cast<size_t>(i)].string(), rep, opt);
+    if (rc == 0) ++ok; else ++bad;
+    reps.push_back(std::move(rep));
+  }
+  if (opt.json) {
+    std::cout << "{\"ok\":" << (bad == 0 ? "true" : "false") << ",\"exitCode\":" << (bad == 0 ? 0 : 1)
+              << ",\"path\":\"" << jsonEscape(folder) << "\",\"kind\":\"folder\",\"games\":[";
+    for (size_t i = 0; i < reps.size(); ++i) {
+      if (i) std::cout << ",";
+      const CheckReport& r = reps[i];
+      std::string j = "{\"path\":\"" + jsonEscape(r.path) + "\",\"title\":\"" + jsonEscape(r.title) +
+                      "\",\"ok\":" + (r.ok ? "true" : "false") + ",\"problems\":" +
+                      std::to_string(r.problems) + ",\"notes\":[";
+      bool first = true;
+      for (const auto& is : r.issues) {
+        if (is.severity != "note") continue;
+        if (!first) j += ",";
+        first = false;
+        j += "\"" + jsonEscape(is.message) + "\"";
+      }
+      j += "],\"warnings\":[";
+      first = true;
+      for (const auto& is : r.issues) {
+        if (is.severity != "warning") continue;
+        if (!first) j += ",";
+        first = false;
+        j += jsonIssue(is);
+      }
+      j += "],\"errors\":[";
+      first = true;
+      for (const auto& is : r.issues) {
+        if (is.severity != "error") continue;
+        if (!first) j += ",";
+        first = false;
+        j += jsonIssue(is);
+      }
+      j += "]}";
+      std::cout << j;
+    }
+    std::cout << "],\"summary\":{\"total\":" << n << ",\"ok\":" << ok << ",\"failed\":" << bad << "}}\n";
     std::cout.flush();
-    if (checkOne(files[static_cast<size_t>(i)].string()) == 0) ++ok;
-    else ++bad;
+    return bad == 0 ? 0 : 1;
   }
   if (bad > 0) {
     std::cerr << "Bravo: sprawdzono folder \"" << folder << "\" - " << n << " gier: "
@@ -325,7 +597,7 @@ int checkBrvFolder(const std::string& folder) {
   return 0;
 }
 
-int runCheck(const std::string& gamePath) {
+int runCheck(const std::string& gamePath, const CheckOptions& opt) {
   namespace fs = std::filesystem;
   std::error_code ec;
   // A dev project (BravoGE bravo.project.json or the older manifest.json) is
@@ -333,9 +605,122 @@ int runCheck(const std::string& gamePath) {
   const fs::path dir(gamePath);
   if (fs::is_directory(dir, ec) && !fs::exists(dir / "bravo.project.json", ec) &&
       !fs::exists(dir / "manifest.json", ec)) {
-    return checkBrvFolder(gamePath);
+    return checkBrvFolder(gamePath, opt);
   }
-  return checkOne(gamePath);
+  CheckReport rep;
+  const int rc = checkOne(gamePath, rep, opt);
+  if (opt.json) printReportJson(rep, rc);
+  return rc;
+}
+
+// B21: `--self-test` checks the basics on the device without opening a game:
+// display/frame, input, audio and saves. Each section prints one PASS/FAIL line
+// and the exit code is 0 only when all four pass. Used by the installer and
+// handy on the R36S where there is no terminal log to scroll back.
+int runSelfTest() {
+  std::cout << "Bravo: self-test\n";
+  int passed = 0;
+  const int total = 4;
+
+  // 1) Framebuffer + display: clear/pixel math and a real SDL window present.
+  bool frameOk = true;
+  {
+    bravo::Framebuffer fb;
+    fb.clear(3);
+    fb.setPixel(10, 20, 7);
+    frameOk = fb.pixel(10, 20) == 7 && fb.pixel(0, 0) == 3 && fb.pixel(159, 119) == 3;
+    if (frameOk) fb.setPixel(999, 999, 9); // must be ignored, not crash
+  }
+  bool displayOk = false;
+  std::string displayDetail;
+  {
+    bravo::SdlWindow win;
+    std::string e;
+    if (win.init(e)) {
+      bravo::Framebuffer fb;
+      fb.clear(0);
+      fb.setPixel(80, 60, 15);
+      bravo::Palette pal;
+      for (int i = 0; i < bravo::kPaletteSize; ++i)
+        pal[static_cast<size_t>(i)] = {static_cast<std::uint8_t>(i), static_cast<std::uint8_t>(i),
+                                       static_cast<std::uint8_t>(i)};
+      displayOk = win.present(fb, pal);
+      win.shutdown();
+      displayDetail = "okno SDL i klatka 160x120";
+    } else {
+      displayDetail = e.empty() ? "brak okna SDL" : e;
+    }
+  }
+  if (frameOk && displayOk) {
+    ++passed;
+    std::cout << "Bravo: ekran: PASS - " << displayDetail << ", klatka 160x120\n";
+  } else {
+    std::cout << "Bravo: ekran: FAIL - " << (frameOk ? displayDetail : "blad bufora klatki") << "\n";
+  }
+
+  // 2) Input: the input subsystem initialises and reports connected devices.
+  {
+    bool initOk = SDL_InitSubSystem(SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER) == 0;
+    int pads = 0;
+    if (initOk) {
+      pads = SDL_NumJoysticks();
+      if (pads < 0) { pads = 0; initOk = false; }
+    }
+    if (initOk) {
+      ++passed;
+      std::cout << "Bravo: wejscie: PASS - kontrolerow: " << pads << ", klawiatura gotowa\n";
+    } else {
+      std::cout << "Bravo: wejscie: FAIL - " << SDL_GetError() << "\n";
+    }
+  }
+
+  // 3) Audio: open the default output device.
+  {
+    bravo::SdlAudio audio;
+    std::string e;
+    if (audio.init(e)) {
+      ++passed;
+      std::cout << "Bravo: dzwiek: PASS - urzadzenie audio otwarte\n";
+      audio.shutdown();
+    } else {
+      std::cout << "Bravo: dzwiek: FAIL - " << (e.empty() ? "brak urzadzenia audio" : e) << "\n";
+    }
+  }
+
+  // 4) Saves: write/read/cleanup roundtrip in a throwaway slot.
+  {
+    namespace fs = std::filesystem;
+    const fs::path base = fs::path("bravo_data") / "selftest";
+    std::error_code ec;
+    fs::remove_all(base, ec);
+    bool ok = false;
+    std::string detail;
+    {
+      bravo::SaveStore st(base.string(), "selftest");
+      std::string note;
+      st.load(&note);
+      st.set("probe", bravo::Value::number(42));
+      const bool saved = st.save();
+      bravo::SaveStore st2(base.string(), "selftest");
+      st2.load(&note);
+      const bravo::Value v = st2.get("probe", bravo::Value::number(0));
+      ok = saved && v.isNumber() && v.numberValue() == 42;
+      detail = ok ? "zapis i odczyt OK" : "zapis lub odczyt nie powiodl sie";
+    }
+    fs::remove_all(base, ec);
+    const fs::path root = "bravo_data";
+    if (fs::exists(root, ec) && fs::is_empty(root, ec)) fs::remove(root, ec);
+    if (ok) {
+      ++passed;
+      std::cout << "Bravo: zapis: PASS - " << detail << "\n";
+    } else {
+      std::cout << "Bravo: zapis: FAIL - " << detail << "\n";
+    }
+  }
+  const bool all = passed == total;
+  std::cout << "Bravo: self-test: " << (all ? "PASS" : "FAIL") << " (" << passed << "/" << total << ")\n";
+  std::cout.flush();
+  return all ? 0 : 1;
 }
 } // namespace
 
@@ -349,13 +734,18 @@ int SDL_main(int argc, char** argv) {
   std::string shotPath, runPath;
   int shotSteps = 30;
   bool check = false, version = false, devMissingPath = false;
-  bool format = false, formatWrite = false;
+  bool format = false, formatWrite = false, selfTest = false;
+  CheckOptions checkOpt;
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
     if (a == "--shot" && i + 1 < argc) shotPath = argv[++i];
     else if (a.rfind("--steps=", 0) == 0) shotSteps = std::atoi(a.c_str() + 8);
     else if (a == "--steps" && i + 1 < argc) shotSteps = std::atoi(argv[++i]);
     else if (a == "--check") check = true;
+    else if (a == "--json") checkOpt.json = true;
+    else if (a == "--strict") checkOpt.strict = true;
+    else if (a == "--verbose") checkOpt.verbose = true;
+    else if (a == "--self-test") selfTest = true;
     else if (a == "--format") format = true;
     else if (a == "--write") formatWrite = true;
     else if (a == "--version" || a == "-v") version = true;
@@ -367,7 +757,7 @@ int SDL_main(int argc, char** argv) {
     } else if (!a.empty() && a[0] != '-') runPath = a;
   }
   startup.mark("args");
-  hideOwnConsole(version || devMissingPath || check || format || !shotPath.empty());
+  hideOwnConsole(version || devMissingPath || check || format || selfTest || !shotPath.empty() || checkOpt.json);
   if (formatWrite && !format) {
     std::cerr << "Bravo: --write dziala tylko z --format\n";
     return 1;
@@ -384,6 +774,19 @@ int SDL_main(int argc, char** argv) {
     bravo::printStartupTiming("cli", startup);
     return 0;
   }
+  if (selfTest) {
+    const int rc = runSelfTest();
+    startup.mark("self_test");
+    bravo::printStartupTiming("self_test", startup);
+    return rc;
+  }
+  if (checkOpt.json && !check) {
+    std::cerr << "Bravo: --json dziala tylko z --check\n";
+    return 1;
+  }
+  if (checkOpt.strict && !check) {
+    // --strict alone has no effect on other commands; ignore silently.
+  }
   if (devMissingPath) {
     std::cerr << "Bravo: --dev wymaga sciezki do projektu lub skryptu\n";
     return 1;
@@ -396,10 +799,15 @@ int SDL_main(int argc, char** argv) {
   }
   if (check) {
     if (runPath.empty()) {
-      std::cerr << "Bravo: --check wymaga sciezki do gry (.brv, katalog gier, katalog projektu lub skrypt .es)\n";
+      if (checkOpt.json) {
+        std::cout << "{\"ok\":false,\"exitCode\":1,\"kind\":\"game\",\"notes\":[],\"warnings\":[],\"errors\":[{\"severity\":\"error\",\"message\":\"--check wymaga sciezki do gry (.brv, katalog gier, katalog projektu lub skrypt .es)\"}]}\n";
+        std::cout.flush();
+      } else {
+        std::cerr << "Bravo: --check wymaga sciezki do gry (.brv, katalog gier, katalog projektu lub skrypt .es)\n";
+      }
       return 1;
     }
-    const int rc = runCheck(runPath);
+    const int rc = runCheck(runPath, checkOpt);
     startup.mark("check");
     bravo::printStartupTiming("check", startup);
     return rc;

@@ -1,5 +1,7 @@
+#include <cctype>
 #include "package.h"
 #include <algorithm>
+#include <cstdio>
 
 namespace bravo {
 
@@ -40,6 +42,24 @@ bool optInt(const JsonValue& root, const char* key, int& out, std::string& err) 
   if (!v->isNumber()) { err = std::string("manifest: pole \"") + key + "\" musi byc liczba"; return false; }
   out = static_cast<int>(v->number); return true;
 }
+// B15: optional text field, capped so a huge description cannot bloat the UI.
+bool optText(const JsonValue& root, const char* key, std::string& out, size_t maxLen,
+             bool allowNumber, std::string& err) {
+  auto* v = root.get(key);
+  if (!v) return true;
+  if (v->isString()) {
+    out = v->str;
+  } else if (allowNumber && v->isNumber()) {
+    char buf[64];
+    std::snprintf(buf, sizeof(buf), "%g", v->number);
+    out = buf;
+  } else {
+    err = std::string("manifest: pole \"") + key + "\" musi byc tekstem";
+    return false;
+  }
+  if (out.size() > maxLen) out.resize(maxLen);
+  return true;
+}
 } // namespace
 
 bool validateManifest(const std::string& manifestText, GamePackage& pkg, std::string& errorOut) {
@@ -58,6 +78,19 @@ bool validateManifest(const std::string& manifestText, GamePackage& pkg, std::st
   if (pkg.apiVersion != 1) { errorOut = "manifest: nieobslugiwana api_version=" + std::to_string(pkg.apiVersion); return false; }
   if (pkg.id.empty()) { errorOut = "manifest: puste id"; return false; }
   if (!isSafePackagePath(pkg.entryPath)) { errorOut = "manifest: niebezpieczna sciezka entry \"" + pkg.entryPath + "\""; return false; }
+  // B15: optional metadata: author, description, version (game version string).
+  if (!optText(root, "author", pkg.author, 120, false, err) ||
+      !optText(root, "description", pkg.description, 400, false, err) ||
+      !optText(root, "version", pkg.gameVersion, 40, true, err) ||
+      !optText(root, "min_bravo", pkg.minBravo, 24, true, err)) {
+    errorOut = err; return false;
+  }
+  // E34: optional minimum Bravo runtime version. Packages without the field
+  // keep working exactly as before.
+  if (!pkg.minBravo.empty() && !isValidVersionString(pkg.minBravo)) {
+    errorOut = "manifest: min_bravo musi byc wersja X.Y.Z (np. \"0.1.3\")";
+    return false;
+  }
   // Optional per-game instruction budget for a single frame call (a chess
   // search needs more than the 1M default). Clamped so a typo cannot hang
   // the console: 1000..40M.
@@ -103,6 +136,66 @@ bool loadPaletteJson(const std::string& text, Palette& out, std::string& errorOu
   }
   if (colorCount) *colorCount = n;
   return true;
+}
+
+bool isValidVersionString(const std::string& s) {
+  if (s.empty()) return false;
+  size_t i = 0;
+  if (s[0] == 'v' || s[0] == 'V') i = 1;
+  bool digit = false, dot = false;
+  size_t parts = 1;
+  for (; i < s.size(); ++i) {
+    const char c = s[i];
+    if (c >= '0' && c <= '9') { digit = true; continue; }
+    if (c == '.') {
+      if (!digit) return false;
+      digit = false; dot = true; ++parts;
+      if (parts > 3) return false;
+      continue;
+    }
+    if (c == '-' || c == '+') break; // suffix like -beta / +build
+    return false;
+  }
+  if (!digit) return false;
+  (void)dot;
+  for (; i < s.size(); ++i) {
+    const unsigned char c = static_cast<unsigned char>(s[i]);
+    if (!(std::isalnum(c) || c == '.' || c == '-')) return false;
+  }
+  return true;
+}
+
+int compareVersionStrings(const std::string& a, const std::string& b, bool* valid) {
+  auto parse = [](const std::string& s, int out[3]) -> bool {
+    out[0] = out[1] = out[2] = 0;
+    size_t i = 0;
+    if (!s.empty() && (s[0] == 'v' || s[0] == 'V')) i = 1;
+    int part = 0;
+    bool any = false;
+    long long cur = 0;
+    for (; i < s.size() && part < 3; ++i) {
+      const char c = s[i];
+      if (c >= '0' && c <= '9') {
+        cur = cur * 10 + (c - '0');
+        if (cur > 1000000) cur = 1000000;
+        any = true;
+      } else if (c == '.') {
+        out[part++] = static_cast<int>(cur);
+        cur = 0;
+      } else {
+        break;
+      }
+    }
+    if (part < 3) out[part] = static_cast<int>(cur);
+    return any;
+  };
+  int va[3], vb[3];
+  const bool oka = parse(a, va), okb = parse(b, vb);
+  if (valid) *valid = oka && okb;
+  for (int i = 0; i < 3; ++i) {
+    if (va[i] != vb[i]) return va[i] < vb[i] ? -1 : 1;
+  }
+  return 0;
 }
 
 } // namespace bravo

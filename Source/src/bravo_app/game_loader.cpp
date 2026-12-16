@@ -1,6 +1,7 @@
 #include "game_loader.h"
 #include "assets.h"
 #include "package_loader.h"
+#include "path_utf8.h"
 #include "png_loader.h"
 
 #include <filesystem>
@@ -29,11 +30,14 @@ bool loadGameSource(const std::string& path, GameSource& out, std::string& error
   if (endsWithNoCase(path, ".brv")) {
     out.kind = GameKind::Package;
     std::error_code ec;
-    if (!std::filesystem::is_regular_file(std::filesystem::path(path), ec)) {
+    if (!std::filesystem::is_regular_file(pathFromUtf8(path), ec)) {
       errorOut = "nie ma takiego pliku: " + path;
       return false;
     }
-    return loadBrvPackage(path, out.pkg, errorOut);
+    if (!loadBrvPackage(path, out.pkg, errorOut)) return false;
+    // B25: size warning is informational, never a problem for --check.
+    for (const auto& w : out.pkg.sizeWarnings) out.notes.push_back("uwaga: " + w);
+    return true;
   }
   return loadDevGame(path, out, errorOut);
 }

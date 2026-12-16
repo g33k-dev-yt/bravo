@@ -10,15 +10,24 @@ namespace bravo {
 // One game discovered in the library folder (metadata from manifest.json only;
 // no new manifest fields are invented — docs/04_FORMAT_GRY_BRV.md).
 struct LibraryEntry {
-  std::string path;      // filesystem path to the .brv
+  std::string path;      // filesystem path to the .brv (UTF-8)
   std::string id;
   std::string title;
   std::string entryPath;
+  // B15: optional manifest metadata (empty for packages that do not set it).
+  std::string author;
+  std::string description;
+  std::string gameVersion;
   int formatVersion = 1;
   int apiVersion = 1;
   bool hasCover = false;               // assets/cover.png present
   std::vector<std::uint8_t> coverPng;  // optional indexed PNG bytes
   Palette palette = kTestPalette; // indices for cover/sprites (256 entries)
+  // B18: a .brv that failed the light scan stays in the list, marked broken,
+  // with the reason in `error`; the rest of the library is unaffected.
+  bool broken = false;
+  std::string error;
+  std::uintmax_t bytes = 0;            // package file size on disk
 };
 
 struct RecentEntry {
@@ -117,10 +126,49 @@ private:
 
 // Orders two library entries for the cover grid. Title orders compare
 // case-insensitively; LastPlayed puts the most recently played game first
-// (using LauncherState::find) and never-played games after, by title.
+// (using LauncherState::find) and never-played games after, by title. The
+// order is stable: equal keys fall back to id, then to 0.
 int compareLibraryEntries(const LibraryEntry& a, const LibraryEntry& b, LibrarySort sort,
                           const LauncherState& state);
 
 std::string nowTimestamp(); // local time "YYYY-MM-DD HH:MM"
+// "YYYY-MM-DD HH:MM" -> "YYYY-MM-DD" (empty for anything shorter).
+std::string shortTimestamp(const std::string& ts);
+
+// ---- B17: collections export / import ----
+// One JSON file holds every shelf:
+//   {"format":"bravo-collections","version":1,"collections":[{"name":"..","ids":[".."]}]}
+// Unknown format or version is rejected with a readable message. Import never
+// deletes existing shelves: names that already exist are kept unless
+// replaceExisting is true, in which case only matching names are replaced.
+inline constexpr int kCollectionExportVersion = 1;
+
+struct CollectionImportPlan {
+  bool ok = false;
+  std::string error;
+  int total = 0;
+  int added = 0;
+  int replaced = 0;
+  int kept = 0;
+  int skipped = 0;
+  std::vector<std::string> notes; // human-readable preview lines
+};
+
+std::string exportCollectionsJson(const LauncherState& state);
+// Parses the file and describes what an import would change, without touching
+// the state. `replaceExisting` declares consent for replacing shelves with the
+// same name; it never deletes shelves that are absent from the file.
+CollectionImportPlan planCollectionImport(const LauncherState& state,
+                                          const std::string& text,
+                                          bool replaceExisting);
+// Applies the import after re-validating the text. On error the state is
+// unchanged and `errorOut` explains why.
+bool applyCollectionImport(LauncherState& state, const std::string& text,
+                           bool replaceExisting, CollectionImportPlan& plan,
+                           std::string& errorOut);
+
+// B39: replacing a .brv whose manifest id changed gives the new package a new
+// save slot. Returns a warning line when such a change is detected, else "".
+std::string saveIdMismatchWarning(const std::string& oldId, const std::string& newId);
 
 } // namespace bravo

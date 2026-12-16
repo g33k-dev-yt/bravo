@@ -1,6 +1,7 @@
 #include "library.h"
 #include "atomic_write.h"
 #include "json.h"
+#include "save_store.h"
 #include <algorithm>
 #include <cctype>
 #include <ctime>
@@ -341,6 +342,159 @@ int LauncherState::pruneCollections(const std::vector<std::string>& knownIds) {
   // Keep shelves the player made even when empty: an empty collection is a
   // deliberate "not filled yet", and silently deleting it loses their work.
   return removed;
+}
+
+// ---------------------------------------------------------------------------
+// B17: collections export / import
+// ---------------------------------------------------------------------------
+
+std::string shortTimestamp(const std::string& ts) {
+  if (ts.size() >= 10) return ts.substr(0, 10);
+  return {};
+}
+
+std::string exportCollectionsJson(const LauncherState& state) {
+  std::ostringstream f;
+  f << "{\"format\":\"bravo-collections\",\"version\":" << kCollectionExportVersion
+    << ",\"collections\":[";
+  for (size_t i = 0; i < state.collections().size(); ++i) {
+    if (i) f << ",";
+    f << "{\"name\":\"" << jsonEscape(state.collections()[i].name) << "\",\"ids\":[";
+    for (size_t k = 0; k < state.collections()[i].ids.size(); ++k) {
+      if (k) f << ",";
+      f << "\"" << jsonEscape(state.collections()[i].ids[k]) << "\"";
+    }
+    f << "]}";
+  }
+  f << "]}\n";
+  return f.str();
+}
+
+namespace {
+bool parseCollectionFile(const std::string& text, std::vector<Collection>& out,
+                         std::string& errorOut) {
+  out.clear();
+  JsonValue root;
+  if (!parseJson(text, root, errorOut)) {
+    errorOut = "kolekcje: nieprawidlowy plik JSON (" + errorOut + ")";
+    return false;
+  }
+  if (root.type != JsonValue::Object) {
+    errorOut = "kolekcje: oczekiwano obiektu z formatem pliku";
+    return false;
+  }
+  auto* fmt = root.get("format");
+  if (!fmt || !fmt->isString() || fmt->str != "bravo-collections") {
+    errorOut = "kolekcje: to nie jest plik kolekcji Bravo (brak formatu bravo-collections)";
+    return false;
+  }
+  auto* ver = root.get("version");
+  if (!ver || !ver->isNumber()) {
+    errorOut = "kolekcje: brak wersji pliku (oczekiwano 1)";
+    return false;
+  }
+  const int v = static_cast<int>(ver->number);
+  if (v != kCollectionExportVersion) {
+    errorOut = "kolekcje: nieobslugiwana wersja pliku " + std::to_string(v) +
+               " (oczekiwano " + std::to_string(kCollectionExportVersion) + ")";
+    return false;
+  }
+  auto* arr = root.get("collections");
+  if (!arr || arr->type != JsonValue::Array) {
+    errorOut = "kolekcje: brak listy collections";
+    return false;
+  }
+  for (auto& it : arr->arr) {
+    Collection c;
+    if (auto* n = it.get("name")) c.name = sanitizeCollectionName(n->str);
+    if (c.name.empty()) continue;
+    bool dup = false;
+    for (const auto& prev : out) if (prev.name == c.name) dup = true;
+    if (dup) continue;
+    if (auto* ids = it.get("ids")) {
+      for (auto& m : ids->arr) {
+        if (m.type != JsonValue::String || m.str.empty()) continue;
+        if (static_cast<int>(c.ids.size()) >= kMaxCollectionGames) break;
+        if (!c.contains(m.str)) c.ids.push_back(m.str);
+      }
+    }
+    out.push_back(std::move(c));
+  }
+  return true;
+}
+} // namespace
+
+CollectionImportPlan planCollectionImport(const LauncherState& state,
+                                          const std::string& text,
+                                          bool replaceExisting) {
+  CollectionImportPlan plan;
+  std::vector<Collection> incoming;
+  if (!parseCollectionFile(text, incoming, plan.error)) return plan;
+  plan.ok = true;
+  plan.total = static_cast<int>(incoming.size());
+  int projected = state.collectionCount();
+  for (const auto& c : incoming) {
+    const Collection* existing = state.findCollection(c.name);
+    if (existing) {
+      if (replaceExisting) {
+        bool differs = existing->ids != c.ids;
+        if (differs) {
+          ++plan.replaced;
+          plan.notes.push_back("REPLACE " + c.name + " (" +
+                               std::to_string(c.ids.size()) + " gier)");
+        } else {
+          ++plan.kept;
+          plan.notes.push_back("KEEP " + c.name + " (bez zmian)");
+        }
+      } else {
+        ++plan.kept;
+        plan.notes.push_back("KEEP " + c.name + " (juz istnieje)");
+      }
+      continue;
+    }
+    if (projected >= kMaxCollections) {
+      ++plan.skipped;
+      plan.notes.push_back("SKIP " + c.name + " (limit kolekcji)");
+      continue;
+    }
+    ++plan.added;
+    ++projected;
+    plan.notes.push_back("ADD " + c.name + " (" + std::to_string(c.ids.size()) + " gier)");
+  }
+  return plan;
+}
+
+bool applyCollectionImport(LauncherState& state, const std::string& text,
+                           bool replaceExisting, CollectionImportPlan& plan,
+                           std::string& errorOut) {
+  plan = planCollectionImport(state, text, replaceExisting);
+  if (!plan.ok) {
+    errorOut = plan.error;
+    return false;
+  }
+  std::vector<Collection> incoming;
+  std::string ignored;
+  parseCollectionFile(text, incoming, ignored);
+  for (const auto& c : incoming) {
+    Collection* existing = state.findCollection(c.name);
+    if (existing) {
+      if (replaceExisting) {
+        existing->ids = c.ids; // only same-name shelves are replaced
+      }
+      continue;
+    }
+    Collection* added = state.addCollection(c.name);
+    if (!added) continue; // limit reached
+    added->ids = c.ids;
+  }
+  return true;
+}
+
+std::string saveIdMismatchWarning(const std::string& oldId, const std::string& newId) {
+  if (oldId.empty() || newId.empty() || oldId == newId) return {};
+  return "id gry zmienilo sie z \"" + oldId + "\" na \"" + newId +
+         "\": nowa wersja uzyje nowego folderu zapisow (stare zapisy zostaja w bravo_saves/" +
+         sanitizeSaveId(oldId) + ")";
 }
 
 } // namespace bravo
