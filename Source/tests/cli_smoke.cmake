@@ -49,10 +49,10 @@ expect_rc("${rc}" 0 "--version")
 if(NOT out MATCHES "^Bravo [0-9]+\\.[0-9]+\\.[0-9]+ - A Moron Bytes Game Studio Product$")
   message(FATAL_ERROR "--version printed: [${out}]")
 endif()
-expect_contains("${out}" "Bravo 0.1.1 - A Moron Bytes Game Studio Product" "--version format")
+expect_contains("${out}" "Bravo 0.1.2 - A Moron Bytes Game Studio Product" "--version format")
 run_bravo(out err rc -v)
 expect_rc("${rc}" 0 "-v")
-expect_contains("${out}" "Bravo 0.1.1 - A Moron Bytes Game Studio Product" "-v format")
+expect_contains("${out}" "Bravo 0.1.2 - A Moron Bytes Game Studio Product" "-v format")
 
 # ---- a BravoGE project folder around the tiny_garden example
 file(COPY "${SOURCE_DIR}/examples/tiny_garden" DESTINATION "${WORK_DIR}")
@@ -208,6 +208,113 @@ set(ENV{BRAVO_TIMING} "0")
 run_bravo(out err rc --version)
 expect_not_contains("${out}" "Bravo: start" "startup timing disabled")
 unset(ENV{BRAVO_TIMING})
+
+# ---- E4: every example folder is a gallery entry (manifest.json folder game)
+foreach(example tiny_garden star_dodger brick_buster simple_chess)
+  run_bravo(out err rc --check "${SOURCE_DIR}/examples/${example}")
+  expect_rc("${rc}" 0 "--check example ${example}")
+  expect_contains("${out}" "manifest.json" "--check example ${example} folder note")
+  expect_contains("${out}" "brak bledow, gra gotowa do uruchomienia" "--check example ${example} verdict")
+endforeach()
+
+# ---- E2: located errors with a typo hint; callback errors name the callback
+file(WRITE "${WORK_DIR}/typo.es" "let player_x = 1
+function draw() {
+    plaeyr_x = 2
+    clear(0)
+}
+")
+run_bravo(out err rc --shot "${WORK_DIR}/typo_shot.ppm" "${WORK_DIR}/typo.es" --steps=2)
+expect_rc("${rc}" 1 "--shot typo error")
+expect_contains("${err}" "typo.es:3:5" "--shot typo error location")
+expect_contains("${err}" "blad wykonania w draw():" "--shot typo callback name")
+expect_contains("${err}" "przypisanie do nieznanej nazwy \"plaeyr_x\"" "--shot typo error message")
+expect_contains("${err}" "Czy chodzilo o \"player_x\"?" "--shot typo suggestion")
+
+file(WRITE "${WORK_DIR}/top_typo.es" "let player_x = 1
+let y = plaeyr_x
+")
+run_bravo(out err rc --check "${WORK_DIR}/top_typo.es")
+expect_rc("${rc}" 1 "--check top-level typo")
+expect_contains("${err}" "top_typo.es:2:9" "--check top-level typo location")
+expect_contains("${err}" "nieznana nazwa \"plaeyr_x\"" "--check top-level typo message")
+expect_contains("${err}" "Czy chodzilo o \"player_x\"?" "--check top-level typo suggestion")
+
+# ---- E6: canonical formatter CLI (--format prints, --write updates in place)
+file(WRITE "${WORK_DIR}/messy.es" "function draw(){
+clear( 0 )
+if(x>1){rect(1,2,3,4,5)}
+}
+")
+file(WRITE "${WORK_DIR}/messy_expected.es" "function draw() {
+    clear(0)
+    if (x > 1) { rect(1, 2, 3, 4, 5) }
+}
+")
+file(READ "${WORK_DIR}/messy_expected.es" formatted_expected)
+run_bravo(out err rc --format "${WORK_DIR}/messy.es")
+expect_rc("${rc}" 0 "--format stdout")
+expect_contains("${out}" "function draw() {" "--format stdout signature")
+expect_contains("${out}" "    clear(0)" "--format stdout indent")
+expect_contains("${out}" "    if (x > 1) { rect(1, 2, 3, 4, 5) }" "--format stdout line")
+run_bravo(out err rc --format "${WORK_DIR}/messy.es" --write)
+expect_rc("${rc}" 0 "--format --write")
+expect_contains("${out}" "Bravo: zapisano" "--format --write confirmation")
+file(READ "${WORK_DIR}/messy.es" formatted1)
+if(NOT formatted1 STREQUAL formatted_expected)
+  message(FATAL_ERROR "--format --write wrote unexpected content: [${formatted1}]")
+endif()
+run_bravo(out err rc --format "${WORK_DIR}/messy.es" --write)
+expect_rc("${rc}" 0 "--format --write again")
+file(READ "${WORK_DIR}/messy.es" formatted2)
+if(NOT formatted1 STREQUAL formatted2)
+  message(FATAL_ERROR "--format is not idempotent: [${formatted1}] vs [${formatted2}]")
+endif()
+run_bravo(out err rc --format "${WORK_DIR}/no_such_file.es")
+expect_rc("${rc}" 1 "--format missing file")
+expect_contains("${err}" "nie udalo sie wczytac pliku" "--format missing file message")
+run_bravo(out err rc --format)
+expect_rc("${rc}" 1 "--format without path")
+expect_contains("${err}" "--format wymaga sciezki" "--format without path message")
+run_bravo(out err rc --write "${WORK_DIR}/messy.es")
+expect_rc("${rc}" 1 "--write without --format")
+expect_contains("${err}" "--write dziala tylko z --format" "--write without --format message")
+
+# ---- E9: VM profile counters printed only when BRAVO_PROFILE is set
+set(ENV{BRAVO_PROFILE} "1")
+run_bravo(out err rc --shot "${WORK_DIR}/prof.ppm" "${WORK_DIR}/loose.es" --steps=3)
+expect_rc("${rc}" 0 "--shot with BRAVO_PROFILE")
+expect_contains("${out}" "Bravo: profile: instr=" "profile line")
+expect_contains("${out}" "max_depth=" "profile max_depth")
+set(ENV{BRAVO_PROFILE} "0")
+run_bravo(out err rc --shot "${WORK_DIR}/prof2.ppm" "${WORK_DIR}/loose.es" --steps=3)
+expect_not_contains("${out}" "Bravo: profile:" "profile disabled")
+unset(ENV{BRAVO_PROFILE})
+
+# ---- E12: BRAVO_SEED fixes the random sequence for --shot
+file(WRITE "${WORK_DIR}/seed.es" "function draw() {
+    clear(0)
+    rect(random(0, 150), random(0, 110), 8, 8, 7)
+}
+")
+set(ENV{BRAVO_SEED} "123")
+run_bravo(out err rc --shot "${WORK_DIR}/seed_a.ppm" "${WORK_DIR}/seed.es" --steps=2)
+expect_rc("${rc}" 0 "--shot BRAVO_SEED=123 a")
+run_bravo(out err rc --shot "${WORK_DIR}/seed_b.ppm" "${WORK_DIR}/seed.es" --steps=2)
+expect_rc("${rc}" 0 "--shot BRAVO_SEED=123 b")
+set(ENV{BRAVO_SEED} "124")
+run_bravo(out err rc --shot "${WORK_DIR}/seed_c.ppm" "${WORK_DIR}/seed.es" --steps=2)
+expect_rc("${rc}" 0 "--shot BRAVO_SEED=124")
+unset(ENV{BRAVO_SEED})
+file(SHA256 "${WORK_DIR}/seed_a.ppm" sa)
+file(SHA256 "${WORK_DIR}/seed_b.ppm" sb)
+file(SHA256 "${WORK_DIR}/seed_c.ppm" sc)
+if(NOT sa STREQUAL sb)
+  message(FATAL_ERROR "BRAVO_SEED=123 is not deterministic: ${sa} != ${sb}")
+endif()
+if(sa STREQUAL sc)
+  message(FATAL_ERROR "BRAVO_SEED did not change the random frame: ${sa}")
+endif()
 
 # --check and --shot must never write save files
 if(EXISTS "${WORK_DIR}/bravo_saves")

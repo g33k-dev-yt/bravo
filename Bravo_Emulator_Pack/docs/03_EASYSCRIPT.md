@@ -102,7 +102,22 @@ Komunikat ma:
 3. prosty opis problemu;
 4. opcjonalną sugestię poprawy, oznaczoną jako sugestia, nie pewne rozwiązanie.
 
-Przykład: `src/main.es:12:5 — nieznana nazwa "plaeyr_x". Czy chodziło o "player_x"?`
+Stan od 0.1.2-beta (E2/E8): wszystkie błędy leksera, parsera i runtime mają
+postać `Bravo: <plik>:<wiersz>:<kolumna> — <opis>` (1-indeksowane wiersz i
+kolumna tokenu). Błąd w funkcji ramki (`init`/`update`/`draw`) dokłada nazwę
+funkcji: `<plik>:<wiersz>:<kolumna> — blad wykonania w draw(): <opis>`.
+Sugestia literówki pojawia się tylko przy odległości edycyjnej <= 2 i jest
+sformułowana jako pytanie: `. Czy chodzilo o "player_x"?` (komunikaty runtime
+są ASCII, żeby drukowały się poprawnie w każdym terminalu). Progi i tie-break
+są wspólne dla Bravo, BravoGE i Easy-Code (`suggest.h`,
+`kSuggestionMaxDistance = 2`).
+
+Przykład: `src/main.es:12:5 — nieznana nazwa "plaeyr_x". Czy chodzilo o "player_x"?`
+
+Pełny, generowany z runtime opis języka, gramatyki i limitów znajduje się w
+`Source/docs/EASYSCRIPT_REFERENCE.md`, `EASYSCRIPT_GRAMMAR.md` oraz
+`BUILTIN_AUDIT.md` (`bravo_reference --write docs`; test `reference_test`
+wykrywa nieświeże kopie).
 
 ## 9. Testy języka
 

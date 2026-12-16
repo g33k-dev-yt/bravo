@@ -10,17 +10,31 @@ Branding: *Bravo — A Moron Bytes Game Studio Product*.
 
 ## Releases
 
-**0.1.1-beta** - current release, sidequests B1-B14 + R36S installer
+**0.1.2-beta** - current release, Easy-Script sidequests E1-E14
+
+- `releases/0.1.2/Bravo_Setup_0.1.2.exe` - Windows installer
+- `releases/0.1.2/Bravo_Windows_portable_0.1.2.zip` - portable Windows build
+- `releases/0.1.2/Bravo_R36S_0.1.2.zip` - R36S handheld build (ARM64) + installer
+- `releases/0.1.2/Bravo_Source_0.1.2.zip` - source snapshot
+
+On GitHub these are attached to the `v0.1.2-beta` prerelease tag; see
+[RELEASE_NOTES_v0.1.2-beta.md](RELEASE_NOTES_v0.1.2-beta.md) for what changed
+(generated EasyScript reference, grammar and built-in audit, located errors
+with typo hints, `--format`/`--write`, examples gallery, parser/VM limits,
+`BRAVO_PROFILE`, `BRAVO_SEED`, save format v2). Companion releases:
+**BravoGE 0.3.2-beta** (same unknown-function wording and hint as the
+runtime) and **Easy-Code 0.1.1-beta** (same lint wording and formatter).
+
+**0.1.1-beta** - previous release, sidequests B1-B14 + R36S installer
 
 - `releases/0.1.1/Bravo_Setup_0.1.1.exe` - Windows installer
 - `releases/0.1.1/Bravo_Windows_portable_0.1.1.zip` - portable Windows build
 - `releases/0.1.1/Bravo_R36S_0.1.1.zip` - R36S handheld build (ARM64) + installer
 - `releases/0.1.1/Bravo_Source_0.1.1.zip` - source snapshot
 
-On GitHub these are attached to the `v0.1.1-beta` prerelease tag; see
-[RELEASE_NOTES_v0.1.1-beta.md](RELEASE_NOTES_v0.1.1-beta.md) for what changed
-(debug overlay, screenshots, input mapping, save recovery, crash isolation,
-lazy covers, `--check` on a folder of `.brv`, deterministic `--shot`, R36S
+See [RELEASE_NOTES_v0.1.1-beta.md](RELEASE_NOTES_v0.1.1-beta.md) (debug
+overlay, screenshots, input mapping, save recovery, crash isolation, lazy
+covers, `--check` on a folder of `.brv`, deterministic `--shot`, R36S
 installer).
 
 **0.1.0** — website: <https://bravo-emu.vercel.app>
@@ -62,7 +76,9 @@ bravo --dev path\to\project      :: the same, stated explicitly
   A development run gets its own slot `dev.<slug>`, separate from the exported
   game's saves; a loose `.es` outside a project gets
   `dev.loose-<stem>-<hash>` (stable FNV-1a of its path).
-- A folder without `bravo.project.json` is an error; a bad manifest or palette
+- A folder without `bravo.project.json` is an error, unless it has a
+  `manifest.json` (a gallery/package-style folder: `examples/tiny_garden`,
+  `star_dodger`, `brick_buster`, `simple_chess`); a bad manifest or palette
   names the file; a missing palette, a half sprite pair or an unreadable asset
   is a warning on stderr and the game still starts.
 - The window title ends with `— Bravo (dev)` (`.brv` packages show
@@ -73,25 +89,39 @@ bravo --dev path\to\project      :: the same, stated explicitly
 Command-line tools (no window opens):
 
 ```bat
-bravo --version                  :: Bravo 0.1.1 - A Moron Bytes Game Studio Product
+bravo --version                  :: Bravo 0.1.2 - A Moron Bytes Game Studio Product
 bravo --check game.brv           :: validate a package
 bravo --check path\to\project    :: validate a BravoGE project
 bravo --check path\to\folder     :: validate every .brv in a folder (B2)
+bravo --check examples\tiny_garden  :: validate a manifest.json folder game (E4)
 bravo --check loose.es           :: validate a loose script
 bravo --shot out.ppm game.brv --steps=N   :: headless, deterministic PPM frame capture
+bravo --format script.es         :: print the canonical EasyScript formatting (E6)
+bravo --format script.es --write :: rewrite the file atomically (Bravo: zapisano ...)
 ```
 
 Environment variables: `BRAVO_TIMING=1` prints startup timings
 (`Bravo: start launcher: ...`), `BRAVO_MEMORY=1` prints cover cache and memory
 numbers (`Bravo: pamiec: ...`), `BRAVO_DEBUG=1` starts a game with the F3
 overlay on, `BRAVO_LANG=pl|en` picks the CLI message language,
-`BRAVO_INSTR_LIMIT=N` overrides the per-frame instruction budget.
+`BRAVO_INSTR_LIMIT=N` overrides the per-call instruction budget,
+`BRAVO_PROFILE=1` prints the VM profile after `--shot`
+(`Bravo: profile: instr=... evals=... stmts=... calls=... builtins=...
+max_depth=...`), `BRAVO_SEED=N` fixes the `--shot` random seed (default 77).
 
 `--check` validates the structure, palette, sprite sheet, tile maps, WAV files
 (parsed without an audio device) and the EasyScript itself. Exit code 0 means
-ready to run, 1 means at least one problem; errors keep the located format
-`Bravo: <file>:<line>:<col> — <message>`. `--check` and `--shot` never write
-save files.
+ready to run, 1 means at least one problem; errors use the located format
+`Bravo: <file>:<line>:<col> — <message>` with an optional
+`. Czy chodzilo o "name"?` hint for typos (edit distance <= 2). `--check` and
+`--shot` never write save files.
+
+The EasyScript reference, grammar and built-in audit are generated from the
+runtime tables into `Source/docs/` by `bravo_reference` (`--write docs`,
+`--check docs`); `reference_test` fails when the committed copies are stale.
+Parser and VM limits (nesting 128, array literal 10000, call args/params 32,
+recursion 256, 1,000,000 instructions per call, 1,000,000-character strings)
+report normal script errors with the limit value instead of crashing.
 
 `log("...")` lines are printed live as `Bravo: log: <text>` on stdout. Sound
 slots are registered even when no audio device opens (`Bravo: dzwiek
@@ -107,7 +137,7 @@ Development mode is what **BravoGE** 0.1.0
 starts `bravo.exe <project>/src/main.es` from the project folder and shows the
 runtime's output and located errors in its Log and Problems panels.
 
-## Playing (0.1.1)
+## Playing (0.1.2)
 
 - Launcher: `T` cycles sorting (A-Z / Z-A / last played), search, sort and the
   open shelf are remembered in `bravo_data/launcher_state.json`, an empty
@@ -121,7 +151,9 @@ runtime's output and located errors in its Log and Problems panels.
   the defaults stay. See `Windows/README.txt` for the format and key names.
 - Saves are written atomically (`saves.txt` via temp file), `.bak` is kept, a
   damaged `saves.txt` is copied to `saves.txt.corrupt` and recovered from the
-  backup. Playtime is measured in milliseconds and saved immediately.
+  backup. Playtime is measured in milliseconds and saved immediately. Since
+  0.1.2 the file is versioned (`!bravo-save v2`, tabs/newlines/backslashes
+  escaped); v1 files still load.
 - Covers are decoded lazily (cache of 12) instead of all at once.
 
 ## Build
@@ -147,11 +179,13 @@ cmake --build build-r36s -j4
 
 - `Source/` — emulator core (`bravo_core` has no SDL/miniz deps; includes the
   development-project loader), SDL platform layer, launcher, example games,
-  tools, tests (`dev_project_test`, `cli_test` run by CTest)
-- `Windows/` - Windows release folder (0.1.1 binaries and README)
-- `R36S/` - R36S release folder (0.1.1 ARM64 binary, `Bravo.sh`, installer,
+  tools, tests (`dev_project_test`, `cli_test`, `reference_test`,
+  `easyscript_sidequests_test` run by CTest), generated EasyScript docs in
+  `Source/docs/`
+- `Windows/` - Windows release folder (0.1.2 binaries and README)
+- `R36S/` - R36S release folder (0.1.2 ARM64 binary, `Bravo.sh`, installer,
   `SHA256SUMS`, `VERSION`; `INSTALL_R36S.md` has setup steps)
-- `releases/0.1.0/`, `releases/0.1.1/` - release archives
+- `releases/0.1.0/`, `releases/0.1.1/`, `releases/0.1.2/` - release archives
 - `installer/` - NSIS installer script (`bravo.nsi`; `BRAVO_EXE` /
   `BRAVO_README` defines point it at a fresh build) and the R36S installer
   (`installer/r36s/install_bravo_r36s.sh`: install, upgrade, verify, rollback,

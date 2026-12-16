@@ -18,6 +18,8 @@ public:
   bool play(const std::string& id);
   void stop();
   bool available() const { return ready_; }
+  // Registered sound ids, sorted (used for "did you mean" hints in play()).
+  std::vector<std::string> names() const;
 
 private:
   struct Sound { std::vector<std::uint8_t> samples; int channels = 1; int rate = 44100; };

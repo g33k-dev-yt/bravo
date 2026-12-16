@@ -19,6 +19,10 @@ add_library(bravo_core STATIC
   screenshot.cpp
   startup_timer.cpp
   crash_guard.cpp
+  easyscript_docs.cpp
+  suggest.cpp
+  random_gen.cpp
+  format_es.cpp
 )
 target_include_directories(bravo_core PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR}

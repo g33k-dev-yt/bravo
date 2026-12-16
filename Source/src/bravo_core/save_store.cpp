@@ -40,30 +40,89 @@ bool readWholeFile(const std::string& path, std::string& out) {
   return true;
 }
 
-// Parses "key<TAB>value" lines. Returns false when any non-empty line is
-// malformed (no tab, empty key), but still fills `out` with the good lines so
-// a partial recovery is possible.
+const char* const kSaveMagicV2 = "!bravo-save v2";
+
+std::string escapeField(const std::string& s) {
+  std::string out;
+  out.reserve(s.size());
+  for (char c : s) {
+    switch (c) {
+      case '\\': out += "\\\\"; break;
+      case '\t': out += "\\t"; break;
+      case '\n': out += "\\n"; break;
+      case '\r': out += "\\r"; break;
+      default: out += c; break;
+    }
+  }
+  return out;
+}
+
+std::string unescapeField(const std::string& s) {
+  std::string out;
+  out.reserve(s.size());
+  for (size_t i = 0; i < s.size(); ++i) {
+    if (s[i] != '\\' || i + 1 >= s.size()) {
+      out += s[i];
+      continue;
+    }
+    const char e = s[++i];
+    if (e == 't') out += '\t';
+    else if (e == 'n') out += '\n';
+    else if (e == 'r') out += '\r';
+    else out += e; // "\\\\" -> '\' and any unknown escape stays literal
+  }
+  return out;
+}
+
+// Parses v2 files (first line "!bravo-save v2", escaped fields) and the old
+// v1 files ("key<TAB>value" lines, no escaping). Returns false when any
+// non-empty line is malformed (no tab, empty key), but still fills `out` with
+// the good lines so a partial recovery is possible.
 bool parseSaveText(const std::string& text, std::map<std::string, std::string>& out) {
   out.clear();
   bool clean = true;
+  bool versioned = false;
+  bool firstLine = true;
   std::istringstream in(text);
   std::string line;
   while (std::getline(in, line)) {
     if (!line.empty() && line.back() == '\r') line.pop_back();
     if (line.empty()) continue;
+    if (firstLine) {
+      firstLine = false;
+      if (line == kSaveMagicV2) {
+        versioned = true;
+        continue;
+      }
+      if (line.rfind("!bravo-save ", 0) == 0) {
+        // A version we do not know: report the file as damaged rather than
+        // silently reading fields with the wrong escaping rules.
+        clean = false;
+        continue;
+      }
+    }
     const size_t tab = line.find('\t');
     if (tab == std::string::npos || tab == 0) {
       clean = false;
       continue;
     }
-    out[line.substr(0, tab)] = line.substr(tab + 1);
+    const std::string key = versioned ? unescapeField(line.substr(0, tab))
+                                      : line.substr(0, tab);
+    const std::string value = versioned ? unescapeField(line.substr(tab + 1))
+                                        : line.substr(tab + 1);
+    if (key.empty()) {
+      clean = false;
+      continue;
+    }
+    out[key] = value;
   }
   return clean;
 }
 
 std::string serialize(const std::map<std::string, std::string>& values) {
-  std::string out;
-  for (const auto& [k, v] : values) out += k + '\t' + v + '\n';
+  std::string out = std::string(kSaveMagicV2) + "\n";
+  for (const auto& [k, v] : values)
+    out += escapeField(k) + '\t' + escapeField(v) + '\n';
   return out;
 }
 

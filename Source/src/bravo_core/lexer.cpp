@@ -5,15 +5,77 @@
 
 namespace bravo {
 
+const std::vector<KeywordSpec>& easyScriptKeywords() {
+  static const std::vector<KeywordSpec> kw = {
+      {"let", Tok::Let},         {"function", Tok::Function},
+      {"if", Tok::If},           {"else", Tok::Else},
+      {"while", Tok::While},     {"for", Tok::For},
+      {"in", Tok::In},           {"return", Tok::Return},
+      {"true", Tok::True},       {"false", Tok::False},
+      {"nil", Tok::NilTok},      {"and", Tok::And},
+      {"or", Tok::Or},           {"not", Tok::Not}};
+  return kw;
+}
+
+const char* tokenName(Tok t) {
+  switch (t) {
+    case Tok::End: return "end of file";
+    case Tok::Newline: return "newline";
+    case Tok::Number: return "number";
+    case Tok::String: return "string";
+    case Tok::Ident: return "identifier";
+    case Tok::Let: return "let";
+    case Tok::Function: return "function";
+    case Tok::If: return "if";
+    case Tok::Else: return "else";
+    case Tok::While: return "while";
+    case Tok::For: return "for";
+    case Tok::In: return "in";
+    case Tok::Return: return "return";
+    case Tok::True: return "true";
+    case Tok::False: return "false";
+    case Tok::NilTok: return "nil";
+    case Tok::And: return "and";
+    case Tok::Or: return "or";
+    case Tok::Not: return "not";
+    case Tok::Plus: return "+";
+    case Tok::Minus: return "-";
+    case Tok::Star: return "*";
+    case Tok::Slash: return "/";
+    case Tok::Percent: return "%";
+    case Tok::EqEq: return "==";
+    case Tok::NotEq: return "!=";
+    case Tok::Lt: return "<";
+    case Tok::Le: return "<=";
+    case Tok::Gt: return ">";
+    case Tok::Ge: return ">=";
+    case Tok::Assign: return "=";
+    case Tok::PlusEq: return "+=";
+    case Tok::MinusEq: return "-=";
+    case Tok::StarEq: return "*=";
+    case Tok::SlashEq: return "/=";
+    case Tok::LParen: return "(";
+    case Tok::RParen: return ")";
+    case Tok::LBrace: return "{";
+    case Tok::RBrace: return "}";
+    case Tok::LBracket: return "[";
+    case Tok::RBracket: return "]";
+    case Tok::Comma: return ",";
+    case Tok::Semi: return ";";
+    case Tok::Dot: return ".";
+  }
+  return "?";
+}
+
 bool lexSource(const std::string& src, const std::string& fileName,
                std::vector<Token>& out, LexError& err) {
   (void)fileName;
-  const std::unordered_map<std::string, Tok> kw = {
-      {"let", Tok::Let}, {"function", Tok::Function}, {"if", Tok::If},
-      {"else", Tok::Else}, {"while", Tok::While}, {"for", Tok::For},
-      {"in", Tok::In}, {"return", Tok::Return}, {"true", Tok::True},
-      {"false", Tok::False}, {"nil", Tok::NilTok}, {"and", Tok::And},
-      {"or", Tok::Or}, {"not", Tok::Not}};
+  // Built once from the single keyword table above.
+  static const std::unordered_map<std::string, Tok> kw = [] {
+    std::unordered_map<std::string, Tok> m;
+    for (const auto& k : easyScriptKeywords()) m.emplace(k.word, k.token);
+    return m;
+  }();
   size_t i = 0;
   int line = 1, col = 1;
   auto adv = [&]() {
@@ -54,7 +116,9 @@ bool lexSource(const std::string& src, const std::string& fileName,
         char d = src[i];
         if (d == '"') { adv(); closed = true; break; }
         if (d == '\n') break;
-        if (d == '\\' && i + 1 < src.size()) {
+        if (d == '\\') {
+          // A backslash at the end of the line cannot continue the string.
+          if (i + 1 >= src.size() || src[i + 1] == '\n') break;
           adv();
           char e = adv();
           if (e == 'n') s += '\n'; else if (e == 't') s += '\t'; else s += e;
@@ -94,9 +158,16 @@ bool lexSource(const std::string& src, const std::string& fileName,
       case ',': push(Tok::Comma, ",", 1); break;
       case ';': push(Tok::Semi, ";", 1); break;
       case '.': push(Tok::Dot, ".", 1); break;
-      default:
-        err = {std::string("nieznany znak '") + c + "'", sl, sc};
+      default: {
+        const unsigned char u = static_cast<unsigned char>(c);
+        if (u >= 128) {
+          err = {"nieznany znak: dozwolone jest tylko ASCII (kod " +
+                     std::to_string(u) + ")", sl, sc};
+        } else {
+          err = {std::string("nieznany znak '") + c + "'", sl, sc};
+        }
         return false;
+      }
     }
   }
   out.push_back(Token{Tok::End, "", 0, line, col});

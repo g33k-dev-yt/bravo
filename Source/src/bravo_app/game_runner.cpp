@@ -6,6 +6,7 @@
 #include "input.h"
 #include "library.h"
 #include "palette.h"
+#include "random_gen.h"
 #include "save_store.h"
 #include "screenshot.h"
 #include "sdl_audio.h"
@@ -24,19 +25,25 @@
 
 namespace bravo {
 namespace {
+bool wantProfileEnv() {
+  const char* p = std::getenv("BRAVO_PROFILE");
+  return p && *p && !(p[0] == '0' && p[1] == '\0');
+}
+
 struct AppHost : GameHost {
-  std::mt19937 rng{std::random_device{}()};
-  std::uniform_real_distribution<double> dist{0.0, 1.0};
+  // E12: BRAVO_SEED fixes the initial seed (same sequence every run), otherwise
+  // a fresh random_device seed per launch. random_seed() reseeds either way.
+  RandomGen rng{seedFromEnvironment(static_cast<std::uint32_t>(std::random_device{}()))};
   SdlAudio* audio = nullptr;
   SaveStore* saves = nullptr;
   std::string lang = "en";
-  double random01() override { return dist(rng); }
+  double random01() override { return rng.next(); }
   std::string language() const override { return lang; }
-  bool randomSeed(double seed) override {
-    rng.seed(static_cast<std::mt19937::result_type>(seed));
-    return true;
-  }
+  bool randomSeed(double seed) override { return rng.seed(seed); }
   bool playSound(const std::string& id) override { return audio && audio->play(id); }
+  std::vector<std::string> soundNames() const override {
+    return audio ? audio->names() : std::vector<std::string>{};
+  }
   void stopAudio() override { if (audio) audio->stop(); }
   Value saveGet(const std::string& key, const Value& fb) override {
     return saves ? saves->get(key, fb) : fb;
@@ -170,7 +177,7 @@ int runGame(const std::string& path) {
     if (!vm->hasFunction(name)) return true;
     if (!vm->callFunction(name, args, out, e)) {
       flushLogs();
-      std::cerr << "Bravo: blad wykonania w " << name << "(): " << e << "\n";
+      std::cerr << "Bravo: " << formatCallbackError(name, e) << "\n";
       failed = true;
       return false;
     }
@@ -251,6 +258,10 @@ int runGame(const std::string& path) {
   const bool gameFailed = failed;
   callFn("shutdown", Value::nil());
   flushLogs();
+  if (wantProfileEnv()) {
+    std::cout << "Bravo: profile: " << vm->profileLine() << "\n";
+    std::cout.flush();
+  }
   win.shutdown();
   audio.shutdown();
   delete saveStore;

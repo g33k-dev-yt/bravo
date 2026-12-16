@@ -1,6 +1,7 @@
 #pragma once
 #include <array>
 #include <string>
+#include <vector>
 
 namespace bravo {
 
@@ -23,6 +24,17 @@ inline bool buttonFromName(const std::string& name, Button& out) {
     if (name == buttonName(b)) { out = b; return true; }
   }
   return false;
+}
+// Canonical button names in enum order; derived from buttonName() so the
+// runtime, the launcher and the generated EasyScript reference share one list.
+inline const std::vector<std::string>& easyScriptButtonNames() {
+  static const std::vector<std::string> names = [] {
+    std::vector<std::string> v;
+    for (int i = 0; i < kButtonCount; ++i)
+      v.emplace_back(buttonName(static_cast<Button>(i)));
+    return v;
+  }();
+  return names;
 }
 
 struct Buttons {

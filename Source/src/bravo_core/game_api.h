@@ -24,6 +24,9 @@ struct GameHost {
   virtual void stopAudio() {}
   virtual double random01() = 0; // in [0,1)
   virtual bool randomSeed(double seed) { (void)seed; return true; }
+  // Names of the sounds registered with the host, used for typo hints in
+  // play() errors. Default: none (no hint).
+  virtual std::vector<std::string> soundNames() const { return {}; }
   // Save storage (optional host feature). Default: no storage.
   virtual Value saveGet(const std::string& key, const Value& fallback) { (void)key; return fallback; }
   virtual bool saveSet(const std::string& key, const Value& v) { (void)key; (void)v; return false; }
@@ -37,6 +40,19 @@ struct RuntimeError { std::string message; int line = 1, col = 1; bool hasLoc = 
 // Returns true on success. On API error returns false and fills err.
 bool callBuiltin(const std::string& name, const std::vector<Value>& args,
                  GameHost& host, Value& out, RuntimeError& err);
+
+// One entry per built-in function. This is the single list used by
+// isBuiltinName(), the generated reference (docs/EASYSCRIPT_REFERENCE.md) and
+// the naming audit (docs/BUILTIN_AUDIT.md).
+struct BuiltinSpec {
+  const char* name;
+  const char* signature;  // e.g. "rect(x, y, w, h, color)"
+  const char* returns;
+  const char* category;
+  const char* summary;
+  const char* auditNote;  // empty = naming consistent; otherwise the finding
+};
+const std::vector<BuiltinSpec>& easyScriptBuiltins();
 
 bool isBuiltinName(const std::string& name);
 

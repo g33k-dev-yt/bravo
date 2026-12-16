@@ -10,6 +10,22 @@ add_executable(easyscript_test test_easyscript.cpp)
 target_link_libraries(easyscript_test PRIVATE bravo_core)
 add_test(NAME easyscript_test COMMAND easyscript_test)
 
+# Bravo 0.1.2-beta Easy-Script sidequests: E1/E11/E14 generated docs stale check
+# and table coverage.
+add_executable(reference_test test_reference.cpp)
+target_link_libraries(reference_test PRIVATE bravo_core)
+target_compile_definitions(reference_test PRIVATE
+  BRAVO_VERSION="${PROJECT_VERSION}"
+  BRAVO_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+add_test(NAME reference_test COMMAND reference_test)
+
+# Bravo 0.1.2-beta Easy-Script sidequests: E2/E4/E5/E6/E7/E8/E9/E10/E12/E13.
+add_executable(easyscript_sidequests_test test_easyscript_sidequests.cpp)
+target_link_libraries(easyscript_sidequests_test PRIVATE bravo_core)
+target_compile_definitions(easyscript_sidequests_test PRIVATE
+  BRAVO_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+add_test(NAME easyscript_sidequests_test COMMAND easyscript_sidequests_test)
+
 add_executable(package_test test_package.cpp)
 target_link_libraries(package_test PRIVATE bravo_core)
 add_test(NAME package_test COMMAND package_test)

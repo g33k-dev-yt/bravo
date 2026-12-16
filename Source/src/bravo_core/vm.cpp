@@ -1,8 +1,14 @@
 #include "vm.h"
 #include "lexer.h"
+#include "suggest.h"
 #include <cmath>
 
 namespace bravo {
+
+namespace {
+// E10: runtime limit for string concatenation.
+constexpr size_t kMaxStringLength = 1000000;
+} // namespace
 
 VM::VM(Program prog, std::string fileName, GameHost& host)
     : prog_(std::move(prog)), file_(std::move(fileName)), host_(host) {
@@ -14,7 +20,35 @@ std::string VM::loc(int line, int col) const {
   return file_ + ":" + std::to_string(line) + ":" + std::to_string(col);
 }
 
+std::string VM::profileLine() const {
+  return "instr=" + std::to_string(profile_.instructions) +
+         " evals=" + std::to_string(profile_.evals) +
+         " stmts=" + std::to_string(profile_.stmts) +
+         " calls=" + std::to_string(profile_.calls) +
+         " builtins=" + std::to_string(profile_.builtinCalls) +
+         " max_depth=" + std::to_string(profile_.maxDepth);
+}
+
+std::vector<std::string> VM::variableNames(const Frame* frame) const {
+  std::vector<std::string> names;
+  names.reserve(globals_.size() + (frame ? frame->locals.size() : 0));
+  for (const auto& entry : globals_) names.push_back(entry.first);
+  if (frame)
+    for (const auto& entry : frame->locals) names.push_back(entry.first);
+  return names;
+}
+
+std::vector<std::string> VM::functionNames() const {
+  std::vector<std::string> names;
+  names.reserve(functions_.size() + easyScriptBuiltins().size() + easyScriptKeywords().size());
+  for (const auto& entry : functions_) names.push_back(entry.first);
+  for (const auto& b : easyScriptBuiltins()) names.push_back(b.name);
+  for (const auto& k : easyScriptKeywords()) names.push_back(k.word);
+  return names;
+}
+
 bool VM::tick(int line, int col, std::string& err) {
+  profile_.instructions++;
   if (++instrUsed_ > instrLimit_) {
     err = loc(line, col) + " — przekroczono limit instrukcji (" +
           std::to_string(instrLimit_) + "); mozliwa nieskonczona petla";
@@ -49,7 +83,10 @@ bool VM::runTopLevel(std::string& errorOut) {
 bool VM::callFunction(const std::string& name, const std::vector<Value>& args,
                       Value& out, std::string& errorOut) {
   auto it = functions_.find(name);
-  if (it == functions_.end()) { errorOut = "brak funkcji \"" + name + "\""; return false; }
+  if (it == functions_.end()) {
+    errorOut = "brak funkcji \"" + name + "\"" + suggestionSuffix(name, functionNames());
+    return false;
+  }
   // The instruction budget guards one call (one frame step), not the whole
   // session: a cumulative counter killed every game after ~1M instructions.
   instrUsed_ = 0;
@@ -59,7 +96,8 @@ bool VM::callFunction(const std::string& name, const std::vector<Value>& args,
 bool VM::callUserFunction(const Stmt& fn, const std::vector<Value>& args,
                           Value& out, std::string& err) {
   if (depth_ >= depthLimit_) {
-    err = loc(fn.line, fn.col) + " — przekroczono limit rekurencji";
+    err = loc(fn.line, fn.col) + " — przekroczono limit rekurencji (" +
+          std::to_string(depthLimit_) + ")";
     return false;
   }
   if (args.size() != fn.params.size()) {
@@ -68,7 +106,9 @@ bool VM::callUserFunction(const Stmt& fn, const std::vector<Value>& args,
           std::to_string(args.size());
     return false;
   }
+  profile_.calls++;
   depth_++;
+  if (depth_ > profile_.maxDepth) profile_.maxDepth = depth_;
   Frame frame;
   for (size_t i = 0; i < args.size(); ++i) frame.locals[fn.params[i]] = args[i];
   Value ret = Value::nil();
@@ -111,8 +151,11 @@ bool numOp(const Value& a, const Value& b, const std::string& op, Value& out,
 } // namespace
 
 int VM::execStmt(const Stmt& s, Frame* frame, Value& ret, std::string& err) {
+  profile_.stmts++;
+  curLine_ = s.line;
+  curCol_ = s.col;
   if (!tick(s.line, s.col, err)) return -1;
-  std::string where = loc(s.line, s.col);
+  auto where = [this, &s] { return loc(s.line, s.col); };
   switch (s.kind) {
     case Stmt::Let: {
       Value v = Value::nil();
@@ -125,20 +168,28 @@ int VM::execStmt(const Stmt& s, Frame* frame, Value& ret, std::string& err) {
       if (!eval(*s.expr, frame, v, err)) return -1;
       if (s.expr2) { // index assignment: arr[i] = v
         Value* base = lookup(s.name, frame);
-        if (!base) { err = where + " — nieznana nazwa \"" + s.name + "\""; return -1; }
-        if (base->type != Value::Array) { err = where + " — \"" + s.name + "\" nie jest tablica"; return -1; }
+        if (!base) {
+          err = where() + " — nieznana nazwa \"" + s.name + "\"" +
+                suggestionSuffix(s.name, variableNames(frame));
+          return -1;
+        }
+        if (base->type != Value::Array) { err = where() + " — \"" + s.name + "\" nie jest tablica"; return -1; }
         Value idx;
         if (!eval(*s.expr2, frame, idx, err)) return -1;
-        if (idx.type != Value::Number) { err = where + " — indeks musi byc liczba"; return -1; }
+        if (idx.type != Value::Number) { err = where() + " — indeks musi byc liczba"; return -1; }
         long long i = static_cast<long long>(idx.num);
         if (i < 0 || i >= static_cast<long long>(base->arr->size())) {
-          err = where + " — indeks poza zakresem tablicy"; return -1;
+          err = where() + " — indeks poza zakresem tablicy"; return -1;
         }
         (*base->arr)[static_cast<size_t>(i)] = v;
         return 0;
       }
       Value* slot = lookup(s.name, frame);
-      if (!slot) { err = where + " — przypisanie do nieznanej nazwy \"" + s.name + "\""; return -1; }
+      if (!slot) {
+        err = where() + " — przypisanie do nieznanej nazwy \"" + s.name + "\"" +
+              suggestionSuffix(s.name, variableNames(frame));
+        return -1;
+      }
       *slot = v;
       return 0;
     }
@@ -148,24 +199,32 @@ int VM::execStmt(const Stmt& s, Frame* frame, Value& ret, std::string& err) {
       std::string op = s.op.substr(0, 1);
       if (s.expr2) { // compound index assignment: arr[i] += v
         Value* base = lookup(s.name, frame);
-        if (!base) { err = where + " — nieznana nazwa \"" + s.name + "\""; return -1; }
-        if (base->type != Value::Array) { err = where + " — \"" + s.name + "\" nie jest tablica"; return -1; }
+        if (!base) {
+          err = where() + " — nieznana nazwa \"" + s.name + "\"" +
+                suggestionSuffix(s.name, variableNames(frame));
+          return -1;
+        }
+        if (base->type != Value::Array) { err = where() + " — \"" + s.name + "\" nie jest tablica"; return -1; }
         Value idx;
         if (!eval(*s.expr2, frame, idx, err)) return -1;
-        if (idx.type != Value::Number) { err = where + " — indeks musi byc liczba"; return -1; }
+        if (idx.type != Value::Number) { err = where() + " — indeks musi byc liczba"; return -1; }
         long long i = static_cast<long long>(idx.num);
         if (i < 0 || i >= static_cast<long long>(base->arr->size())) {
-          err = where + " — indeks poza zakresem tablicy"; return -1;
+          err = where() + " — indeks poza zakresem tablicy"; return -1;
         }
         Value out;
-        if (!numOp((*base->arr)[static_cast<size_t>(i)], rhs, op, out, where, err)) return -1;
+        if (!numOp((*base->arr)[static_cast<size_t>(i)], rhs, op, out, where(), err)) return -1;
         (*base->arr)[static_cast<size_t>(i)] = out;
         return 0;
       }
       Value* slot = lookup(s.name, frame);
-      if (!slot) { err = where + " — nieznana nazwa \"" + s.name + "\""; return -1; }
+      if (!slot) {
+        err = where() + " — nieznana nazwa \"" + s.name + "\"" +
+              suggestionSuffix(s.name, variableNames(frame));
+        return -1;
+      }
       Value out;
-      if (!numOp(*slot, rhs, op, out, where, err)) return -1;
+      if (!numOp(*slot, rhs, op, out, where(), err)) return -1;
       *slot = out;
       return 0;
     }
@@ -195,7 +254,7 @@ int VM::execStmt(const Stmt& s, Frame* frame, Value& ret, std::string& err) {
     case Stmt::For: {
       Value list;
       if (!eval(*s.expr, frame, list, err)) return -1;
-      if (list.type != Value::Array) { err = where + " — for..in wymaga tablicy"; return -1; }
+      if (list.type != Value::Array) { err = where() + " — for..in wymaga tablicy"; return -1; }
       // copy items (body may mutate the array)
       std::vector<Value> items = *list.arr;
       for (auto& item : items) {
@@ -220,8 +279,11 @@ int VM::execStmt(const Stmt& s, Frame* frame, Value& ret, std::string& err) {
 }
 
 bool VM::eval(const Expr& e, Frame* frame, Value& out, std::string& err) {
-  if (!tick(e.line, e.col, err)) return false;
-  std::string where = loc(e.line, e.col);
+  profile_.evals++;
+  // Count every expression toward the budget, but report the statement that
+  // ran out of instructions rather than whichever token happened to trip it.
+  if (!tick(curLine_ ? curLine_ : e.line, curLine_ ? curCol_ : e.col, err)) return false;
+  auto where = [this, &e] { return loc(e.line, e.col); };
   switch (e.kind) {
     case Expr::Num: out = Value::number(e.num); return true;
     case Expr::Str: out = Value::string_(e.str); return true;
@@ -229,7 +291,11 @@ bool VM::eval(const Expr& e, Frame* frame, Value& out, std::string& err) {
     case Expr::NilE: out = Value::nil(); return true;
     case Expr::Var: {
       Value* v = lookup(e.str, frame);
-      if (!v) { err = where + " — nieznana nazwa \"" + e.str + "\""; return false; }
+      if (!v) {
+        err = where() + " — nieznana nazwa \"" + e.str + "\"" +
+              suggestionSuffix(e.str, variableNames(frame));
+        return false;
+      }
       out = *v; return true;
     }
     case Expr::ArrayLit: {
@@ -241,11 +307,11 @@ bool VM::eval(const Expr& e, Frame* frame, Value& out, std::string& err) {
       Value base, idx;
       if (!eval(*e.kids[0], frame, base, err)) return false;
       if (!eval(*e.kids[1], frame, idx, err)) return false;
-      if (base.type != Value::Array) { err = where + " — indeksowanie wymaga tablicy"; return false; }
-      if (idx.type != Value::Number) { err = where + " — indeks musi byc liczba"; return false; }
+      if (base.type != Value::Array) { err = where() + " — indeksowanie wymaga tablicy"; return false; }
+      if (idx.type != Value::Number) { err = where() + " — indeks musi byc liczba"; return false; }
       long long i = static_cast<long long>(idx.num);
       if (i < 0 || i >= static_cast<long long>(base.arr->size())) {
-        err = where + " — indeks poza zakresem tablicy"; return false;
+        err = where() + " — indeks poza zakresem tablicy"; return false;
       }
       out = (*base.arr)[static_cast<size_t>(i)]; return true;
     }
@@ -253,7 +319,7 @@ bool VM::eval(const Expr& e, Frame* frame, Value& out, std::string& err) {
       Value v;
       if (!eval(*e.kids[0], frame, v, err)) return false;
       if (e.str == "-") {
-        if (v.type != Value::Number) { err = where + " — operator - wymaga liczby"; return false; }
+        if (v.type != Value::Number) { err = where() + " — operator - wymaga liczby"; return false; }
         out = Value::number(-v.num);
       } else {
         out = Value::boolean_(!v.truthy());
@@ -286,30 +352,41 @@ bool VM::eval(const Expr& e, Frame* frame, Value& out, std::string& err) {
           out = Value::boolean_(v); return true;
         }
         if (l.type != Value::Number || r.type != Value::Number) {
-          err = where + " — porownanie wymaga liczb albo tekstow"; return false;
+          err = where() + " — porownanie wymaga liczb albo tekstow"; return false;
         }
         bool v = e.str == "<" ? l.num < r.num : e.str == "<=" ? l.num <= r.num
                  : e.str == ">" ? l.num > r.num : l.num >= r.num;
         out = Value::boolean_(v); return true;
       }
       if (e.str == "+" && l.type == Value::String && r.type == Value::String) {
+        // E10: a loop that keeps appending can exhaust memory; refuse a
+        // string larger than the limit instead of crashing.
+        if (l.str.size() + r.str.size() > kMaxStringLength) {
+          err = where() + " — zbyt dlugi tekst (limit " +
+                std::to_string(kMaxStringLength) + " znakow)";
+          return false;
+        }
         out = Value::string_(l.str + r.str); return true;
       }
-      return numOp(l, r, e.str, out, where, err);
+      return numOp(l, r, e.str, out, where(), err);
     }
     case Expr::Call: {
       std::vector<Value> args;
+      args.reserve(e.kids.size());
       for (auto& k : e.kids) { Value v; if (!eval(*k, frame, v, err)) return false; args.push_back(v); }
       if (isBuiltinName(e.str)) {
+        profile_.builtinCalls++;
         RuntimeError rerr;
         if (!callBuiltin(e.str, args, host_, out, rerr)) {
-          err = where + " — " + rerr.message; return false;
+          err = where() + " — " + rerr.message; return false;
         }
         return true;
       }
       auto it = functions_.find(e.str);
       if (it == functions_.end()) {
-        err = where + " — nieznana funkcja \"" + e.str + "\""; return false;
+        err = where() + " — nieznana funkcja \"" + e.str + "\"" +
+              suggestionSuffix(e.str, functionNames());
+        return false;
       }
       return callUserFunction(*it->second, args, out, err);
     }
@@ -338,6 +415,12 @@ LoadedScript loadScript(const std::string& source, const std::string& fileName, 
   if (!ls.vm->runTopLevel(err)) { ls.error = err; return ls; }
   ls.ok = true;
   return ls;
+}
+
+std::string formatCallbackError(const std::string& fn, const std::string& err) {
+  const size_t sep = err.find(" — ");
+  if (sep == std::string::npos) return "blad wykonania w " + fn + "(): " + err;
+  return err.substr(0, sep) + " — blad wykonania w " + fn + "(): " + err.substr(sep + 5);
 }
 
 } // namespace bravo

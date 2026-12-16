@@ -81,12 +81,28 @@ Narzedzia wiersza polecen i zmienne srodowiskowe
   bravo --version
   bravo --check gra.brv
   bravo --check folder_z_grami        (sprawdza wszystkie .brv w folderze)
+  bravo --check folder_z_manifest.json (gra z manifest.json, np. examples\*)
+  bravo --check luzny_skrypt.es
   bravo --shot out.ppm gra.brv --steps=N
+  bravo --format skrypt.es           (kanoniczne formatowanie na ekran)
+  bravo --format skrypt.es --write   (zapisuje plik atomowo: Bravo: zapisano ...)
   bravo sciezka\do\projektu          (tryb deweloperski BravoGE)
   BRAVO_TIMING=1    czasy startu: Bravo: start launcher: ...
   BRAVO_MEMORY=1    liczby pamieci okladek: Bravo: pamiec: ...
   BRAVO_DEBUG=1     start gry z wlaczonym debug overlay
   BRAVO_LANG=pl     jezyk komunikatow CLI (en/pl)
+  BRAVO_INSTR_LIMIT=N  limit instrukcji VM na jedno wywolanie
+  BRAVO_PROFILE=1   po --shot wypisuje profil VM: Bravo: profile: instr=... evals=...
+  BRAVO_SEED=N      ziarno losowosci dla --shot (dziesietne, domyslnie 77)
+
+Format bledow skryptu: Bravo: <plik>:<wiersz>:<kolumna> - <opis> (kreska
+dluga). Przy literowce Bravo dopisuje podpowiedz: . Czy chodzilo o "nazwa"?
+(np. nieznana nazwa "plaeyr_x". Czy chodzilo o "player_x"?). Formatter
+--format uzywa tych samych regul co Format document w Easy-Code i jest
+idempotentny. Wersja zapisu gier to teraz !bravo-save v2 (znaki tabulacji,
+nowej linii i backslash sa escapowane); stare pliki v1 nadal sie wczytuja,
+a plik z nieznana wersja jest traktowany jak uszkodzony (kopia .corrupt,
+odtworzenie z .bak).
 
 Dodawanie gier
 --------------

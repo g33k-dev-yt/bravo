@@ -1,11 +1,41 @@
 #include "ast.h"
+#include "grammar.h"
 #include "lexer.h"
+#include <algorithm>
 #include <utility>
 
 namespace bravo {
+
+const std::vector<std::vector<Tok>>& binaryOperatorLevels() {
+  static const std::vector<std::vector<Tok>> levels = {
+      {Tok::Or},
+      {Tok::And},
+      {Tok::EqEq, Tok::NotEq, Tok::Lt, Tok::Le, Tok::Gt, Tok::Ge},
+      {Tok::Plus, Tok::Minus},
+      {Tok::Star, Tok::Slash, Tok::Percent},
+  };
+  return levels;
+}
+
+const std::vector<Tok>& unaryOperatorTokens() {
+  static const std::vector<Tok> ops = {Tok::Minus, Tok::Not};
+  return ops;
+}
+
+const std::vector<Tok>& compoundAssignTokens() {
+  static const std::vector<Tok> ops = {Tok::PlusEq, Tok::MinusEq, Tok::StarEq, Tok::SlashEq};
+  return ops;
+}
+
+std::string operatorSpelling(Tok t) { return tokenName(t); }
+
 namespace {
 using E = std::shared_ptr<Expr>;
 using S = std::shared_ptr<Stmt>;
+
+bool contains(const std::vector<Tok>& list, Tok t) {
+  return std::find(list.begin(), list.end(), t) != list.end();
+}
 
 E mkE(Expr::Kind k, const Token& t) { auto e = std::make_shared<Expr>(); e->kind = k; e->line = t.line; e->col = t.col; return e; }
 S mkS(Stmt::Kind k, const Token& t) { auto s = std::make_shared<Stmt>(); s->kind = k; s->line = t.line; s->col = t.col; return s; }
@@ -15,6 +45,8 @@ struct Parser {
   size_t p = 0;
   ParseError& err;
   bool failed = false;
+  int exprDepth_ = 0;  // expression nesting (E10)
+  int blockDepth_ = 0; // block nesting (E10)
   Parser(const std::vector<Token>& toks, ParseError& e) : t(toks), err(e) {}
   const Token& cur() const { return t[p]; }
   const Token& peek(size_t off = 1) const { return t[std::min(p + off, t.size() - 1)]; }
@@ -23,49 +55,63 @@ struct Parser {
   bool eat(Tok k) { if (at(k)) { take(); return true; } return false; }
   void fail(const std::string& m) { if (!failed) { err = {m, cur().line, cur().col}; } failed = true; }
   void skipSeps() { while (at(Tok::Newline) || at(Tok::Semi)) take(); }
-  bool expect(Tok k, const char* what) { if (eat(k)) return true; fail(std::string("oczekiwano ") + what); return false; }
+  bool expect(Tok k, const char* what) {
+    if (eat(k)) return true;
+    fail(std::string("oczekiwano ") + what + ", jest " + tokenName(cur().type));
+    return false;
+  }
 
-  E parseExpr() { return parseOr(); }
-  E parseOr() {
-    auto l = parseAnd();
-    while (at(Tok::Or)) { Token op = take(); auto r = parseAnd(); auto e = mkE(Expr::Binary, op); e->str = "or"; e->kids = {l, r}; l = e; }
-    return l;
-  }
-  E parseAnd() {
-    auto l = parseCmp();
-    while (at(Tok::And)) { Token op = take(); auto r = parseCmp(); auto e = mkE(Expr::Binary, op); e->str = "and"; e->kids = {l, r}; l = e; }
-    return l;
-  }
-  E parseCmp() {
-    auto l = parseAdd();
-    while (true) {
-      const char* op = nullptr;
-      if (at(Tok::EqEq)) op = "=="; else if (at(Tok::NotEq)) op = "!=";
-      else if (at(Tok::Lt)) op = "<"; else if (at(Tok::Le)) op = "<=";
-      else if (at(Tok::Gt)) op = ">"; else if (at(Tok::Ge)) op = ">=";
-      else break;
-      Token tk = take(); auto r = parseAdd(); auto e = mkE(Expr::Binary, tk);
-      e->str = op; e->kids = {l, r}; l = e;
+  E parseBinary(int level) {
+    if (level >= static_cast<int>(binaryOperatorLevels().size())) return parseUnary();
+    E l = parseBinary(level + 1);
+    const auto& ops = binaryOperatorLevels()[static_cast<size_t>(level)];
+    while (!failed && contains(ops, cur().type)) {
+      Token op = take();
+      auto r = parseBinary(level + 1);
+      auto e = mkE(Expr::Binary, op);
+      e->str = operatorSpelling(op.type);
+      e->kids = {l, r};
+      l = e;
     }
     return l;
   }
-  E parseAdd() {
-    auto l = parseMul();
-    while (at(Tok::Plus) || at(Tok::Minus)) { Token op = take(); auto r = parseMul(); auto e = mkE(Expr::Binary, op); e->str = op.text; e->kids = {l, r}; l = e; }
-    return l;
+
+  E parseExpr() {
+    if (exprDepth_ >= kMaxParseDepth) {
+      fail("zbyt glebokie zagniezdzenie wyrazenia (limit " +
+           std::to_string(kMaxParseDepth) + ")");
+      return mkE(Expr::NilE, cur());
+    }
+    exprDepth_++;
+    E e = parseBinary(0);
+    exprDepth_--;
+    return e;
   }
-  E parseMul() {
-    auto l = parseUnary();
-    while (at(Tok::Star) || at(Tok::Slash) || at(Tok::Percent)) { Token op = take(); auto r = parseUnary(); auto e = mkE(Expr::Binary, op); e->str = op.text; e->kids = {l, r}; l = e; }
-    return l;
-  }
+
   E parseUnary() {
-    if (at(Tok::Minus) || at(Tok::Not)) { Token op = take(); auto operand = parseUnary(); auto e = mkE(Expr::Unary, op); e->str = (op.type == Tok::Minus ? "-" : "not"); e->kids = {operand}; return e; }
+    // Unary operators nest recursively; guard the chain too so a long run of
+    // "not not not ..." is a parse error, not a stack overflow (E10).
+    if (exprDepth_ >= kMaxParseDepth) {
+      fail("zbyt glebokie zagniezdzenie wyrazenia (limit " +
+           std::to_string(kMaxParseDepth) + ")");
+      return mkE(Expr::NilE, cur());
+    }
+    if (contains(unaryOperatorTokens(), cur().type)) {
+      Token op = take();
+      exprDepth_++;
+      auto operand = parseUnary();
+      exprDepth_--;
+      auto e = mkE(Expr::Unary, op);
+      e->str = operatorSpelling(op.type);
+      e->kids = {operand};
+      return e;
+    }
     return parsePostfix();
   }
+
   E parsePostfix() {
     auto e = parsePrimary();
-    while (at(Tok::LBracket)) {
+    while (!failed && at(Tok::LBracket)) {
       Token tk = take();
       auto idx = parseExpr();
       expect(Tok::RBracket, "']'");
@@ -73,6 +119,7 @@ struct Parser {
     }
     return e;
   }
+
   E parsePrimary() {
     Token tk = cur();
     if (eat(Tok::Number)) { auto e = mkE(Expr::Num, tk); e->num = tk.number; return e; }
@@ -85,7 +132,14 @@ struct Parser {
       take(); auto e = mkE(Expr::ArrayLit, tk);
       if (!at(Tok::RBracket)) {
         e->kids.push_back(parseExpr());
-        while (eat(Tok::Comma)) e->kids.push_back(parseExpr());
+        while (!failed && eat(Tok::Comma)) {
+          if (e->kids.size() >= kMaxArrayLiteralItems) {
+            fail("za duzo elementow tablicy w kodzie (limit " +
+                 std::to_string(kMaxArrayLiteralItems) + ")");
+            break;
+          }
+          e->kids.push_back(parseExpr());
+        }
       }
       expect(Tok::RBracket, "']'");
       return e;
@@ -97,28 +151,42 @@ struct Parser {
         auto e = mkE(Expr::Call, name); e->str = name.text;
         if (!at(Tok::RParen)) {
           e->kids.push_back(parseExpr());
-          while (eat(Tok::Comma)) e->kids.push_back(parseExpr());
+          while (!failed && eat(Tok::Comma)) {
+            if (e->kids.size() >= kMaxCallArgs) {
+              fail("zbyt wiele argumentow wywolania (limit " +
+                   std::to_string(kMaxCallArgs) + ")");
+              break;
+            }
+            e->kids.push_back(parseExpr());
+          }
         }
         expect(Tok::RParen, "')'");
         return e;
       }
       auto e = mkE(Expr::Var, name); e->str = name.text; return e;
     }
-    fail("oczekiwano wyrazenia");
+    fail(std::string("oczekiwano wyrazenia, jest ") + tokenName(tk.type));
     take();
     return mkE(Expr::NilE, tk);
   }
 
   std::vector<S> parseBlock() {
     std::vector<S> body;
+    if (blockDepth_ >= kMaxParseDepth) {
+      fail("zbyt glebokie zagniezdzenie blokow (limit " +
+           std::to_string(kMaxParseDepth) + ")");
+      return body;
+    }
+    blockDepth_++;
     expect(Tok::LBrace, "'{'");
     skipSeps();
-    while (!at(Tok::RBrace) && !at(Tok::End)) {
+    while (!failed && !at(Tok::RBrace) && !at(Tok::End)) {
       auto s = parseStmt();
       if (s) body.push_back(s);
       skipSeps();
     }
     expect(Tok::RBrace, "'}'");
+    blockDepth_--;
     return body;
   }
 
@@ -139,7 +207,13 @@ struct Parser {
       expect(Tok::LParen, "'('");
       if (!at(Tok::RParen)) {
         s->params.push_back(take().text);
-        while (eat(Tok::Comma)) { if (at(Tok::Ident)) s->params.push_back(take().text); else fail("oczekiwano nazwy parametru"); }
+        while (!failed && eat(Tok::Comma)) {
+          if (s->params.size() >= kMaxParams) {
+            fail("zbyt wielu parametrow funkcji (limit " + std::to_string(kMaxParams) + ")");
+            break;
+          }
+          if (at(Tok::Ident)) s->params.push_back(take().text); else fail("oczekiwano nazwy parametru");
+        }
       }
       expect(Tok::RParen, "')'");
       s->body = parseBlock();
@@ -190,11 +264,14 @@ struct Parser {
       if (at(Tok::Assign)) {
         take(); auto s = mkS(Stmt::Assign, name); s->name = name.text; s->expr2 = indexExpr; s->expr = parseExpr(); return s;
       }
-      const char* cop = nullptr;
-      if (at(Tok::PlusEq)) cop = "+="; else if (at(Tok::MinusEq)) cop = "-=";
-      else if (at(Tok::StarEq)) cop = "*="; else if (at(Tok::SlashEq)) cop = "/=";
-      if (cop) {
-        take(); auto s = mkS(Stmt::Compound, name); s->name = name.text; s->op = cop; s->expr2 = indexExpr; s->expr = parseExpr(); return s;
+      Tok copTok{};
+      bool isCompound = false;
+      for (Tok c : compoundAssignTokens()) {
+        if (at(c)) { copTok = c; isCompound = true; break; }
+      }
+      if (isCompound) {
+        take(); auto s = mkS(Stmt::Compound, name); s->name = name.text;
+        s->op = operatorSpelling(copTok); s->expr2 = indexExpr; s->expr = parseExpr(); return s;
       }
       p = save; // not assignment: expression statement
     }
@@ -214,7 +291,7 @@ bool parseProgram(const std::vector<Token>& tokens, Program& out, ParseError& er
     ps.skipSeps();
   }
   if (ps.failed) return false;
-  if (!ps.at(Tok::End)) { err = {"nieoczekiwany koniec wykrywania", ps.cur().line, ps.cur().col}; return false; }
+  if (!ps.at(Tok::End)) { err = {"nieoczekiwany koniec programu", ps.cur().line, ps.cur().col}; return false; }
   return true;
 }
 

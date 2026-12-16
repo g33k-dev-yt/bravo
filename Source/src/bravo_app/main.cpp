@@ -11,21 +11,28 @@
 //   bravo --check <brv|folder|script>      -> validate without opening a window;
 //                                             a folder without bravo.project.json
 //                                             is checked as a library of *.brv
+//   bravo --format <script.es> [--write]   -> print the canonically formatted
+//                                             script (--write updates the file)
 //   bravo --shot out.ppm <game> [--steps=N] -> headless PPM frame capture
 //   bravo --version                        -> print the runtime version
 //
 // In a game: F3 = debug overlay, F12 = screenshot to bravo_data/screenshots/.
 // Set BRAVO_TIMING=1 to print startup timing; BRAVO_DEBUG=1 starts with the
-// debug overlay on; BRAVO_MEMORY=1 prints cover-cache and memory numbers.
+// debug overlay on; BRAVO_MEMORY=1 prints cover-cache and memory numbers;
+// BRAVO_SEED=N fixes the initial random seed; BRAVO_PROFILE=1 prints VM
+// profile counters when the run ends.
 //
 // Fixed 60 Hz simulation step (dt = 1/60); rendering decoupled.
 // Close with window X or Esc.
+#include "atomic_write.h"
+#include "format_es.h"
 #include "framebuffer.h"
 #include "game_loader.h"
 #include "game_runner.h"
 #include "input.h"
 #include "launcher.h"
 #include "palette.h"
+#include "random_gen.h"
 #include "screenshot.h"
 #include "sdl_audio.h"
 #include "startup_timer.h"
@@ -35,9 +42,10 @@
 #include <cctype>
 #include <cstdlib>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <map>
-#include <random>
+#include <sstream>
 #include <string>
 #include <vector>
 #ifdef _WIN32
@@ -63,20 +71,23 @@ void hideOwnConsole(bool cliMode) {
 #endif
 }
 
+bool wantProfile() {
+  const char* p = std::getenv("BRAVO_PROFILE");
+  return p && *p && !(p[0] == '0' && p[1] == '\0');
+}
+
 struct ShotHost : bravo::GameHost {
-  std::mt19937 rng{77};
-  std::uniform_real_distribution<double> dist{0.0, 1.0};
+  // E12: shared RandomGen; --shot stays deterministic (seed 77 unless
+  // BRAVO_SEED overrides it).
+  bravo::RandomGen rng{bravo::seedFromEnvironment(bravo::RandomGen::kDefaultSeed)};
   std::string lang = "en";
   // Headless shots and checks never touch real player saves: keep them in
   // memory so a game-over screen still runs its save_set calls.
   std::map<std::string, bravo::Value> saveVals;
-  double random01() override { return dist(rng); }
+  double random01() override { return rng.next(); }
   // B13: --shot/--check follow random_seed() like the real runtime; the default
   // seed 77 plus a fixed step count makes the captured frame reproducible.
-  bool randomSeed(double seed) override {
-    rng.seed(static_cast<std::mt19937::result_type>(seed));
-    return true;
-  }
+  bool randomSeed(double seed) override { return rng.seed(seed); }
   std::string language() const override { return lang; }
   // Headless snapshots have no audio device; a sound must not abort the run.
   bool playSound(const std::string& id) override { (void)id; return true; }
@@ -132,11 +143,15 @@ int runShot(const std::string& shotPath, const std::string& gamePath, int steps)
     long long v = std::atoll(lim);
     if (v > 0) ls.vm->setInstructionLimit(v);
   }
+  auto reportProfile = [&] {
+    if (wantProfile()) std::cout << "Bravo: profile: " << ls.vm->profileLine() << "\n";
+  };
   bravo::Value out;
   std::string e2;
   if (ls.vm->hasFunction("init") &&
       !ls.vm->callFunction("init", {}, out, e2)) {
-    std::cerr << "Bravo: init: " << e2 << "\n";
+    std::cerr << "Bravo: " << bravo::formatCallbackError("init", e2) << "\n";
+    reportProfile();
     delete ls.vm;
     return 1;
   }
@@ -146,24 +161,61 @@ int runShot(const std::string& shotPath, const std::string& gamePath, int steps)
     host.camY = 0;
     if (ls.vm->hasFunction("update") &&
         !ls.vm->callFunction("update", {bravo::Value::number(1.0 / 60.0)}, out, e2)) {
-      std::cerr << "Bravo: update: " << e2 << "\n";
+      std::cerr << "Bravo: " << bravo::formatCallbackError("update", e2) << "\n";
+      reportProfile();
       delete ls.vm;
       return 1;
     }
   }
   if (ls.vm->hasFunction("draw") && !ls.vm->callFunction("draw", {}, out, e2)) {
-    std::cerr << "Bravo: draw: " << e2 << "\n";
+    std::cerr << "Bravo: " << bravo::formatCallbackError("draw", e2) << "\n";
+    reportProfile();
     delete ls.vm;
     return 1;
   }
   bool ok = bravo::writePpm(shotPath, fb, src.pkg.palette);
   for (const auto& line : host.logs) std::cout << "Bravo: log: " << line << "\n";
+  reportProfile();
   delete ls.vm;
   if (!ok) {
     std::cerr << "Bravo: nie moge zapisac " << shotPath << "\n";
     return 1;
   }
   std::cout << "Bravo: zapisano " << shotPath << "\n";
+  return 0;
+}
+
+// E6: canonical formatter CLI. Without --write prints the formatted script to
+// stdout; with --write replaces the file atomically.
+int runFormat(const std::string& path, bool write) {
+  if (path.empty()) {
+    std::cerr << "Bravo: --format wymaga sciezki do pliku .es\n";
+    return 1;
+  }
+  std::string source;
+  {
+    std::ifstream in(path, std::ios::binary);
+    if (!in) {
+      std::cerr << "Bravo: nie udalo sie wczytac pliku: " << path << "\n";
+      return 1;
+    }
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    source = ss.str();
+  } // close the input before replacing the file (Windows locks open files)
+  const std::string formatted = bravo::formatEasyScript(source);
+  if (write) {
+    std::string err;
+    if (!bravo::writeFileAtomic(path, formatted, &err)) {
+      std::cerr << "Bravo: nie udalo sie zapisac pliku: " << path
+                << (err.empty() ? "" : " (" + err + ")") << "\n";
+      return 1;
+    }
+    std::cout << "Bravo: zapisano " << path << "\n";
+    return 0;
+  }
+  std::cout << formatted;
+  std::cout.flush();
   return 0;
 }
 
@@ -297,12 +349,15 @@ int SDL_main(int argc, char** argv) {
   std::string shotPath, runPath;
   int shotSteps = 30;
   bool check = false, version = false, devMissingPath = false;
+  bool format = false, formatWrite = false;
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
     if (a == "--shot" && i + 1 < argc) shotPath = argv[++i];
     else if (a.rfind("--steps=", 0) == 0) shotSteps = std::atoi(a.c_str() + 8);
     else if (a == "--steps" && i + 1 < argc) shotSteps = std::atoi(argv[++i]);
     else if (a == "--check") check = true;
+    else if (a == "--format") format = true;
+    else if (a == "--write") formatWrite = true;
     else if (a == "--version" || a == "-v") version = true;
     else if (a == "--dev") {
       // Development mode is also what a project folder or a script inside a
@@ -312,7 +367,17 @@ int SDL_main(int argc, char** argv) {
     } else if (!a.empty() && a[0] != '-') runPath = a;
   }
   startup.mark("args");
-  hideOwnConsole(version || devMissingPath || check || !shotPath.empty());
+  hideOwnConsole(version || devMissingPath || check || format || !shotPath.empty());
+  if (formatWrite && !format) {
+    std::cerr << "Bravo: --write dziala tylko z --format\n";
+    return 1;
+  }
+  if (format) {
+    const int rc = runFormat(runPath, formatWrite);
+    startup.mark("format");
+    bravo::printStartupTiming("format", startup);
+    return rc;
+  }
   if (version) {
     std::cout << "Bravo " << BRAVO_VERSION << " - A Moron Bytes Game Studio Product\n";
     std::cout.flush();

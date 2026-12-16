@@ -15,12 +15,13 @@ BRAVO/
     tiny_garden.brv
     star_dodger.brv
     brick_buster.brv
+    simple_chess.brv
   assets/branding/      logo w naglowku launchera
   launcher_preview.png  zrzut launchera w trybie 640x480 (kompaktowym)
   gamecontrollerdb.txt  opcjonalne mapowanie pada
   INSTALL_R36S.md       instrukcja instalacji i diagnostyki
   SHA256SUMS            sumy SHA-256 plikow paczki (sprawdzane przez instalator)
-  VERSION               wersja paczki (0.1.1-beta)
+  VERSION               wersja paczki (0.1.2-beta)
   install_bravo_r36s.sh instalator / aktualizator (install, upgrade, verify,
                         rollback, status, uninstall)
 ```
@@ -55,6 +56,28 @@ Jezyk interfejsu: domyslnie **angielski**; w launcherze **Y** przelacza ENGLISH/
 i zapisuje wybor. Szczegoly, warianty instalacji, sterowanie, rozwiazywanie problemow
 i zrodla: [INSTALL_R36S.md](INSTALL_R36S.md).
 
+## Co nowego w 0.1.2-beta
+
+- **EasyScript 0.1.2 (E1-E14)**: wygenerowany z runtime dokumentacja jezyka,
+  gramatyka i audyt nazw wbudowanych (`Source/docs`), bledy z dokladna
+  lokalizacja i podpowiedzia literowki (`. Czy chodzilo o "nazwa"?`).
+- **`bravo --format <plik> [--write]`**: kanoniczne formatowanie skryptow
+  (te same reguly co Format document w Easy-Code), idempotentne.
+- **`--check` galerii**: foldery z `manifest.json` (`examples/*`) przechodza
+  walidacje jak pelnoprawne gry; limit instrukcji jest liczony na wywolanie.
+- **Limity zamiast awarii**: glebokosc wyrazen i blokow po 128 poziomow,
+  tablice do 10000 elementow, 32 argumenty/parametry, rekurencja 256,
+  teksty do 1 000 000 znakow - kazde przekroczenie to zwykly blad skryptu.
+- **`BRAVO_PROFILE=1`**: po `--shot` wypisuje profil VM (`Bravo: profile:
+  instr=... evals=... stmts=... calls=... builtins=... max_depth=...`).
+- **`BRAVO_SEED=N`**: ziarno losowosci `--shot` (domyslnie 77); ten sam seed
+  daje identyczna sekwencje na Windows i ARM64.
+- **Zapisy v2**: `!bravo-save v2` z escapowaniem tabulatorow, nowych linii,
+  CR i backslashy; pliki v1 nadal sie wczytuja, nieznana wersja jest
+  odtwarzana jak uszkodzona kopia (`.corrupt` + `.bak`).
+- **Gry w paczce**: te same dwujezyczne `.brv` co w wydaniu Windows
+  (`tiny_garden`, `star_dodger`, `brick_buster`, `simple_chess`).
+
 ## Co nowego w 0.1.1-beta
 
 - **F3** (klawiatura USB): debug overlay w grze (FPS, instrukcje, pamiec);
@@ -78,15 +101,16 @@ i zrodla: [INSTALL_R36S.md](INSTALL_R36S.md).
 ## Stan weryfikacji
 
 - Binarka ARM64 buduje sie cross-kompilatorem `aarch64-linux-gnu-g++` (Debian/WSL).
-- Testy jednostkowe 14/14 przechodza takze dla binarki ARM64 pod
-  `qemu-aarch64-static` (w tym nowy `sidequests_test`).
+- Testy jednostkowe 15/15 przechodza takze dla binarki ARM64 pod
+  `qemu-aarch64-static` (w tym `reference_test` i `easyscript_sidequests_test`;
+  `cli_test` uruchamia binarke Windows wiec nie wchodzi do skryptu ARM64).
 - Instalator `install_bravo_r36s.sh` jest przetestowany na drzewie testowym:
   install, verify, status, upgrade, rollback, uninstall oraz odrzucenie
   uszkodzonej paczki; zapisy, ustawienia i wlasne `.brv` zostaja po kazdym z nich.
 - Logika mapowania pada R36S (surowy joystick: 0=B, 1=A, 8-11=D-pad, 12=Select,
   13=Start, osie 0/1) jest pokryta testem `gamepad_test`.
 - Binarka ARM64 uruchomiona pod `qemu-aarch64-static` renderuje **bajt w bajt** te
-  same klatki co wersja Windows (`tiny_garden`, `star_dodger`) oraz identyczny
-  launcher 640x480.
+  same klatki co wersja Windows (`tiny_garden`, `star_dodger`, `brick_buster`,
+  ten sam plik `.brv` i ten sam `--steps`) oraz identyczny launcher 640x480.
 - **Nie jest sprawdzone na fizycznym urzadzeniu**: sterownik video (kmsdrm),
   zachowanie pada w Twoim firmware i wydajnosc. To wymaga Twojego egzemplarza.

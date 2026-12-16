@@ -109,6 +109,13 @@ bool SdlAudio::play(const std::string& id) {
   return true;
 }
 
+std::vector<std::string> SdlAudio::names() const {
+  std::vector<std::string> out;
+  out.reserve(sounds_.size());
+  for (const auto& entry : sounds_) out.push_back(entry.first);
+  return out;
+}
+
 void SdlAudio::stop() {
   if (!ready_) return;
   SDL_LockAudioDevice(static_cast<SDL_AudioDeviceID>(reinterpret_cast<intptr_t>(device_)));

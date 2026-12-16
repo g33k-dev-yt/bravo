@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(Bravo VERSION 0.1.1 LANGUAGES CXX)
+project(Bravo VERSION 0.1.2 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -57,4 +57,5 @@ endif()
 add_subdirectory(src/bravo_core)
 add_subdirectory(src/bravo_platform_sdl)
 add_subdirectory(src/bravo_app)
+add_subdirectory(tools)
 add_subdirectory(tests)

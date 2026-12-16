@@ -1,4 +1,4 @@
-; Bravo Virtual Console - Windows installer (0.1.1)
+; Bravo Virtual Console - Windows installer (0.1.2)
 ; Build: makensis bravo.nsi  (NSIS available at "C:\Program Files (x86)\NSIS\makensis.exe")
 ;
 ; The beta 1.0.0 release folders stay untouched; a fresh release can point the
@@ -25,17 +25,17 @@ SetCompressor /SOLID lzma
 
 Name "Bravo Virtual Console"
 !ifndef BRAVO_OUTFILE
-  !define BRAVO_OUTFILE "Bravo_Setup_0.1.1.exe"
+  !define BRAVO_OUTFILE "Bravo_Setup_0.1.2.exe"
 !endif
 OutFile "${BRAVO_OUTFILE}"
 InstallDir "$PROGRAMFILES64\Bravo"
 RequestExecutionLevel admin
 
-VIProductVersion "0.1.1.0"
+VIProductVersion "0.1.2.0"
 VIAddVersionKey "ProductName" "Bravo Virtual Console"
 VIAddVersionKey "FileDescription" "Bravo Virtual Console installer"
 VIAddVersionKey "CompanyName" "Moron Bytes Game Studio"
-VIAddVersionKey "FileVersion" "0.1.1.0"
+VIAddVersionKey "FileVersion" "0.1.2.0"
 
 !define MUI_ABORTWARNING
 !insertmacro MUI_PAGE_WELCOME
@@ -67,7 +67,7 @@ Section "Bravo (required)"
     WriteUninstaller "$INSTDIR\uninstall.exe"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BravoVirtualConsole" "DisplayName" "Bravo Virtual Console"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BravoVirtualConsole" "UninstallString" '"$INSTDIR\uninstall.exe"'
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BravoVirtualConsole" "DisplayVersion" "0.1.1"
+    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BravoVirtualConsole" "DisplayVersion" "0.1.2"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BravoVirtualConsole" "Publisher" "Moron Bytes Game Studio"
 SectionEnd
 

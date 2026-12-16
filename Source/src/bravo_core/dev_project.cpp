@@ -173,6 +173,138 @@ std::string findProjectRoot(const std::string& scriptPath) {
   return "";
 }
 
+
+// E4: example/sample folders carry manifest.json (the .brv game format) but no
+// bravo.project.json. They are loaded as dev games straight from that folder,
+// so `bravo --check examples/<name>` and `bravo --shot out.ppm examples/<name>`
+// work without packing a .brv first.
+bool loadManifestFolderGame(const fs::path& dir, GameSource& out, std::string& errorOut) {
+  std::string manifestText;
+  if (!readTextFile(dir / "manifest.json", manifestText)) {
+    errorOut = "nie udalo sie wczytac pliku: " + (dir / "manifest.json").string();
+    return false;
+  }
+  GamePackage& pkg = out.pkg;
+  if (!validateManifest(manifestText, pkg, errorOut)) return false;
+  const fs::path scriptPath = (dir / fs::path(pkg.entryPath)).lexically_normal();
+  if (!existsFile(scriptPath)) {
+    errorOut = "manifest.json: brak pliku wejsciowego \"" + pkg.entryPath + "\" w " + dir.string();
+    return false;
+  }
+  std::string source;
+  if (!readTextFile(scriptPath, source) || source.empty()) {
+    errorOut = "nie udalo sie wczytac pliku: " + scriptPath.string();
+    return false;
+  }
+  pkg.entrySource = source;
+  pkg.entryPath = scriptPath.string();
+  out.kind = GameKind::DevProject;
+  out.project.root = dir.string();
+  out.project.name = pkg.title;
+  out.project.entry = pkg.entryPath;
+  out.notes.push_back("folder gry z manifest.json: \"" + pkg.title + "\" (" + dir.string() + ")");
+
+  // Palette: assets/palette.json (the manifest's palette path).
+  const fs::path palettePath = dir / "assets" / "palette.json";
+  if (existsFile(palettePath)) {
+    std::string paletteText;
+    std::string perr;
+    size_t colors = 0;
+    if (!readTextFile(palettePath, paletteText)) {
+      errorOut = "nie udalo sie wczytac pliku: " + palettePath.string();
+      return false;
+    }
+    if (!loadPaletteJson(paletteText, pkg.palette, perr, &colors)) {
+      errorOut = perr + " (" + palettePath.string() + ")";
+      return false;
+    }
+    out.notes.push_back("paleta: " + std::to_string(colors) + " kolorow (assets/palette.json)");
+  } else {
+    out.warnings.push_back("brak pliku palety assets/palette.json - uzywam domyslnej palety");
+  }
+
+  // Sprites: same two member names a .brv package carries.
+  const fs::path pngPath = dir / "assets" / "sprites.png";
+  const fs::path jsonPath = dir / "assets" / "sprites.json";
+  const bool hasPng = existsFile(pngPath);
+  const bool hasJson = existsFile(jsonPath);
+  if (hasPng && hasJson) {
+    std::vector<std::uint8_t> pngBytes;
+    std::string jsonText;
+    if (readBytes(pngPath, pngBytes) && readTextFile(jsonPath, jsonText)) {
+      pkg.binaryFiles["assets/sprites.png"] = std::move(pngBytes);
+      pkg.extraFiles["assets/sprites.json"] = jsonText;
+      out.notes.push_back("sprite'y: assets/sprites.png + assets/sprites.json");
+    } else {
+      out.warnings.push_back("nie udalo sie wczytac zasobow sprite'ow z assets/");
+    }
+  } else if (hasPng != hasJson) {
+    out.warnings.push_back(std::string("zasoby sprite'ow: jest ") +
+                           (hasPng ? "assets/sprites.png" : "assets/sprites.json") +
+                           ", brakuje " +
+                           (hasPng ? "assets/sprites.json" : "assets/sprites.png"));
+  }
+
+  // Maps: assets/maps/*.json -> "assets/maps/<name>.json".
+  const fs::path mapsDir = dir / "assets" / "maps";
+  int mapCount = 0;
+  std::error_code ec;
+  if (existsDir(mapsDir)) {
+    fs::directory_iterator it(mapsDir, ec), end;
+    while (!ec && it != end) {
+      const fs::directory_entry& entry = *it;
+      std::error_code fec;
+      if (entry.is_regular_file(fec)) {
+        const fs::path f = entry.path();
+        const std::string fileName = f.filename().generic_string();
+        if (endsWithNoCase(fileName, ".json")) {
+          std::string text;
+          if (readTextFile(f, text)) {
+            pkg.extraFiles["assets/maps/" + fileName] = text;
+            ++mapCount;
+          } else {
+            out.warnings.push_back("nie udalo sie wczytac mapy: " + fileName);
+          }
+        }
+      }
+      it.increment(ec);
+    }
+  }
+  if (mapCount > 0) out.notes.push_back("mapy: " + std::to_string(mapCount));
+
+  // Sounds: assets/audio/**/*.wav, member name = project-relative path.
+  const fs::path audioDir = dir / "assets" / "audio";
+  int soundCount = 0;
+  if (existsDir(audioDir)) {
+    fs::recursive_directory_iterator it(audioDir, fs::directory_options::skip_permission_denied,
+                                        ec), end;
+    while (!ec && it != end) {
+      const fs::directory_entry& entry = *it;
+      std::error_code fec;
+      if (entry.is_regular_file(fec)) {
+        const fs::path f = entry.path();
+        const std::string fileName = f.filename().generic_string();
+        if (endsWithNoCase(fileName, ".wav")) {
+          std::vector<std::uint8_t> bytes;
+          if (readBytes(f, bytes)) {
+            pkg.binaryFiles[relativeGeneric(dir, f)] = std::move(bytes);
+            ++soundCount;
+          } else {
+            out.warnings.push_back("nie udalo sie wczytac dzwieku: " + fileName);
+          }
+        }
+      }
+      it.increment(ec);
+    }
+  }
+  if (soundCount > 0) out.notes.push_back("dzwieki: " + std::to_string(soundCount));
+
+  out.notes.push_back("zapisy: " +
+                      (fs::path("bravo_saves") / sanitizeSaveId(pkg.id) / "saves.txt")
+                          .generic_string());
+  return true;
+}
+
 bool loadDevGame(const std::string& path, GameSource& out, std::string& errorOut) {
   out = GameSource{};
 
@@ -191,6 +323,11 @@ bool loadDevGame(const std::string& path, GameSource& out, std::string& errorOut
   if (isDir) {
     const fs::path abs = fs::absolute(given, ec).lexically_normal();
     if (!existsFile(abs / "bravo.project.json")) {
+      // A sample/example folder with a game manifest.json (E4) is loaded as a
+      // folder game; anything else is not a project.
+      if (existsFile(abs / "manifest.json")) {
+        return loadManifestFolderGame(abs, out, errorOut);
+      }
       errorOut = "katalog nie jest projektem BravoGE (brak bravo.project.json): " + path;
       return false;
     }

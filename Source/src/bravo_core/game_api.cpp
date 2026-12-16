@@ -1,5 +1,7 @@
 #include "game_api.h"
+#include "suggest.h"
 #include <cmath>
+#include <unordered_set>
 
 namespace bravo {
 namespace {
@@ -31,14 +33,64 @@ bool colorIdx(const char* fn, const Value& v, std::uint8_t& out, RuntimeError& e
 int iround(double d) { return static_cast<int>(std::llround(d)); }
 } // namespace
 
+const std::vector<BuiltinSpec>& easyScriptBuiltins() {
+  static const std::vector<BuiltinSpec> kBuiltins = {
+      {"clear", "clear(color)", "nil", "draw",
+       "Fill the whole 160x120 screen with a palette colour (0..255).", ""},
+      {"pixel", "pixel(x, y, color)", "nil", "draw",
+       "Draw one pixel at world (x, y); the camera offset is applied.", ""},
+      {"rect", "rect(x, y, w, h, color)", "nil", "draw",
+       "Draw a filled rectangle at world (x, y) with size w x h.", ""},
+      {"outline", "outline(x, y, w, h, color)", "nil", "draw",
+       "Draw a one-pixel rectangle border at world (x, y) with size w x h.", ""},
+      {"line", "line(x1, y1, x2, y2, color)", "nil", "draw",
+       "Draw a one-pixel line from (x1, y1) to (x2, y2).", ""},
+      {"text", "text(x, y, value, color)", "nil", "draw",
+       "Draw text with the 3x5 font; any value is converted to text, \\n starts a new line.", ""},
+      {"camera", "camera(x, y)", "nil", "draw",
+       "Set the camera offset applied to draw calls until changed (0, 0 resets it).",
+       "noun used as a command (setter); kept for compatibility"},
+      {"button", "button(name)", "bool", "input",
+       "True while the named virtual button is held (up, down, left, right, a, b, start, select).", ""},
+      {"button_pressed", "button_pressed(name)", "bool", "input",
+       "True on the step the named button went down.", ""},
+      {"button_released", "button_released(name)", "bool", "input",
+       "True on the step the named button went up.", ""},
+      {"play", "play(id)", "nil", "audio",
+       "Play the sound registered under id (e.g. assets/audio/bloom).",
+       "asymmetric pair with stop_audio (play vs stop_audio); kept for compatibility"},
+      {"stop_audio", "stop_audio()", "nil", "audio",
+       "Stop the currently playing sound.",
+       "asymmetric pair with play (play vs stop_audio); kept for compatibility"},
+      {"random", "random() | random(min, max)", "number", "math",
+       "Uniform random number: [0, 1) with no arguments, [min, max) with two.", ""},
+      {"random_seed", "random_seed(seed)", "bool", "math",
+       "Reseed the generator; the same seed always yields the same sequence.", ""},
+      {"save_get", "save_get(key, fallback)", "any", "saves",
+       "Read key from the game's save slot, or return fallback when it is missing.", ""},
+      {"save_set", "save_set(key, value)", "nil", "saves",
+       "Store value under key in the game's save slot.", ""},
+      {"log", "log(value)", "nil", "debug",
+       "Print value as a Bravo: log: line on stdout (shown in BravoGE's Log panel).", ""},
+      {"sprite", "sprite(id, x, y[, flip_x[, flip_y]])", "nil", "assets",
+       "Draw the named sprite from the package's sprite sheet, optionally flipped.", ""},
+      {"map_draw", "map_draw(id, x, y)", "nil", "assets",
+       "Draw the named tile map with its top-left corner at world (x, y).", ""},
+      {"language", "language()", "string", "system",
+       "Current launcher/UI language code: \"en\" or \"pl\".",
+       "noun getter without get_ prefix; kept for compatibility"},
+  };
+  return kBuiltins;
+}
+
 bool isBuiltinName(const std::string& n) {
-  static const char* names[] = {
-      "clear", "pixel", "rect", "outline", "line", "text", "camera",
-      "button", "button_pressed", "button_released",
-      "play", "stop_audio", "random", "random_seed",
-      "save_get", "save_set", "log", "sprite", "map_draw", "language"};
-  for (auto* s : names) if (n == s) return true;
-  return false;
+  // Hot path: every call expression asks this. Built once from the table.
+  static const std::unordered_set<std::string> names = [] {
+    std::unordered_set<std::string> s;
+    for (const auto& b : easyScriptBuiltins()) s.insert(b.name);
+    return s;
+  }();
+  return names.count(n) != 0;
 }
 
 bool callBuiltin(const std::string& name, const std::vector<Value>& a,
@@ -96,7 +148,11 @@ bool callBuiltin(const std::string& name, const std::vector<Value>& a,
     if (!need(name.c_str(), a, 1, err)) return false;
     if (a[0].type != Value::String) { err.message = name + ": oczekiwano nazwy przycisku (tekst)"; return false; }
     Button b;
-    if (!buttonFromName(a[0].str, b)) { err.message = name + ": nieznany przycisk \"" + a[0].str + "\""; return false; }
+    if (!buttonFromName(a[0].str, b)) {
+      err.message = name + ": nieznany przycisk \"" + a[0].str + "\"" +
+                    suggestionSuffix(a[0].str, easyScriptButtonNames());
+      return false;
+    }
     bool v = name == "button" ? host.input->button(b)
              : name == "button_pressed" ? host.input->pressed(b)
                                         : host.input->released(b);
@@ -136,7 +192,12 @@ bool callBuiltin(const std::string& name, const std::vector<Value>& a,
   }
   if (name == "play") {
     if (!need("play", a, 1, err)) return false;
-    if (!host.playSound(a[0].toString())) { err.message = "play: nieznany dzwiek \"" + a[0].toString() + "\""; return false; }
+    const std::string id = a[0].toString();
+    if (!host.playSound(id)) {
+      err.message = "play: nieznany dzwiek \"" + id + "\"" +
+                    suggestionSuffix(id, host.soundNames());
+      return false;
+    }
     return true;
   }
   if (name == "stop_audio") { host.stopAudio(); return true; }
@@ -145,7 +206,14 @@ bool callBuiltin(const std::string& name, const std::vector<Value>& a,
     if (a.size() < 3 || a.size() > 5) { err.message = "sprite: oczekiwano sprite(id,x,y[,flip_x[,flip_y]])"; return false; }
     if (a[0].type != Value::String) { err.message = "sprite: id musi byc tekstem"; return false; }
     auto sit = host.sprites->sprites.find(a[0].str);
-    if (sit == host.sprites->sprites.end()) { err.message = "sprite: nieznany sprite \"" + a[0].str + "\""; return false; }
+    if (sit == host.sprites->sprites.end()) {
+      std::vector<std::string> names;
+      names.reserve(host.sprites->sprites.size());
+      for (const auto& entry : host.sprites->sprites) names.push_back(entry.first);
+      err.message = "sprite: nieznany sprite \"" + a[0].str + "\"" +
+                    suggestionSuffix(a[0].str, names);
+      return false;
+    }
     double dx, dy;
     if (!num("sprite", a[1], dx, err) || !num("sprite", a[2], dy, err)) return false;
     bool fx = a.size() > 3 && a[3].truthy();
@@ -165,7 +233,14 @@ bool callBuiltin(const std::string& name, const std::vector<Value>& a,
     if (!need("map_draw", a, 3, err)) return false;
     if (a[0].type != Value::String) { err.message = "map_draw: id musi byc tekstem"; return false; }
     auto mit = host.maps->find(a[0].str);
-    if (mit == host.maps->end()) { err.message = "map_draw: nieznana mapa \"" + a[0].str + "\""; return false; }
+    if (mit == host.maps->end()) {
+      std::vector<std::string> names;
+      names.reserve(host.maps->size());
+      for (const auto& entry : *host.maps) names.push_back(entry.first);
+      err.message = "map_draw: nieznana mapa \"" + a[0].str + "\"" +
+                    suggestionSuffix(a[0].str, names);
+      return false;
+    }
     double dx, dy;
     if (!num("map_draw", a[1], dx, err) || !num("map_draw", a[2], dy, err)) return false;
     const TileMap& m = mit->second;
@@ -186,7 +261,13 @@ bool callBuiltin(const std::string& name, const std::vector<Value>& a,
       }
     return true;
   }
-  err.message = "nieznana funkcja wbudowana \"" + name + "\"";
+  {
+    std::vector<std::string> names;
+    names.reserve(easyScriptBuiltins().size());
+    for (const auto& b : easyScriptBuiltins()) names.push_back(b.name);
+    err.message = "nieznana funkcja wbudowana \"" + name + "\"" +
+                  suggestionSuffix(name, names);
+  }
   return false;
 }
 
