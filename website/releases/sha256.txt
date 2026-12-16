@@ -3,6 +3,10 @@
 1ce3252e973c1d08df53c804288c7cfd6de9a1e7ce58066cf16817daed8975bc  releases/0.1.0/Bravo_Setup_0.1.0.exe
 5698b84a241b2e19a624ee8fc4965a0f30c0854e92de15b892debea26a7eec57  releases/0.1.0/Bravo_Source_0.1.0.zip
 b30a8f99d49bfd56983d861190ba74d2ed3f9ff582649c9543427f7a6e81e069  releases/0.1.0/Bravo_Windows_portable_0.1.0.zip
+7aa4fbca34e26d407488c2c252990b15afb5b0f1409198d86fa31ccfb37a7262  releases/0.1.1-beta/Bravo_R36S_0.1.1.zip
+11e1c3b26a072d84e3262d4ff2273c41641b96caecd77d4a46497c940d569981  releases/0.1.1-beta/Bravo_Setup_0.1.1.exe
+370a91027670e347dc6f08084be0dc1827625fc2a888ac9b8f2a5b8b16ec73f7  releases/0.1.1-beta/Bravo_Source_0.1.1.zip
+49d43033ee36ff28cba8401ca04d203139782f7c79224cf5ca975710749f10e1  releases/0.1.1-beta/Bravo_Windows_portable_0.1.1.zip
 c484ee1d6fb468c181b0fb826a1a871f9f89d682316a5508b333dcb2734a6016  releases/0.2.1-beta/BravoGE_Setup_0.2.1-beta.exe
 80c2be858f8ac785c05b396e146af98f9a64877119693cb8f71976a5073bf20b  releases/0.2.1-beta/BravoGE_Windows_0.2.1-beta.zip
 65a1bdf4ba9a0b6a44723507e78f7ab2d0a723756999e7c626c4abb85848c62d  releases/beta_1.0.0/Bravo_R36S_beta_1.0.0.zip

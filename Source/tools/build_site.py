@@ -35,6 +35,7 @@ REPOS = ["bravo", "bravoge"]
 # Which GitHub release each hosted folder belongs to.
 FOLDER_RELEASE = {
     "0.1.0": ("bravo", "v0.1.0"),
+    "0.1.1-beta": ("bravo", "v0.1.1-beta"),
     "beta_1.0.0": ("bravo", "v1.0.0-beta"),
     "0.2.1-beta": ("bravoge", "v0.2.1-beta"),
 }
@@ -397,7 +398,7 @@ def layout(slug: str, title: str, desc: str, og: str, body: str) -> str:
     </nav>
   </div>
   <div class="wrap legal">
-    Bravo 0.1.0 Beta  |  BravoGE 0.2.1 Beta  |  160x120  |  256 colours  |  EN/PL - pixel art generated for this site.
+    Bravo 0.1.1 Beta  |  BravoGE 0.2.1 Beta  |  160x120  |  256 colours  |  EN/PL - pixel art generated for this site.
     Fonts: Press Start 2P &amp; VT323 (SIL OFL).
   </div>
 </footer>
@@ -429,11 +430,18 @@ def build_index(hashes: dict[str, str]) -> str:
     rel = "releases/0.2.1-beta/"
     ge_exe = rel + "BravoGE_Setup_0.2.1-beta.exe"
     ge_zip = rel + "BravoGE_Windows_0.2.1-beta.zip"
-    b = "releases/0.1.0/"
-    b_exe = b + "Bravo_Setup_0.1.0.exe"
-    b_zip = b + "Bravo_Windows_portable_0.1.0.zip"
-    b_r36s = b + "Bravo_R36S_0.1.0.zip"
-    b_src = b + "Bravo_Source_0.1.0.zip"
+    b = "releases/0.1.1-beta/"
+    b_exe = b + "Bravo_Setup_0.1.1.exe"
+    b_zip = b + "Bravo_Windows_portable_0.1.1.zip"
+    b_r36s = b + "Bravo_R36S_0.1.1.zip"
+    b_src = b + "Bravo_Source_0.1.1.zip"
+    b010 = "releases/0.1.0/"
+    b010_rows = "\n".join([
+        dl_row("Windows installer (0.1.0 Beta)", "development mode, --check, --version, live log()", b010 + "Bravo_Setup_0.1.0.exe", b010 + "Bravo_Setup_0.1.0.exe", hashes, True),
+        dl_row("Windows portable (0.1.0 Beta)", "no install needed", b010 + "Bravo_Windows_portable_0.1.0.zip", b010 + "Bravo_Windows_portable_0.1.0.zip", hashes, True),
+        dl_row("R36S handheld (0.1.0 Beta)", "ARM64 build of 0.1.0", b010 + "Bravo_R36S_0.1.0.zip", b010 + "Bravo_R36S_0.1.0.zip", hashes, True),
+        dl_row("Source code (0.1.0 Beta)", "source snapshot", b010 + "Bravo_Source_0.1.0.zip", b010 + "Bravo_Source_0.1.0.zip", hashes, True),
+    ])
     old = "releases/beta_1.0.0/"
     beta_rows = "\n".join([
         dl_row("Windows installer (beta 1.0.0)", "previous beta build", old + "Bravo_Setup_beta_1.0.0.exe", old + "Bravo_Setup_beta_1.0.0.exe", hashes, True),
@@ -445,15 +453,17 @@ def build_index(hashes: dict[str, str]) -> str:
   <section class="hero wrap" id="top">
     <div class="hero-grid">
       <div>
-        <span class="tag"><i></i>BravoGE 0.2.1 Beta  |  out now</span>
+        <span class="tag"><i></i>Bravo 0.1.1 Beta  |  out now</span>
         <h1>A tiny console.<br><span class="l">Big</span> <span class="p">ideas.</span></h1>
         <p class="lead">Bravo is a fantasy virtual console: a <b>160X120</b> screen,
           a <b>256-color</b> palette and games written in <b>EasyScript</b>.
           One launcher, four games, two platforms - your PC and the R36S.
-          <b>BravoGE</b> is the editor: a scene view, objects, scripts and a real
-          preview in the same Bravo runtime.</p>
+          <b>Bravo 0.1.1 Beta</b> adds the F3 debug overlay, screenshots,
+          input.json, safe saves and the R36S installer. <b>BravoGE</b> is the
+          editor: a scene view, objects, scripts and a real preview in the same
+          Bravo runtime.</p>
         <div class="cta">
-          <a class="btn" href="{ge_exe}" download>BravoGE 0.2.1 Beta installer</a>
+          <a class="btn" href="{b_exe}" download>Bravo 0.1.1 Beta installer</a>
           <a class="btn dark" href="#download">All downloads</a>
         </div>
       </div>
@@ -468,8 +478,8 @@ def build_index(hashes: dict[str, str]) -> str:
 
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track">
-      <span>160x120 screen</span><span>256 colours</span><span>EasyScript games</span><span>.brv packages</span><span>EN / PL</span><span>Windows</span><span>R36S ARM64</span><span>BravoGE 0.2.1 Beta</span>
-      <span>160x120 screen</span><span>256 colours</span><span>EasyScript games</span><span>.brv packages</span><span>EN / PL</span><span>Windows</span><span>R36S ARM64</span><span>BravoGE 0.2.1 Beta</span>
+      <span>160x120 screen</span><span>256 colours</span><span>EasyScript games</span><span>.brv packages</span><span>EN / PL</span><span>Windows</span><span>R36S ARM64</span><span>Bravo 0.1.1 Beta</span><span>BravoGE 0.2.1 Beta</span>
+      <span>160x120 screen</span><span>256 colours</span><span>EasyScript games</span><span>.brv packages</span><span>EN / PL</span><span>Windows</span><span>R36S ARM64</span><span>Bravo 0.1.1 Beta</span><span>BravoGE 0.2.1 Beta</span>
     </div>
   </div>
 
@@ -616,18 +626,23 @@ def build_index(hashes: dict[str, str]) -> str:
         <span class="name">BravoGE 0.2.1 Beta<small>scene view, objects, scripts, inspector, console - 0.2.1 Beta released</small></span>
         <span class="go">released &gt;&gt;</span>
       </a>
-      <a class="row" href="changelog.html">
+      <a class="row" href="#download">
         <span class="num">06</span>
+        <span class="name">Bravo 0.1.1 Beta<small>F3 overlay, screenshots, input.json, save recovery, crash isolation, R36S installer</small></span>
+        <span class="go">released &gt;&gt;</span>
+      </a>
+      <a class="row" href="changelog.html">
+        <span class="num">07</span>
         <span class="name">Changelog<small>generated from the real GitHub release notes of Bravo and BravoGE</small></span>
         <span class="go">read &gt;&gt;</span>
       </a>
       <a class="row" href="docs.html">
-        <span class="num">07</span>
+        <span class="num">08</span>
         <span class="name">Docs<small>EasyScript, Bravo CLI, BravoGE workspace, R36S setup</small></span>
         <span class="go">read &gt;&gt;</span>
       </a>
       <a class="row" href="https://github.com/g33k-dev-yt/bravo" target="_blank" rel="noopener">
-        <span class="num">08</span>
+        <span class="num">09</span>
         <span class="name">Source code<small>C++17  |  CMake  |  SDL2  |  test suites on GitHub</small></span>
         <span class="go">GitHub &gt;&gt;</span>
       </a>
@@ -642,7 +657,10 @@ def build_index(hashes: dict[str, str]) -> str:
     <p class="sub">Games are plain text scripts inside <span class="px">.brv</span>
       packages. The core has no SDL or ZIP dependencies - the platform layer
       owns windows, input and audio. Bravo also runs a BravoGE project folder
-      directly and validates it without opening a window.</p>
+      directly and validates it without opening a window. Bravo 0.1.1 Beta
+      hardens the runtime: F3 overlay, F12 / L1+R1 screenshots, input.json,
+      atomic saves with .bak recovery, crash isolation, lazy covers,
+      --check on a folder of .brv and a deterministic --shot.</p>
 
     <div class="codeblock" data-lang="easyscript">
       <div class="code-head"><span class="lang">EasyScript</span><button class="copy" type="button" data-copy>Copy</button></div>
@@ -686,8 +704,13 @@ function draw() {{
       </div>
       <div class="row">
         <span class="num">E</span>
-        <span class="name">Checks without a window<small>bravo --check validates a .brv, a project or a loose script; exit code 0 or 1, errors with file:line:column</small></span>
+        <span class="name">Checks without a window<small>bravo --check validates a .brv, a project, a loose script or every .brv in a folder; exit code 0 or 1, errors with file:line:column</small></span>
         <span class="go">CLI</span>
+      </div>
+      <div class="row">
+        <span class="num">F</span>
+        <span class="name">R36S installer<small>install_bravo_r36s.sh: install, upgrade, verify, rollback, status, uninstall; SHA-256 checked, saves and own .brv kept</small></span>
+        <span class="go">R36S</span>
       </div>
     </div>
   </section>
@@ -708,22 +731,34 @@ function draw() {{
 {dl_row("BravoGE installer", "recommended  |  bundled Qt  |  per-user install  |  uninstaller  |  keeps projects and settings", ge_exe, ge_exe, hashes, False)}
 {dl_row("BravoGE portable", "zip  |  unzip the whole folder, run BravoGE.exe  |  no Qt install needed", ge_zip, ge_zip, hashes, True)}
     </div>
-    <p class="dlnote">No <span class="inline-code">bravo.exe</span> is bundled: install Bravo 0.1.0 Beta (below) or set
+    <p class="dlnote">No <span class="inline-code">bravo.exe</span> is bundled: install Bravo 0.1.1 Beta (below) or set
       <span class="inline-code">BRAVO_RUNTIME</span>. Release page:
       <a href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.2.1-beta" target="_blank" rel="noopener">github.com/g33k-dev-yt/bravoge | v0.2.1-beta</a>.</p>
 
     <div class="section-head" style="margin:34px 0 12px">
-      <h2 style="font-size:15px">Bravo 0.1.0 Beta - console runtime and launcher</h2>
+      <h2 style="font-size:15px">Bravo 0.1.1 Beta - console runtime and launcher</h2>
     </div>
-    <p class="sub" style="margin-bottom:18px">Same games and launcher everywhere, plus development mode for
-      BravoGE projects, <span class="px">--check</span> and <span class="px">--version</span>. Saves and
-      collections live next to the executable, so nothing is lost on uninstall.</p>
+    <p class="sub" style="margin-bottom:18px">Sidequests B1-B14: F3 debug overlay and F12 / L1+R1 screenshots on
+      device, <span class="px">bravo_data/input.json</span> key mapping, atomic saves with
+      <span class="px">.bak</span> recovery, crash isolation, remembered search/sort/shelf, empty-library path,
+      lazy covers (<span class="px">BRAVO_MEMORY=1</span>), startup timing (<span class="px">BRAVO_TIMING=1</span>),
+      <span class="px">--check</span> on a folder of <span class="px">.brv</span> and a deterministic
+      <span class="px">--shot</span>. The R36S zip adds <span class="px">install_bravo_r36s.sh</span>
+      (install, upgrade, verify, rollback, status, uninstall). Saves and collections live next to the
+      executable, so nothing is lost on uninstall.</p>
 
     <div class="dl">
-{dl_row("Windows installer", "recommended  |  shortcuts included  |  keeps your saves on uninstall", b_exe, b_exe, hashes, False)}
-{dl_row("Windows portable", "zip  |  no install, run from any folder", b_zip, b_zip, hashes, True)}
-{dl_row("R36S handheld", "ARM64  |  EmulationStation Ports  |  640x480 = 4x the 160x120 screen  |  setup guide inside", b_r36s, b_r36s, hashes, True)}
-{dl_row("Source code", "C++17  |  CMake  |  SDL2  |  build it yourself", b_src, b_src, hashes, True)}
+{dl_row("Windows installer", "recommended  |  0.1.1 Beta  |  shortcuts included  |  keeps your saves on uninstall", b_exe, b_exe, hashes, False)}
+{dl_row("Windows portable", "zip  |  0.1.1 Beta  |  no install, run from any folder", b_zip, b_zip, hashes, True)}
+{dl_row("R36S handheld", "ARM64  |  0.1.1 Beta  |  EmulationStation Ports  |  640x480 = 4x the 160x120 screen  |  installer + setup guide inside", b_r36s, b_r36s, hashes, True)}
+{dl_row("Source code", "C++17  |  CMake  |  SDL2  |  0.1.1 Beta source snapshot", b_src, b_src, hashes, True)}
+    </div>
+
+    <div class="section-head" style="margin:34px 0 12px">
+      <h2 style="font-size:15px">Older package: Bravo 0.1.0 Beta</h2>
+    </div>
+    <div class="dl">
+{b010_rows}
     </div>
 
     <div class="section-head" style="margin:34px 0 12px">
@@ -734,13 +769,15 @@ function draw() {{
     </div>
 
     <p class="dlnote">Full release pages and notes:
-      <a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v0.1.0" target="_blank" rel="noopener">github.com/g33k-dev-yt/bravo | v0.1.0</a> and
+      <a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v0.1.1-beta" target="_blank" rel="noopener">github.com/g33k-dev-yt/bravo | v0.1.1-beta</a>,
+      <a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v0.1.0" target="_blank" rel="noopener">v0.1.0</a> and
       <a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v1.0.0-beta" target="_blank" rel="noopener">v1.0.0-beta</a>.</p>
   </section>"""
     return layout(
         "index",
-        "BRAVO - a tiny fantasy console | Bravo 0.1.0 Beta and BravoGE 0.2.1 Beta",
+        "BRAVO - a tiny fantasy console | Bravo 0.1.1 Beta and BravoGE 0.2.1 Beta",
         "Bravo is a 160x120 fantasy console with 256 colors and games written in EasyScript. "
+        "Bravo 0.1.1 Beta adds debug overlay, screenshots, input mapping, save recovery and the R36S installer. "
         "BravoGE 0.2.1 Beta adds a scene view, objects, scripts, an inspector and a console. "
         "Windows and the R36S handheld. A Moron Bytes Game Studio product.",
         "home", body)
@@ -776,10 +813,20 @@ def docs_body() -> str:
           <code>src/main.es</code>, palette, sprites, maps and WAV sounds. Four games
           ship with the launcher: Simple Chess, Tiny Garden, Star Dodger, Brick Buster.</li>
         <li><b>Launcher:</b> covers, shelves, search, playtime and gamepad support,
-          in English and Polish.</li>
+          in English and Polish. <code>T</code> cycles sorting (A-Z, Z-A, last played);
+          search, sort and the open shelf are remembered between runs; an empty
+          library shows the real <code>games/</code> path it looked in.</li>
         <li><b>Saves:</b> stored next to the executable (or in the package's data
-          folder) and kept on uninstall. A BravoGE project opened in development mode
-          uses the save slot <code>dev.&lt;slug&gt;</code>.</li>
+          folder) and kept on uninstall. Written atomically with a <code>saves.txt.bak</code>
+          copy; a damaged file goes to <code>saves.txt.corrupt</code> and is recovered
+          from the backup. Playtime is tracked in milliseconds. A BravoGE project
+          opened in development mode uses the save slot <code>dev.&lt;slug&gt;</code>.</li>
+        <li><b>In game:</b> <code>F3</code> toggles the debug overlay (FPS, instructions,
+          memory; <code>BRAVO_DEBUG=1</code> starts with it on), <code>F12</code> (or
+          <code>L1+R1</code> on a pad) saves <code>bravo_data/screenshots/shot_NNNN.ppm</code>.
+          <code>bravo_data/input.json</code> remaps keys per button; a malformed file
+          is reported and the defaults stay. A crashing game returns to the launcher
+          with an error code.</li>
       </ul>
     </div>
   </section>
@@ -844,8 +891,20 @@ function draw() {
         <tbody>
           <tr><td><code>bravo --version</code></td><td>Prints the runtime version and exits.</td></tr>
           <tr><td><code>bravo --check &lt;path&gt;</code></td><td>Validates a <code>.brv</code> package, a BravoGE project folder or a loose script without opening a window. Exit code 0 when valid, 1 on errors; errors carry file, line and column. Modifies nothing.</td></tr>
+          <tr><td><code>bravo --check &lt;folder&gt;</code></td><td>Validates every <code>.brv</code> in a folder, prints one verdict per file and a summary (<code>N games: X ok, Y with errors</code>). Empty folder exits 1.</td></tr>
           <tr><td><code>bravo path\\to\\project</code></td><td>Runs a BravoGE project folder directly in development mode: same palette, sprites, maps and sounds as the editor preview, save slot <code>dev.&lt;slug&gt;</code>.</td></tr>
-          <tr><td><code>bravo --shot out.ppm &lt;game&gt; --steps=N</code></td><td>Runs the game headless for N steps and writes the frame as a PPM image - used for deterministic screenshots.</td></tr>
+          <tr><td><code>bravo --shot out.ppm &lt;game&gt; --steps=N</code></td><td>Runs the game headless for N steps and writes the frame as a PPM image. The RNG is seeded, so the same input produces a byte-identical file.</td></tr>
+        </tbody>
+      </table>
+      <h3>Environment variables</h3>
+      <table>
+        <thead><tr><th>Variable</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code>BRAVO_TIMING=1</code></td><td>Prints startup timings (<code>Bravo: start launcher: ...</code>).</td></tr>
+          <tr><td><code>BRAVO_MEMORY=1</code></td><td>Prints cover cache and process memory numbers (<code>Bravo: pamiec: ...</code>).</td></tr>
+          <tr><td><code>BRAVO_DEBUG=1</code></td><td>Starts a game with the F3 debug overlay on.</td></tr>
+          <tr><td><code>BRAVO_LANG=pl|en</code></td><td>Language of command line messages.</td></tr>
+          <tr><td><code>BRAVO_INSTR_LIMIT=N</code></td><td>Overrides the per-frame instruction budget.</td></tr>
         </tbody>
       </table>
     </div>
@@ -902,9 +961,22 @@ function draw() {
         <li>The R36S screen is <b>640x480</b> (4:3) - exactly <b>4x</b> the Bravo
           160x120 screen. Every pixel becomes a 4x4 block; the image is not blurred.</li>
         <li>Download the <b>R36S</b> zip from the <a href="index.html#download">downloads</a>
-          section and follow the setup guide inside: copy the <code>ports/BRAVO</code>
-          folder and <code>ports/Bravo.sh</code> into the <code>ports</code> folder of
-          the EmulationStation SD card, then start Bravo from the Ports menu.</li>
+          section. It contains <code>bravo</code> (ARM64), <code>Bravo.sh</code>,
+          <code>install_bravo_r36s.sh</code>, <code>SHA256SUMS</code> and the setup guide.
+          Run <code>sh install_bravo_r36s.sh install</code> to install into
+          <code>/roms/ports</code> (or copy the folder to <code>/roms/ports/BRAVO</code>
+          and <code>Bravo.sh</code> to <code>/roms/ports/Bravo.sh</code>), then start
+          Bravo from the Ports menu.</li>
+        <li>The installer also handles <code>upgrade</code>, <code>verify</code>,
+          <code>rollback</code>, <code>status</code> and <code>uninstall</code>. Every
+          file is checked with SHA-256 before and after copying; the last three
+          upgrades keep a backup. Saves (<code>bravo_saves/</code>), settings and
+          collections (<code>bravo_data/</code>), <code>conf/</code> and your own
+          <code>.brv</code> files are never deleted or overwritten.</li>
+        <li>In game on a pad: <code>L1+R1</code> takes a screenshot to
+          <code>bravo_data/screenshots/</code>, <code>Select+Start</code> (held about
+          half a second) quits to the launcher. <code>F3</code> works with a USB
+          keyboard; <code>bravo_data/input.json</code> remaps keyboard keys.</li>
         <li>Bravo is also runnable directly from the shell; saves and collections
           stay next to the installed program and are not part of the archive.</li>
       </ul>
@@ -953,7 +1025,7 @@ def legal_body() -> str:
   <section class="wrap" id="privacy">
     <div class="doc-section">
       <h2>Privacy</h2>
-      <p class="updated">Last updated: 15 December 2026</p>
+      <p class="updated">Last updated: 16 December 2026</p>
       <ul>
         <li><b>No accounts, no analytics, no advertising, no third-party scripts.</b>
           This is a static site; every file is served from this domain.</li>
@@ -975,7 +1047,7 @@ def legal_body() -> str:
   <section class="wrap" id="cookies">
     <div class="doc-section">
       <h2>Cookies</h2>
-      <p class="updated">Last updated: 15 December 2026</p>
+      <p class="updated">Last updated: 16 December 2026</p>
       <p>This site sets <b>no cookies</b> - neither its own nor from third parties.
         No fonts, images or scripts are loaded from other domains. The storage
         notice stores your click in <code>localStorage</code> under
@@ -987,7 +1059,7 @@ def legal_body() -> str:
   <section class="wrap" id="terms">
     <div class="doc-section">
       <h2>Terms</h2>
-      <p class="updated">Last updated: 15 December 2026</p>
+      <p class="updated">Last updated: 16 December 2026</p>
       <ul>
         <li>Bravo, BravoGE and the games in the launcher are provided <b>as they
           are</b>, in beta, without warranty of any kind. Back up your projects
@@ -1009,7 +1081,7 @@ def legal_body() -> str:
   <section class="wrap" id="licenses">
     <div class="doc-section">
       <h2>Licenses</h2>
-      <p class="updated">Last updated: 15 December 2026</p>
+      <p class="updated">Last updated: 16 December 2026</p>
       <h3>Site</h3>
       <ul>
         <li>All pixel art on this site (logo, covers, console, Open Graph

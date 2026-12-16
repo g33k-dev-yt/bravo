@@ -78,10 +78,20 @@
           <code>src/main.es</code>, palette, sprites, maps and WAV sounds. Four games
           ship with the launcher: Simple Chess, Tiny Garden, Star Dodger, Brick Buster.</li>
         <li><b>Launcher:</b> covers, shelves, search, playtime and gamepad support,
-          in English and Polish.</li>
+          in English and Polish. <code>T</code> cycles sorting (A-Z, Z-A, last played);
+          search, sort and the open shelf are remembered between runs; an empty
+          library shows the real <code>games/</code> path it looked in.</li>
         <li><b>Saves:</b> stored next to the executable (or in the package's data
-          folder) and kept on uninstall. A BravoGE project opened in development mode
-          uses the save slot <code>dev.&lt;slug&gt;</code>.</li>
+          folder) and kept on uninstall. Written atomically with a <code>saves.txt.bak</code>
+          copy; a damaged file goes to <code>saves.txt.corrupt</code> and is recovered
+          from the backup. Playtime is tracked in milliseconds. A BravoGE project
+          opened in development mode uses the save slot <code>dev.&lt;slug&gt;</code>.</li>
+        <li><b>In game:</b> <code>F3</code> toggles the debug overlay (FPS, instructions,
+          memory; <code>BRAVO_DEBUG=1</code> starts with it on), <code>F12</code> (or
+          <code>L1+R1</code> on a pad) saves <code>bravo_data/screenshots/shot_NNNN.ppm</code>.
+          <code>bravo_data/input.json</code> remaps keys per button; a malformed file
+          is reported and the defaults stay. A crashing game returns to the launcher
+          with an error code.</li>
       </ul>
     </div>
   </section>
@@ -146,8 +156,20 @@ function draw() {
         <tbody>
           <tr><td><code>bravo --version</code></td><td>Prints the runtime version and exits.</td></tr>
           <tr><td><code>bravo --check &lt;path&gt;</code></td><td>Validates a <code>.brv</code> package, a BravoGE project folder or a loose script without opening a window. Exit code 0 when valid, 1 on errors; errors carry file, line and column. Modifies nothing.</td></tr>
+          <tr><td><code>bravo --check &lt;folder&gt;</code></td><td>Validates every <code>.brv</code> in a folder, prints one verdict per file and a summary (<code>N games: X ok, Y with errors</code>). Empty folder exits 1.</td></tr>
           <tr><td><code>bravo path\to\project</code></td><td>Runs a BravoGE project folder directly in development mode: same palette, sprites, maps and sounds as the editor preview, save slot <code>dev.&lt;slug&gt;</code>.</td></tr>
-          <tr><td><code>bravo --shot out.ppm &lt;game&gt; --steps=N</code></td><td>Runs the game headless for N steps and writes the frame as a PPM image - used for deterministic screenshots.</td></tr>
+          <tr><td><code>bravo --shot out.ppm &lt;game&gt; --steps=N</code></td><td>Runs the game headless for N steps and writes the frame as a PPM image. The RNG is seeded, so the same input produces a byte-identical file.</td></tr>
+        </tbody>
+      </table>
+      <h3>Environment variables</h3>
+      <table>
+        <thead><tr><th>Variable</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code>BRAVO_TIMING=1</code></td><td>Prints startup timings (<code>Bravo: start launcher: ...</code>).</td></tr>
+          <tr><td><code>BRAVO_MEMORY=1</code></td><td>Prints cover cache and process memory numbers (<code>Bravo: pamiec: ...</code>).</td></tr>
+          <tr><td><code>BRAVO_DEBUG=1</code></td><td>Starts a game with the F3 debug overlay on.</td></tr>
+          <tr><td><code>BRAVO_LANG=pl|en</code></td><td>Language of command line messages.</td></tr>
+          <tr><td><code>BRAVO_INSTR_LIMIT=N</code></td><td>Overrides the per-frame instruction budget.</td></tr>
         </tbody>
       </table>
     </div>
@@ -204,9 +226,22 @@ function draw() {
         <li>The R36S screen is <b>640x480</b> (4:3) - exactly <b>4x</b> the Bravo
           160x120 screen. Every pixel becomes a 4x4 block; the image is not blurred.</li>
         <li>Download the <b>R36S</b> zip from the <a href="index.html#download">downloads</a>
-          section and follow the setup guide inside: copy the <code>ports/BRAVO</code>
-          folder and <code>ports/Bravo.sh</code> into the <code>ports</code> folder of
-          the EmulationStation SD card, then start Bravo from the Ports menu.</li>
+          section. It contains <code>bravo</code> (ARM64), <code>Bravo.sh</code>,
+          <code>install_bravo_r36s.sh</code>, <code>SHA256SUMS</code> and the setup guide.
+          Run <code>sh install_bravo_r36s.sh install</code> to install into
+          <code>/roms/ports</code> (or copy the folder to <code>/roms/ports/BRAVO</code>
+          and <code>Bravo.sh</code> to <code>/roms/ports/Bravo.sh</code>), then start
+          Bravo from the Ports menu.</li>
+        <li>The installer also handles <code>upgrade</code>, <code>verify</code>,
+          <code>rollback</code>, <code>status</code> and <code>uninstall</code>. Every
+          file is checked with SHA-256 before and after copying; the last three
+          upgrades keep a backup. Saves (<code>bravo_saves/</code>), settings and
+          collections (<code>bravo_data/</code>), <code>conf/</code> and your own
+          <code>.brv</code> files are never deleted or overwritten.</li>
+        <li>In game on a pad: <code>L1+R1</code> takes a screenshot to
+          <code>bravo_data/screenshots/</code>, <code>Select+Start</code> (held about
+          half a second) quits to the launcher. <code>F3</code> works with a USB
+          keyboard; <code>bravo_data/input.json</code> remaps keyboard keys.</li>
         <li>Bravo is also runnable directly from the shell; saves and collections
           stay next to the installed program and are not part of the archive.</li>
       </ul>
@@ -249,7 +284,7 @@ Source\tools\package_windows.bat 0.2.1</pre>
     </nav>
   </div>
   <div class="wrap legal">
-    Bravo 0.1.0 Beta  |  BravoGE 0.2.1 Beta  |  160x120  |  256 colours  |  EN/PL - pixel art generated for this site.
+    Bravo 0.1.1 Beta  |  BravoGE 0.2.1 Beta  |  160x120  |  256 colours  |  EN/PL - pixel art generated for this site.
     Fonts: Press Start 2P &amp; VT323 (SIL OFL).
   </div>
 </footer>
