@@ -23,6 +23,10 @@ add_library(bravo_core STATIC
   suggest.cpp
   random_gen.cpp
   format_es.cpp
+  launcher_log.cpp
+  platform_status.cpp
+  path_utf8.cpp
+  palette_check.cpp
 )
 target_include_directories(bravo_core PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR}

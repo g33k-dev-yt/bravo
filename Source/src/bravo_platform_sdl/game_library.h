@@ -5,9 +5,11 @@
 
 namespace bravo {
 
-// Scan a folder for *.brv packages, validate each manifest and collect
-// cover art (assets/cover.png). Enumeration order: by title, case-insensitive.
-// Broken packages are reported in warnings but do not stop the scan.
+// Scan a folder for *.brv packages, lightly validate each manifest and collect
+// cover art (assets/cover.png). Enumeration order: by title, case-insensitive,
+// broken packages last. Broken packages stay in the list with broken=true and
+// the reason in error (B18); they are also reported in warnings. File names are
+// UTF-8 (B37); case-only collisions are reported in warnings (B38).
 bool scanGameFolder(const std::string& folder, std::vector<LibraryEntry>& out,
                     std::vector<std::string>& warnings);
 

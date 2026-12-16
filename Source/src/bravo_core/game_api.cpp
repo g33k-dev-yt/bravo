@@ -83,19 +83,40 @@ const std::vector<BuiltinSpec>& easyScriptBuiltins() {
   return kBuiltins;
 }
 
+const std::vector<DeprecatedBuiltin>& deprecatedBuiltins() {
+  static const std::vector<DeprecatedBuiltin> kAliases = {
+      {"cls", "clear", "0.1.3", "TBD"},
+      {"fill_rect", "rect", "0.1.3", "TBD"},
+      {"print_text", "text", "0.1.3", "TBD"},
+  };
+  return kAliases;
+}
+
+const char* deprecatedBuiltinReplacement(const std::string& name) {
+  for (const auto& d : deprecatedBuiltins())
+    if (name == d.oldName) return d.replacement;
+  return nullptr;
+}
+
 bool isBuiltinName(const std::string& n) {
   // Hot path: every call expression asks this. Built once from the table.
   static const std::unordered_set<std::string> names = [] {
     std::unordered_set<std::string> s;
     for (const auto& b : easyScriptBuiltins()) s.insert(b.name);
+    for (const auto& d : deprecatedBuiltins()) s.insert(d.oldName);
     return s;
   }();
   return names.count(n) != 0;
 }
 
-bool callBuiltin(const std::string& name, const std::vector<Value>& a,
+bool callBuiltin(const std::string& origName, const std::vector<Value>& a,
                  GameHost& host, Value& out, RuntimeError& err) {
   out = Value::nil();
+  // E33: deprecated aliases are resolved to their canonical built-in. The
+  // error messages inside the implementation name the canonical function.
+  const std::string name = deprecatedBuiltinReplacement(origName)
+                               ? std::string(deprecatedBuiltinReplacement(origName))
+                               : origName;
   auto& fb = *host.fb;
   if (name == "clear") {
     if (!need("clear", a, 1, err)) return false;

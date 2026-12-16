@@ -17,7 +17,15 @@ struct ZipLimits {
 };
 
 // Returns files: normalized entry name -> contents. False + errorOut on failure.
+// The path is UTF-8; the file is opened through std::filesystem so Polish and
+// other non-ASCII names work on Windows too (B37).
 bool readZipArchive(const std::string& path, std::map<std::string, std::vector<std::uint8_t>>& out,
                       const ZipLimits& limits, std::string& errorOut);
+
+// B18: reads one member without unpacking the rest of the archive. Used by the
+// light library scan (manifest, optional palette and cover only). False when
+// the archive is damaged, the member is missing or exceeds maxBytes.
+bool readZipMemberUtf8(const std::string& path, const std::string& member,
+                       std::vector<std::uint8_t>& out, size_t maxBytes, std::string& errorOut);
 
 } // namespace bravo
