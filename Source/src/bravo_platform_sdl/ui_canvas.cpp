@@ -323,6 +323,7 @@ bool UiCanvas::poll(UiInput& in) {
           case SDLK_c: if (!e.key.repeat && !typing) in.collectToggle = true; break;
           case SDLK_x: if (!e.key.repeat && !typing) in.rename = true; break;
           case SDLK_DELETE: if (!e.key.repeat && !typing) in.deleteItem = true; break;
+          case SDLK_i: if (!e.key.repeat && !typing) in.importScan = true; break;
           case SDLK_F11: if (!e.key.repeat) in.fullscreen = true; break;
           case SDLK_SLASH: in.searchFocus = true; break;
           default: break;
@@ -380,6 +381,7 @@ bool UiCanvas::poll(UiInput& in) {
           case SDL_CONTROLLER_BUTTON_START: in.confirm = true; break;
           case SDL_CONTROLLER_BUTTON_BACK: in.back = true; in.cancel = true; break;
           case SDL_CONTROLLER_BUTTON_Y: in.language = true; break;
+          case SDL_CONTROLLER_BUTTON_X: in.importScan = true; break;
           // Shoulders manage collections on a pad (R36S has L1/R1):
           // L1 toggles the selected game, R1 creates a shelf.
           case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: in.collectToggle = true; break;
@@ -397,6 +399,7 @@ bool UiCanvas::poll(UiInput& in) {
           case 0: in.back = true; in.cancel = true; break;
           case 1: in.confirm = true; break;
           case 3: in.language = true; break;
+          case 2: in.importScan = true; break; // X
           case 4: in.collectToggle = true; break; // L1
           case 5: in.newCollection = true; break; // R1
           case 8: in.up = true; break;

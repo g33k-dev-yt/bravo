@@ -14,6 +14,8 @@
 //   bravo --check --json <target>          -> the same result as JSON (B20);
 //                                             --strict makes warnings fail too
 //   bravo --self-test                      -> display/input/audio/save check (B21)
+//   bravo --import <file.brv>              -> validate and copy a package into the library
+//   bravo --import-scan [folder]           -> import every .brv found under folder (default .)
 //   bravo --format <script.es> [--write]   -> print the canonically formatted
 //                                             script (--write updates the file)
 //   bravo --shot out.ppm <game> [--steps=N] -> headless PPM frame capture
@@ -31,6 +33,8 @@
 #include "format_es.h"
 #include "framebuffer.h"
 #include "game_loader.h"
+#include "game_library.h"
+#include "package_loader.h"
 #include "game_runner.h"
 #include "input.h"
 #include "launcher.h"
@@ -68,12 +72,17 @@ namespace {
 // opened by double-clicking, Windows gives it a console of its own; hide that
 // window so the player only sees the game. A console shared with a shell is
 // left alone.
+bool gOwnConsole = false; // Windows: started by double-click, we own a hidden console
+
 void hideOwnConsole(bool cliMode) {
 #ifdef _WIN32
   if (cliMode) return;
   if (const HWND console = GetConsoleWindow()) {
     DWORD pids[4];
-    if (GetConsoleProcessList(pids, 4) == 1) ShowWindow(console, SW_HIDE);
+    if (GetConsoleProcessList(pids, 4) == 1) {
+      gOwnConsole = true;
+      ShowWindow(console, SW_HIDE);
+    }
   }
 #else
   (void)cliMode;
@@ -758,6 +767,45 @@ int runSelfTest() {
   std::cout.flush();
   return all ? 0 : 1;
 }
+// `.brv` import: used by the Windows file association (double-click) and by
+// `bravo --import <file.brv>` / `--import-scan <folder>` (R36S: Bravo.sh calls
+// it on the ports folder at start). A GUI double-click has no console, so on
+// Windows the result is also shown in a message box.
+void showImportMessage(const std::string& text) {
+#ifdef _WIN32
+  if (gOwnConsole) MessageBoxA(nullptr, text.c_str(), "Bravo", MB_OK | MB_ICONINFORMATION);
+#else
+  (void)text;
+#endif
+}
+
+int runImport(const std::string& src) {
+  std::string out, err;
+  if (!bravo::importBrvFile(src, out, err)) {
+    const std::string msg = "Bravo: nie zaimportowano: " + err + (src.empty() ? "" : " (" + src + ")");
+    std::cerr << msg << "\n";
+    showImportMessage(msg);
+    return 1;
+  }
+  bravo::GamePackage pkg;
+  std::string perr;
+  std::string title = "gra";
+  if (bravo::inspectBrvPackage(out, pkg, perr) && !pkg.title.empty()) title = pkg.title;
+  const std::string msg = "Bravo: zaimportowano \"" + title + "\" do biblioteki (" + out + ")";
+  std::cout << msg << "\n";
+  showImportMessage("Zaimportowano do biblioteki Bravo: " + title + "\n\n" + out);
+  return 0;
+}
+
+int runImportScan(const std::string& root) {
+  std::vector<std::string> imported, skipped;
+  const int n = bravo::importBrvFromFolder(root, imported, skipped);
+  std::cout << "Bravo: import z \"" << root << "\": " << n << " nowych gier\n";
+  for (const auto& p : imported) std::cout << "Bravo:   + " << p << "\n";
+  for (const auto& s : skipped) std::cerr << "Bravo:   pominieto " << s << "\n";
+  std::cout.flush();
+  return 0;
+}
 } // namespace
 
 int SDL_main(int argc, char** argv);
@@ -771,6 +819,7 @@ int SDL_main(int argc, char** argv) {
   int shotSteps = 30;
   bool check = false, version = false, devMissingPath = false;
   bool format = false, formatWrite = false, selfTest = false;
+  std::string importPath, importScanPath;
   CheckOptions checkOpt;
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
@@ -782,6 +831,11 @@ int SDL_main(int argc, char** argv) {
     else if (a == "--strict") checkOpt.strict = true;
     else if (a == "--verbose") checkOpt.verbose = true;
     else if (a == "--self-test") selfTest = true;
+    else if (a == "--import" && i + 1 < argc) importPath = argv[++i];
+    else if (a == "--import-scan") {
+      if (i + 1 < argc && argv[i + 1][0] != '-') importScanPath = argv[++i];
+      else importScanPath = ".";
+    }
     else if (a == "--format") format = true;
     else if (a == "--write") formatWrite = true;
     else if (a == "--version" || a == "-v") version = true;
@@ -802,6 +856,22 @@ int SDL_main(int argc, char** argv) {
     const int rc = runFormat(runPath, formatWrite);
     startup.mark("format");
     bravo::printStartupTiming("format", startup);
+    return rc;
+  }
+  if (!importPath.empty()) {
+    const int rc = runImport(importPath);
+    startup.mark("import");
+    bravo::printStartupTiming("import", startup);
+    // Double-clicking a .brv in Explorer (hidden own console) opens the
+    // launcher afterwards so the player sees the imported game in the library;
+    // a script or shell running --import just gets the exit code.
+    if (rc == 0 && gOwnConsole) return bravo::runLauncherLoop();
+    return rc;
+  }
+  if (!importScanPath.empty()) {
+    const int rc = runImportScan(importScanPath);
+    startup.mark("import");
+    bravo::printStartupTiming("import", startup);
     return rc;
   }
   if (version) {

@@ -17,6 +17,7 @@ Sterowanie:
   L                        jezyk interfejsu: ENGLISH (domyslny) / POLSKI
   T                        sortowanie biblioteki: A-Z / Z-A / OSTATNIO GRANE
   R                        odswiez liste gier
+  I                        znajdz i zaimportuj luźne pliki .brv (pad: X)
   Esc                      wyjscie (w grze: powrot do launchera)
   F11                      pelny ekran
 
@@ -107,6 +108,17 @@ odtworzenie z .bak).
 Dodawanie gier
 --------------
 Wrzuc pliki .brv do folderu games\ i wcisnij R w launcherze.
+
+Dwuklik na pliku .brv (skojarzenie rejestruje instalator): Bravo sprawdza
+paczek, kopiuje go do biblioteki i otwiera launcher z nowa gra. Z wiersza
+polecen:  bravo.exe --import gra.brv  oraz  bravo.exe --import-scan folder
+(kopiuje kazdy poprawny .brv znaleziony w folderze i podfolderach; uszkodzone
+i juz zaimportowane pomija). Klawisz I w launcherze (pad: X) szuka luźnych
+.brv w Pobranych, na Pulpicie, obok bravo.exe i w biezacym folderze, pokazuje
+licznik znalezionych i pyta przed importem (Enter = importuj, Esc = anuluj).
+Jesli folder programu jest tylko do czytania (Program Files), import idzie do
+%LOCALAPPDATA%\Bravo\games - launcher czyta oba foldery. Zapisy sa
+przypisane do id gry, wiec podmiana paczki na nowsza wersje ich nie kasuje.
 
 Zawartosc
 ---------

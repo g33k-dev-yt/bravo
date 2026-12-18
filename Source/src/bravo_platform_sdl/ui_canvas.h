@@ -28,6 +28,7 @@ struct UiInput {
   bool collectToggle = false;
   bool rename = false;
   bool deleteItem = false;
+  bool importScan = false; // I / pad X: look for .brv files to import
   bool cancel = false;     // pad B / Back: closes a dialog without editing text
   std::string text;        // printable characters typed this frame (search)
 };

@@ -1,4 +1,4 @@
-; Bravo Virtual Console - Windows installer (0.1.2)
+; Bravo Virtual Console - Windows installer (0.1.3)
 ; Build: makensis bravo.nsi  (NSIS available at "C:\Program Files (x86)\NSIS\makensis.exe")
 ;
 ; The beta 1.0.0 release folders stay untouched; a fresh release can point the
@@ -25,17 +25,17 @@ SetCompressor /SOLID lzma
 
 Name "Bravo Virtual Console"
 !ifndef BRAVO_OUTFILE
-  !define BRAVO_OUTFILE "Bravo_Setup_0.1.2.exe"
+  !define BRAVO_OUTFILE "Bravo_Setup_0.1.3.exe"
 !endif
 OutFile "${BRAVO_OUTFILE}"
 InstallDir "$PROGRAMFILES64\Bravo"
 RequestExecutionLevel admin
 
-VIProductVersion "0.1.2.0"
+VIProductVersion "0.1.3.0"
 VIAddVersionKey "ProductName" "Bravo Virtual Console"
 VIAddVersionKey "FileDescription" "Bravo Virtual Console installer"
 VIAddVersionKey "CompanyName" "Moron Bytes Game Studio"
-VIAddVersionKey "FileVersion" "0.1.2.0"
+VIAddVersionKey "FileVersion" "0.1.3.0"
 
 !define MUI_ABORTWARNING
 !insertmacro MUI_PAGE_WELCOME
@@ -68,14 +68,28 @@ Section "Bravo (required)"
     WriteUninstaller "$INSTDIR\uninstall.exe"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BravoVirtualConsole" "DisplayName" "Bravo Virtual Console"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BravoVirtualConsole" "UninstallString" '"$INSTDIR\uninstall.exe"'
-    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BravoVirtualConsole" "DisplayVersion" "0.1.2"
+    WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BravoVirtualConsole" "DisplayVersion" "0.1.3"
     WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BravoVirtualConsole" "Publisher" "Moron Bytes Game Studio"
+    ; .brv packages open with Bravo: double-click imports the game into the
+    ; library (copy to the user games folder) and opens the launcher.
+    WriteRegStr HKLM "Software\Classes\.brv" "" "Bravo.GamePackage"
+    WriteRegStr HKLM "Software\Classes\Bravo.GamePackage" "" "Bravo Game Package"
+    WriteRegStr HKLM "Software\Classes\Bravo.GamePackage" "FriendlyTypeName" "Gra Bravo"
+    WriteRegStr HKLM "Software\Classes\Bravo.GamePackage\DefaultIcon" "" "$INSTDIR\bravo.exe,0"
+    WriteRegStr HKLM "Software\Classes\Bravo.GamePackage\shell\open\command" "" '"$INSTDIR\bravo.exe" --import "%1"'
+    System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 SectionEnd
 
 Section "Uninstall"
     Delete "$DESKTOP\Bravo Virtual Console.lnk"
     RMDir /r "$SMPROGRAMS\Bravo Virtual Console"
     DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\BravoVirtualConsole"
+    ; Remove the .brv association only when it still points at this install.
+    ReadRegStr $0 HKLM "Software\Classes\.brv" ""
+    StrCmp $0 "Bravo.GamePackage" 0 +2
+      DeleteRegKey HKLM "Software\Classes\.brv"
+    DeleteRegKey HKLM "Software\Classes\Bravo.GamePackage"
+    System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
     ; Remove program files but keep user saves/settings (bravo_saves, bravo_data).
     RMDir /r "$INSTDIR\games"
     RMDir /r "$INSTDIR\assets"

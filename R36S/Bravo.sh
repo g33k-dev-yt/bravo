@@ -76,6 +76,13 @@ done
 
 chmod +x "$GAMEDIR/bravo" 2>/dev/null
 
+# Import .brv packages copied anywhere onto the SD card (ports folder, roms,
+# downloads, home) into the library; already-imported and broken files are
+# skipped. The same scan is available in the launcher under I / pad X.
+for d in "$GAMEDIR" /roms/ports /roms/roms /roms/downloads "$HOME"; do
+  [ -d "$d" ] && ./bravo --import-scan "$d" 2>&1 | sed "s/^/bravo-import: /"
+done
+
 # --- run ---------------------------------------------------------------------
 # Bravo reads the R36S pad directly and has a built-in exit combo (Select+Start
 # held ~0.5 s), so gptokeyb is optional: only start it if a config ships with the

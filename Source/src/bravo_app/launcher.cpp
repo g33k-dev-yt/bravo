@@ -12,6 +12,7 @@
 #include "localization.h"
 #include "memory_info.h"
 #include "palette.h"
+#include "path_utf8.h"
 #include "png_loader.h"
 #include "startup_timer.h"
 #include "ui_canvas.h"
@@ -23,6 +24,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <string>
@@ -30,6 +32,7 @@
 namespace bravo {
 namespace {
 
+namespace fs = std::filesystem;
 using RGB = Color;
 
 // Deliberately tiny palette: brand colours plus two shadow tones. Every panel
@@ -128,6 +131,7 @@ struct UiModel {
   int pendingDelete = -1;    // collection index awaiting confirmation
   std::string toast;
   int toastFrames = 0;
+  std::vector<std::string> importFound; // overlay 3: candidates awaiting confirm
 
   const UiStrings& t() const { return uiStrings(lang); }
 
@@ -832,6 +836,44 @@ void drawDeleteDialog(UiCanvas& c, const LauncherLayout& L, const UiModel& m) {
   c.text(box.x + pad, box.y + h - 9 * s, t.deleteHints, kMuted, s, box.x + box.w - pad);
 }
 
+void drawImportDialog(UiCanvas& c, const LauncherLayout& L, const UiModel& m) {
+  const UiStrings& t = m.t();
+  const int s = L.scale;
+  const int w = std::min(230 * s, c.width() - 16 * s);
+  const int h = 48 * s;
+  const UiRect box = modalBox(c, w, h);
+  const int pad = 8 * s;
+  char msg[160];
+  std::snprintf(msg, sizeof(msg), t.importFound, static_cast<int>(m.importFound.size()));
+  c.fill(UiRect{box.x, box.y + 2 * s, box.w, 14 * s}, kEdgeDark);
+  c.text(box.x + pad, box.y + 6 * s, t.importTitle, kLime, s, box.x + box.w - pad);
+  c.text(box.x + pad, box.y + 21 * s, msg, kCream, s, box.x + box.w - pad);
+  c.text(box.x + pad, box.y + h - 9 * s, t.importHints, kMuted, s, box.x + box.w - pad);
+}
+
+// Folders the import key searches for loose .brv packages (downloads, desktop,
+// the exe folder and the current folder).
+std::vector<std::string> importSearchRoots() {
+  std::vector<std::string> roots;
+  roots.push_back(".");
+  const std::string base = appBasePath();
+  if (!base.empty()) {
+    const std::string dir = base.substr(0, base.size() - 1);
+    if (!dir.empty()) roots.push_back(dir);
+  }
+#ifdef _WIN32
+  const char* prof = std::getenv("USERPROFILE");
+  if (prof && *prof) {
+    roots.push_back(std::string(prof) + "\\Downloads");
+    roots.push_back(std::string(prof) + "\\Desktop");
+  }
+#else
+  roots.push_back("/roms/ports");
+  roots.push_back("/roms/roms");
+#endif
+  return roots;
+}
+
 void ensureSelectionVisible(UiModel& m, const LauncherLayout& L) {
   if (L.columns <= 0) return;
   int selRow = m.selected / L.columns;
@@ -885,6 +927,26 @@ void loadGames(UiModel& m) {
   m.gamesFolder = defaultGamesFolder();
   std::vector<LibraryEntry> games;
   scanGameFolder(m.gamesFolder, games, m.warnings);
+  // Imported packages live in the user folder when the exe folder is read-only
+  // (Windows installer under Program Files) or in bravo_data/games elsewhere.
+  {
+    const std::string userDir = userGamesFolder();
+    std::error_code lec;
+    if (!fs::equivalent(pathFromUtf8(userDir), pathFromUtf8(m.gamesFolder), lec)) {
+      std::vector<LibraryEntry> more;
+      std::vector<std::string> warn2;
+      scanGameFolder(userDir, more, warn2);
+      for (auto& w : warn2) m.warnings.push_back(w);
+      for (auto& e : more) {
+        std::string fname = e.path.substr(e.path.find_last_of("/\\") + 1);
+        bool dup = false;
+        for (const auto& g : games) {
+          if (!g.id.empty() && g.id == e.id) { dup = true; break; }
+        }
+        if (!dup) games.push_back(std::move(e));
+      }
+    }
+  }
   m.covers.reset();
   m.covers.setCapacity(24);
   m.entries.clear();
@@ -997,6 +1059,28 @@ std::string showLauncher(const std::string& startupToast) {
       m.nameIsRename = false;
       m.nameInput.clear();
       m.nameError = m.t().nameEmpty;
+    } else if (which == 7) {
+      // Import prompt with the real candidates found on disk.
+      m.importFound.clear();
+      for (const std::string& root : importSearchRoots())
+        bravo::findBrvCandidates(root, m.importFound, 3);
+      if (m.importFound.empty()) m.notify(m.t().importNone);
+      else m.overlay = 3;
+      if (std::getenv("BRAVO_UI_IMPORT_YES") && !m.importFound.empty()) {
+        int imported = 0;
+        for (const std::string& src : m.importFound) {
+          std::string out, err;
+          if (bravo::importBrvFile(src, out, err)) ++imported;
+        }
+        const int total = static_cast<int>(m.importFound.size());
+        m.importFound.clear();
+        m.overlay = 0;
+        loadGames(m);
+        char msg[96];
+        if (imported == total) std::snprintf(msg, sizeof(msg), m.t().importDone, imported);
+        else std::snprintf(msg, sizeof(msg), m.t().importFailed, imported, total - imported);
+        m.notify(msg);
+      }
     }
   }
 
@@ -1107,6 +1191,56 @@ std::string showLauncher(const std::string& startupToast) {
       reportFirstFrame();
       continue;
     }
+    if (m.overlay == 3) {
+      if (in.confirm) {
+        int imported = 0;
+        for (const std::string& src : m.importFound) {
+          std::string out, err;
+          if (bravo::importBrvFile(src, out, err)) ++imported;
+        }
+        const int total = static_cast<int>(m.importFound.size());
+        m.importFound.clear();
+        m.overlay = 0;
+        m.warnings.clear();
+        loadGames(m);
+        m.selected = 0;
+        m.firstRow = 0;
+        idx = filtered(m);
+        char msg[96];
+        if (imported == total) {
+          std::snprintf(msg, sizeof(msg), m.t().importDone, imported);
+          m.notify(msg);
+        } else {
+          std::snprintf(msg, sizeof(msg), m.t().importFailed, imported, total - imported);
+          m.notify(msg);
+        }
+      } else if (in.quit || in.back || in.cancel) {
+        m.importFound.clear();
+        m.overlay = 0;
+      }
+      in.quit = false;
+      in.click = false;
+      in.newCollection = in.collectToggle = in.rename = in.deleteItem = in.rescan = false;
+      in.up = in.down = in.left = in.right = false;
+      idx = filtered(m);
+      canvas.setTextInput(false);
+      canvas.begin(kBg);
+      LauncherLayout L5 = LauncherLayout::compute(canvas.width(), canvas.height());
+      drawGrid(canvas, L5, m, idx);
+      drawSidebar(canvas, L5, m, idx);
+      drawDetails(canvas, L5, m, idx);
+      drawHeader(canvas, L5, m);
+      drawBottom(canvas, L5, m, static_cast<int>(idx.size()));
+      drawImportDialog(canvas, L5, m);
+      frame++;
+      if (shotPath && frame >= shotFrames) {
+        if (canvas.capture(shotPath)) std::cout << "Bravo: zapisano " << shotPath << "\n";
+        running = false;
+      }
+      canvas.end();
+      reportFirstFrame();
+      continue;
+    }
     if (m.overlay == 2) {
       if (in.confirm && m.pendingDelete >= 0 &&
           m.pendingDelete < m.state.collectionCount()) {
@@ -1166,6 +1300,18 @@ std::string showLauncher(const std::string& startupToast) {
       m.selected = 0;
       m.firstRow = 0;
       idx = filtered(m);
+    }
+
+    // Import key: collect loose .brv packages and ask before copying them in.
+    if (!m.searchFocus && in.importScan) {
+      m.importFound.clear();
+      for (const std::string& root : importSearchRoots())
+        bravo::findBrvCandidates(root, m.importFound, 3);
+      if (m.importFound.empty()) {
+        m.notify(m.t().importNone);
+      } else {
+        m.overlay = 3;
+      }
     }
 
     if (!m.searchFocus && in.language) {

@@ -5,7 +5,7 @@
      grammar.h). Do not edit by hand: run
      `bravo_reference --write docs`. -->
 
-Bravo 0.1.2 — EasyScript 1
+Bravo 0.1.3 — EasyScript 1
 
 Generated from the operator tables in `src/bravo_core/parser.cpp`
 (`binaryOperatorLevels`, `unaryOperatorTokens`, `compoundAssignTokens`),

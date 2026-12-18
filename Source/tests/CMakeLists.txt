@@ -55,6 +55,11 @@ add_executable(localization_test test_localization.cpp)
 target_link_libraries(localization_test PRIVATE bravo_core)
 add_test(NAME localization_test COMMAND localization_test)
 
+
+add_executable(import_test test_import.cpp)
+target_link_libraries(import_test PRIVATE bravo_platform_sdl bravo_miniz)
+target_compile_definitions(import_test PRIVATE BRAVO_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+add_test(NAME import_test COMMAND import_test)
 add_executable(library_test test_library.cpp)
 target_link_libraries(library_test PRIVATE bravo_core)
 add_test(NAME library_test COMMAND library_test)

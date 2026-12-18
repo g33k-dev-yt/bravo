@@ -22,7 +22,7 @@ BRAVO/
   gamecontrollerdb.txt  opcjonalne mapowanie pada
   INSTALL_R36S.md       instrukcja instalacji i diagnostyki
   SHA256SUMS            sumy SHA-256 plikow paczki (sprawdzane przez instalator)
-  VERSION               wersja paczki (0.1.2-beta)
+  VERSION               wersja paczki (0.1.3-beta)
   install_bravo_r36s.sh instalator / aktualizator (install, upgrade, verify,
                         rollback, status, uninstall)
 ```
@@ -56,6 +56,25 @@ Recznie:
 Jezyk interfejsu: domyslnie **angielski**; w launcherze **Y** przelacza ENGLISH/POLSKI
 i zapisuje wybor. Szczegoly, warianty instalacji, sterowanie, rozwiazywanie problemow
 i zrodla: [INSTALL_R36S.md](INSTALL_R36S.md).
+
+## Co nowego w 0.1.3-beta
+
+- **Water Polo (pilka wodna 7 na 7)**: wbudowana gra z kariera i fabula,
+  budowaniem skladu z kart (7 w skladzie: bramkarz w czerwonej czapce + 6 w polu,
+  i lawka rezerwowych), pakietami kart, faulami, wykluczeniami 20 s,
+  zoltymi/czerwonymi kartkami (po 3 wykluczeniach zmiana z lawki), rzutami
+  karnymi, zegarem ataku 30 s, 4 kwartami i zlota bramka w karierze; widok
+  izometryczny, EN/PL, sterowanie D-pad + A/B/Start.
+- **Import .brv z karty**: `Bravo.sh` przy kazdym starcie szuka plikow `.brv`
+  w folderze portu, `/roms/ports`, `/roms/roms`, `/roms/downloads` i `$HOME`
+  i kopiuje nowe poprawne paczki do biblioteki (`bravo --import-scan folder`).
+  W launcherze X (pad) szuka luźnych `.brv` i pyta przed importem.
+- **Rdzen 0.1.3 (B15-B39)**: `--check --json`, `--self-test` (ekran, wejscie,
+  dzwiek, zapis), ostrzezenie o rozmiarze paczki, kontrola palety w `--check`,
+  metadane paczki (autor, opis, wersja), sortowanie po ostatnim uruchomieniu,
+  eksport/import kolekcji, lekki skan uszkodzonych paczek, log launchera,
+  nazwy plikow UTF-8 i ostrzezenie o kolizji wielkosci liter (FAT32).
+- **Klawiatura ekranowa** do nazw kolekcji: L1/R1, D-pad, A = zatwierdz, B = kasuj.
 
 ## Co nowego w 0.1.2-beta
 
@@ -102,7 +121,7 @@ i zrodla: [INSTALL_R36S.md](INSTALL_R36S.md).
 ## Stan weryfikacji
 
 - Binarka ARM64 buduje sie cross-kompilatorem `aarch64-linux-gnu-g++` (Debian/WSL).
-- Testy jednostkowe 15/15 przechodza takze dla binarki ARM64 pod
+- Testy jednostkowe (17 zestawow) przechodza takze dla binarki ARM64 pod
   `qemu-aarch64-static` (w tym `reference_test` i `easyscript_sidequests_test`;
   `cli_test` uruchamia binarke Windows wiec nie wchodzi do skryptu ARM64).
 - Instalator `install_bravo_r36s.sh` jest przetestowany na drzewie testowym:

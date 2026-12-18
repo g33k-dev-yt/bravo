@@ -5,7 +5,7 @@
      grammar.h). Do not edit by hand: run
      `bravo_reference --write docs`. -->
 
-Bravo 0.1.2 — EasyScript 1
+Bravo 0.1.3 — EasyScript 1
 
 EasyScript is the small scripting language of the Bravo Virtual Console.
 A script lives in a `.es` file, draws on a 160x120 screen with 256 colours and
