@@ -1,8 +1,8 @@
 # SHA-256 of every file hosted under /releases/ (verified against the GitHub release assets)
-fb9a7fbae28db8c8d0c35a5a3441df569436a47e19b204841396a975c9b1ebf2  releases/0.1.2-beta/Bravo_R36S_0.1.2.zip
-c90c0aa67437885428392fda2a744e17d21091ba2e5fb95e36cf8913ed9cbe35  releases/0.1.2-beta/Bravo_Setup_0.1.2.exe
-783f90d128c65d59f510f0dbcf23882820b8857277af7b2284ed6db9084adb26  releases/0.1.2-beta/Bravo_Source_0.1.2.zip
-1876d77ae95d49e970e38ad015f611893e70b5ff0a7770b9ffeb59ba34b388c3  releases/0.1.2-beta/Bravo_Windows_portable_0.1.2.zip
+1ade7a44663cb0410a48b90f40fad19b68942bee63b05387d6cb89039b5e9fbb  releases/0.1.3-beta/Bravo_R36S_0.1.3.zip
+04115678abbcc6a763af9f7084c963ce3d56308bb4dd9566e97c59c5f0839e61  releases/0.1.3-beta/Bravo_Setup_0.1.3.exe
+58b857a767aa552cfc617266473bbed0cd2353930e40b62677536c7ff2bcd45e  releases/0.1.3-beta/Bravo_Source_0.1.3.zip
+20077133d587d4ae5213f28f951e7472b98285556a998dce1266d99d34baa59c  releases/0.1.3-beta/Bravo_Windows_portable_0.1.3.zip
 cf94067b17ab8efa0172c76acf85ff092d7dcd2e478967cb012ee5fbf67a771c  releases/0.3.2-beta/BravoGE_Setup_0.3.2-beta.exe
 7d541d89673d925cfe8d50a706fc43a0f80b2483a56bba6b75766daeed74247b  releases/0.3.2-beta/BravoGE_Source_0.3.2-beta.zip
 1b1f09f8dbd16f44c8c840962c49eb1000b2121c9906bd38b44fcd1b7fbee1a1  releases/0.3.2-beta/BravoGE_Windows_0.3.2-beta.zip

@@ -62,6 +62,33 @@
   </section>
   <section class="wrap">
 
+    <article class="release" id="v0.1.3-beta">
+      <div class="release-head">
+        <h2>Bravo 0.1.3-beta - Beta</h2><span class="badge pink">Beta - pre-release</span><span class="badge muted">Bravo</span>
+        <span class="release-meta">2026-12-18 | v0.1.3-beta</span>
+      </div>
+      <div class="release-body">
+        <h2>Bravo Virtual Console - 0.1.3-beta</h2>
+<p>Bravo 0.1.3 adds the built-in <b>Water Polo - Road to Gold</b> game, a one-step <code>.brv</code> import path on Windows and R36S, and the core sidequests that make the launcher and the runtime more robust day to day.</p>
+<p>Website: &lt;https://bravo-emu.vercel.app&gt;</p>
+<p>Companion releases: <b>BravoGE 0.3.3-beta</b> and <b>Easy-Code 0.1.2-beta</b>.</p>
+<h3>Downloads</h3>
+<table><thead><tr><th>Platform</th><th>File</th><th>Notes</th></tr></thead><tbody><tr><td>Windows</td><td><code>Bravo_Setup_0.1.3.exe</code></td><td>Installer, shortcuts, <code>.brv</code> association, keeps saves on uninstall</td></tr><tr><td>Windows</td><td><code>Bravo_Windows_portable_0.1.3.zip</code></td><td>No install needed</td></tr><tr><td>R36S</td><td><code>Bravo_R36S_0.1.3.zip</code></td><td>ARM64 build + <code>install_bravo_r36s.sh</code>; see <code>INSTALL_R36S.md</code> inside</td></tr><tr><td>Source</td><td><code>Bravo_Source_0.1.3.zip</code></td><td>C++17 - CMake - SDL2</td></tr></tbody></table>
+<p>All four are in <code>releases/0.1.3/</code> in this repository and attached to the GitHub prerelease <code>v0.1.3-beta</code>. Every package has its SHA-256 listed in <code>website/releases/sha256.txt</code> (the site shows the same values).</p>
+<h3>What&#x27;s new in 0.1.3-beta</h3>
+<h4>Water Polo - Road to Gold (built-in example and shipped <code>.brv</code>)</h4>
+<p>A full one-screen sports game in EasyScript, playable from the launcher on Windows and R36S:</p>
+<ul><li><b>7-a-side rules</b>: keeper in a red cap plus six field players in the water and a bench of reserves. Lineup screen with the full squad, card packs and per-player stats (speed, shot, pass, defence).</li><li><b>Fouls and cards</b>: ordinary fouls give a free throw, exclusion fouls send a player out for 20 seconds (exclusion zone), three exclusions mean a red card and a bench player comes in, penalty fouls give a direct shot from the 5 m line.</li><li><b>Match flow</b>: four 8-minute stop-clock quarters, 30 s attack clock that resets to 20 s after a corner or rebound, golden goal in career, isometric pool view with stands only, pause menu on ESC, quit menu with saves.</li><li><b>Career</b>: story intro, season opponents, card packs, EN/PL text through <code>language()</code>, records in <code>save_get</code>/<code>save_set</code> (<code>line0..line6</code>).</li><li>18 sound effects (whistle, goal, shot, splash, card, menu blips); the runtime has a single audio voice, so there is no background music loop.</li></ul>
+<h4>Importing <code>.brv</code> files</h4>
+<ul><li><b>Windows double-click</b>: the installer registers the <code>.brv</code> file association. Double-clicking a package validates it, copies it into the library and opens the launcher with the new game in view. The launcher <code>I</code> key (pad X) searches Downloads, Desktop, the exe folder and the current folder for loose <code>.brv</code> files and asks before importing.</li><li><b>Command line</b>: <code>bravo --import file.brv</code> imports one package (exit code 1 with a message on a broken file); <code>bravo --import-scan [folder]</code> scans a folder tree and copies every valid package, skipping duplicates and broken files with a reason.</li><li><b>R36S</b>: <code>Bravo.sh</code> runs the scan on every start over the port folder, <code>/roms/ports</code>, <code>/roms/roms</code>, <code>/roms/downloads</code> and <code>$HOME</code>, so any <code>.brv</code> copied onto the SD card is picked up. Imported packages land in the writable library folder (<code>%LOCALAPPDATA%\Bravo\games</code> on Windows when the install folder is read-only, <code>games/</code> next to the binary on R36S).</li><li>Existing games with the same name are only replaced when the new file differs; saves stay keyed by game id.</li></ul>
+<h4>Core sidequests (B15-B39)</h4>
+<ul><li><code>--check --json</code> machine-readable validation output, palette check in <code>--check</code>, package size warning.</li><li><code>--self-test</code> (screen, input, audio, saves) and launcher startup log.</li><li>Package metadata (<code>author</code>, <code>description</code>, <code>version</code>) read and shown, light scan validation of every <code>.brv</code> in the library with a visible warning for broken files, last-played sort.</li><li>Collection export/import between devices, on-screen keypad for collection names (L1/R1, D-pad, A, B), UTF-8 file names, FAT32 case-collision warning.</li></ul>
+<h4>Engine</h4>
+<ul><li><code>setEscapeOpensMenu</code> hook: games defining <code>on_escape</code> get ESC as the Start button (used by Water Polo&#x27;s pause menu); <code>update()</code> returning <code>false</code> requests a clean quit.</li><li><code>BRAVO_SHOT_SCRIPT</code> test harness for deterministic scripted captures.</li></ul>
+        <p class="release-assets">Downloads: <a href="https://github.com/g33k-dev-yt/bravo/releases/download/v0.1.3-beta/Bravo_R36S_0.1.3.zip" target="_blank" rel="noopener">Bravo_R36S_0.1.3.zip (~ 1.5 MB)</a><a href="https://github.com/g33k-dev-yt/bravo/releases/download/v0.1.3-beta/Bravo_Setup_0.1.3.exe" target="_blank" rel="noopener">Bravo_Setup_0.1.3.exe (~ 1.4 MB)</a><a href="https://github.com/g33k-dev-yt/bravo/releases/download/v0.1.3-beta/Bravo_Source_0.1.3.zip" target="_blank" rel="noopener">Bravo_Source_0.1.3.zip (~ 1.9 MB)</a><a href="https://github.com/g33k-dev-yt/bravo/releases/download/v0.1.3-beta/Bravo_Windows_portable_0.1.3.zip" target="_blank" rel="noopener">Bravo_Windows_portable_0.1.3.zip (~ 1.6 MB)</a></p>
+        <p class="release-assets"><a href="https://github.com/g33k-dev-yt/bravo/releases/tag/v0.1.3-beta" target="_blank" rel="noopener">Release page on GitHub &gt;&gt;</a></p>
+      </div>
+    </article>
     <article class="release" id="v0.3.2-beta">
       <div class="release-head">
         <h2>BravoGE 0.3.2-beta - Beta</h2><span class="badge pink">Beta - pre-release</span><span class="badge muted">BravoGE</span>
@@ -439,7 +466,7 @@ bravo --check loose.es</pre>
     </nav>
   </div>
   <div class="wrap legal">
-    Bravo 0.1.2 Beta  |  BravoGE 0.3.2 Beta  |  Easy-Code 0.1.1 Beta  |  160x120  |  256 colours  |  EN/PL - pixel art generated for this site.
+    Bravo 0.1.3 Beta  |  BravoGE 0.3.2 Beta  |  Easy-Code 0.1.1 Beta  |  160x120  |  256 colours  |  EN/PL - pixel art generated for this site.
     Fonts: Press Start 2P &amp; VT323 (SIL OFL).
   </div>
 </footer>

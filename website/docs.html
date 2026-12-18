@@ -77,8 +77,9 @@
           that is exactly 4x with no blur.</li>
         <li><b>Colour:</b> indexed palette, up to 256 colours; the starter palette has 16.</li>
         <li><b>Games:</b> a <code>.brv</code> package is a ZIP with a manifest,
-          <code>src/main.es</code>, palette, sprites, maps and WAV sounds. Four games
-          ship with the launcher: Simple Chess, Tiny Garden, Star Dodger, Brick Buster.</li>
+          <code>src/main.es</code>, palette, sprites, maps and WAV sounds. Five games
+          ship with the launcher: Water Polo - Road to Gold, Simple Chess, Tiny Garden,
+          Star Dodger, Brick Buster.</li>
         <li><b>Launcher:</b> covers, shelves, search, playtime and gamepad support,
           in English and Polish. <code>T</code> cycles sorting (A-Z, Z-A, last played);
           search, sort and the open shelf are remembered between runs; an empty
@@ -94,6 +95,17 @@
           <code>bravo_data/input.json</code> remaps keys per button; a malformed file
           is reported and the defaults stay. A crashing game returns to the launcher
           with an error code.</li>
+        <li><b>0.1.3:</b> Water Polo - Road to Gold (7-a-side, career, cards, exclusions,
+          penalties, 18 sounds) ships as a <code>.brv</code>. Importing: double-click a package
+          on Windows (installed with the <code>.brv</code> association), <code>I</code> / pad X in
+          the launcher finds loose packages in Downloads, Desktop, the exe folder and the current
+          folder and asks first, <code>bravo --import file.brv</code> imports one,
+          <code>bravo --import-scan folder</code> scans a tree; R36S <code>Bravo.sh</code> runs
+          the scan on every start. When the exe folder is read-only imports go to
+          <code>%LOCALAPPDATA%\Bravo\games</code>. <code>--self-test</code> checks screen,
+          input, audio and saves; <code>--check --json</code> gives machine-readable output.
+          <code>on_escape</code> in a script makes ESC the Start button (pause); returning
+          <code>false</code> from <code>update()</code> quits cleanly.</li>
         <li><b>0.1.2:</b> every error uses <code>Bravo: &lt;file&gt;:&lt;line&gt;:&lt;col&gt; - &lt;message&gt;</code>
           with a "Did you mean ...?" hint when a name is at edit distance 2 or less.
           <code>bravo --format</code> prints the canonical script and <code>--write</code>
@@ -169,6 +181,10 @@ function draw() {
           <tr><td><code>bravo --check &lt;folder&gt;</code></td><td>Validates every <code>.brv</code> in a folder, prints one verdict per file and a summary (<code>N games: X ok, Y with errors</code>). Empty folder exits 1.</td></tr>
           <tr><td><code>bravo path\to\project</code></td><td>Runs a BravoGE project folder directly in development mode: same palette, sprites, maps and sounds as the editor preview, save slot <code>dev.&lt;slug&gt;</code>.</td></tr>
           <tr><td><code>bravo --format &lt;file&gt; [--write]</code></td><td>Prints the canonical form of a script: 4-space indent from braces, spaces around binary operators, attached semicolons, comments and strings untouched. <code>--write</code> replaces the file atomically.</td></tr>
+          <tr><td><code>bravo --import &lt;file.brv&gt;</code></td><td>Validates a package and copies it into the library (the exe <code>games/</code> folder when writable, otherwise <code>%LOCALAPPDATA%\Bravo\games</code>). Exit code 1 with a message for a broken file; an identical package already there is a no-op.</td></tr>
+          <tr><td><code>bravo --import-scan [folder]</code></td><td>Scans the folder (default: current) up to 4 levels deep and imports every valid <code>.brv</code>; broken or duplicate packages are listed with the reason.</td></tr>
+          <tr><td><code>bravo --self-test</code></td><td>Checks the screen, input, audio device and a save round-trip on this device and prints PASS / FAIL per section, without opening a game.</td></tr>
+          <tr><td><code>bravo --check --json &lt;path&gt;</code></td><td>The same validation as <code>--check</code> as JSON (errors, warnings, file, line, column).</td></tr>
           <tr><td><code>bravo --shot out.ppm &lt;game&gt; --steps=N</code></td><td>Runs the game headless for N steps and writes the frame as a PPM image. The RNG is seeded (seed 77, or <code>BRAVO_SEED=N</code>), so the same input produces a byte-identical file on Windows x64 and ARM64.</td></tr>
         </tbody>
       </table>
@@ -427,7 +443,7 @@ Source\tools\package_windows.bat 0.1.1</pre>
     </nav>
   </div>
   <div class="wrap legal">
-    Bravo 0.1.2 Beta  |  BravoGE 0.3.2 Beta  |  Easy-Code 0.1.1 Beta  |  160x120  |  256 colours  |  EN/PL - pixel art generated for this site.
+    Bravo 0.1.3 Beta  |  BravoGE 0.3.2 Beta  |  Easy-Code 0.1.1 Beta  |  160x120  |  256 colours  |  EN/PL - pixel art generated for this site.
     Fonts: Press Start 2P &amp; VT323 (SIL OFL).
   </div>
 </footer>

@@ -37,7 +37,7 @@ REPOS = ["bravo", "bravoge", "easy-code"]
 # Only the newest Bravo and BravoGE release (installer + source) is hosted on
 # the website. Older packages stay on GitHub release pages.
 FOLDER_RELEASE = {
-    "0.1.2-beta": ("bravo", "v0.1.2-beta"),
+    "0.1.3-beta": ("bravo", "v0.1.3-beta"),
     "0.3.2-beta": ("bravoge", "v0.3.2-beta"),
 }
 
@@ -401,7 +401,7 @@ def layout(slug: str, title: str, desc: str, og: str, body: str) -> str:
     </nav>
   </div>
   <div class="wrap legal">
-    Bravo 0.1.2 Beta  |  BravoGE 0.3.2 Beta  |  Easy-Code 0.1.1 Beta  |  160x120  |  256 colours  |  EN/PL - pixel art generated for this site.
+    Bravo 0.1.3 Beta  |  BravoGE 0.3.2 Beta  |  Easy-Code 0.1.1 Beta  |  160x120  |  256 colours  |  EN/PL - pixel art generated for this site.
     Fonts: Press Start 2P &amp; VT323 (SIL OFL).
   </div>
 </footer>
@@ -434,30 +434,31 @@ def build_index(hashes: dict[str, str]) -> str:
     ge_exe = rel + "BravoGE_Setup_0.3.2-beta.exe"
     ge_zip = rel + "BravoGE_Windows_0.3.2-beta.zip"
     ge_src = rel + "BravoGE_Source_0.3.2-beta.zip"
-    b = "releases/0.1.2-beta/"
-    b_exe = b + "Bravo_Setup_0.1.2.exe"
-    b_zip = b + "Bravo_Windows_portable_0.1.2.zip"
-    b_r36s = b + "Bravo_R36S_0.1.2.zip"
-    b_src = b + "Bravo_Source_0.1.2.zip"
+    b = "releases/0.1.3-beta/"
+    b_exe = b + "Bravo_Setup_0.1.3.exe"
+    b_zip = b + "Bravo_Windows_portable_0.1.3.zip"
+    b_r36s = b + "Bravo_R36S_0.1.3.zip"
+    b_src = b + "Bravo_Source_0.1.3.zip"
     body = f"""
   <section class="hero wrap" id="top">
     <div class="hero-grid">
       <div>
-        <span class="tag"><i></i>Bravo 0.1.2 Beta  |  out now</span>
+        <span class="tag"><i></i>Bravo 0.1.3 Beta  |  out now</span>
         <h1>A tiny console.<br><span class="l">Big</span> <span class="p">ideas.</span></h1>
         <p class="lead">Bravo is a fantasy virtual console: a <b>160X120</b> screen,
           a <b>256-color</b> palette and games written in <b>EasyScript</b>.
-          One launcher, four games, two platforms - your PC and the R36S.
-          <b>Bravo 0.1.2 Beta</b> sharpens EasyScript: located errors with
-          "did you mean" hints, a deterministic formatter, a reference generated
-          from the runtime, seeded randomness and save format v2. <b>BravoGE 0.3.2 Beta</b>
+          One launcher, five games, two platforms - your PC and the R36S.
+          <b>Bravo 0.1.3 Beta</b> ships <b>Water Polo - Road to Gold</b>, a full
+          7-a-side sports game with a career, card packs, fouls, 20 s exclusions,
+          yellow and red cards and penalties, and makes <b>.brv import</b> a
+          single key or double-click on Windows and R36S. <b>BravoGE 0.3.2 Beta</b>
           is the editor: Scene, Code, Sprites, Maps, Audio, Rooms, UI and 3D
           tools, the G1-G14 sidequests, a real preview in the same Bravo
           runtime and <b>Easy-Code 0.1.1 Beta</b> bundled as EasyCode.exe - the
           standalone EasyScript editor with live lint, Format Document and the
           same real runtime for Check and Run.</p>
         <div class="cta">
-          <a class="btn" href="{b_exe}" download>Bravo 0.1.2 Beta installer</a>
+          <a class="btn" href="{b_exe}" download>Bravo 0.1.3 Beta installer</a>
           <a class="btn dark" href="#download">All downloads</a>
         </div>
       </div>
@@ -472,8 +473,8 @@ def build_index(hashes: dict[str, str]) -> str:
 
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track">
-      <span>160x120 screen</span><span>256 colours</span><span>EasyScript games</span><span>.brv packages</span><span>EN / PL</span><span>Windows</span><span>R36S ARM64</span><span>Bravo 0.1.2 Beta</span><span>BravoGE 0.3.2 Beta</span><span>Easy-Code 0.1.1 Beta</span>
-      <span>160x120 screen</span><span>256 colours</span><span>EasyScript games</span><span>.brv packages</span><span>EN / PL</span><span>Windows</span><span>R36S ARM64</span><span>Bravo 0.1.2 Beta</span><span>BravoGE 0.3.2 Beta</span><span>Easy-Code 0.1.1 Beta</span>
+      <span>160x120 screen</span><span>256 colours</span><span>EasyScript games</span><span>.brv packages</span><span>EN / PL</span><span>Windows</span><span>R36S ARM64</span><span>Bravo 0.1.3 Beta</span><span>BravoGE 0.3.2 Beta</span><span>Easy-Code 0.1.1 Beta</span>
+      <span>160x120 screen</span><span>256 colours</span><span>EasyScript games</span><span>.brv packages</span><span>EN / PL</span><span>Windows</span><span>R36S ARM64</span><span>Bravo 0.1.3 Beta</span><span>BravoGE 0.3.2 Beta</span><span>Easy-Code 0.1.1 Beta</span>
     </div>
   </div>
 
@@ -481,7 +482,7 @@ def build_index(hashes: dict[str, str]) -> str:
     <div class="stats">
       <div class="stat"><b>160X120</b><span>native res</span></div>
       <div class="stat"><b>256</b><span>indexed colors</span></div>
-      <div class="stat"><b>04</b><span>games inside</span></div>
+      <div class="stat"><b>05</b><span>games inside</span></div>
       <div class="stat"><b>EN/PL</b><span>bilingual</span></div>
       <div class="stat"><b>04X</b><span>on R36S 640x480</span></div>
     </div>
@@ -490,12 +491,24 @@ def build_index(hashes: dict[str, str]) -> str:
   <section class="wrap" id="games">
     <div class="section-head">
       <span class="kicker">01  |  library</span>
-      <h2>Four games, ready to play</h2>
+      <h2>Five games, ready to play</h2>
     </div>
     <p class="sub">Every title runs in English or Polish. Switch the launcher
       language and the game follows.</p>
 
     <div class="games">
+      <article class="card">
+        <div class="cover"><img src="assets/cover_waterpolo.png" width="64" height="48" loading="lazy"
+             alt="Pixel-art water polo cover: an isometric pool with two players in caps and a yellow ball."></div>
+        <div class="body">
+          <h3>Water Polo <span class="chip lime">sports</span></h3>
+          <p>Road to Gold. Seven a side - a keeper in a red cap, six field players
+            and a bench. Build the squad from card packs, survive 20 s exclusions
+            and yellow or red cards, take penalties and win the season. 18 sounds,
+            EN/PL, D-pad and A/B on the R36S.</p>
+        </div>
+      </article>
+
       <article class="card">
         <div class="cover"><img src="assets/cover_chess.png" width="64" height="48" loading="lazy"
              alt="Pixel-art chess cover: a checkered board with a knight."></div>
@@ -671,51 +684,56 @@ def build_index(hashes: dict[str, str]) -> str:
     <div class="index">
       <a class="row" href="#games">
         <span class="num">01</span>
-        <span class="name">Simple Chess<small>full rules  |  3 bot levels  |  EN/PL</small></span>
+        <span class="name">Water Polo - Road to Gold<small>7-a-side sports game  |  career with story  |  card packs  |  fouls, exclusions, cards, penalties  |  EN/PL</small></span>
         <span class="go">in pack &gt;&gt;</span>
       </a>
       <a class="row" href="#games">
         <span class="num">02</span>
-        <span class="name">Tiny Garden<small>relaxed watering game</small></span>
+        <span class="name">Simple Chess<small>full rules  |  3 bot levels  |  EN/PL</small></span>
         <span class="go">in pack &gt;&gt;</span>
       </a>
       <a class="row" href="#games">
         <span class="num">03</span>
-        <span class="name">Star Dodger<small>arcade dodger</small></span>
+        <span class="name">Tiny Garden<small>relaxed watering game</small></span>
         <span class="go">in pack &gt;&gt;</span>
       </a>
       <a class="row" href="#games">
         <span class="num">04</span>
+        <span class="name">Star Dodger<small>arcade dodger</small></span>
+        <span class="go">in pack &gt;&gt;</span>
+      </a>
+      <a class="row" href="#games">
+        <span class="num">05</span>
         <span class="name">Brick Buster<small>brick-breaker</small></span>
         <span class="go">in pack &gt;&gt;</span>
       </a>
       <a class="row" href="#bravoge">
-        <span class="num">05</span>
+        <span class="num">06</span>
         <span class="name">BravoGE 0.3.2 Beta<small>rooms, UI, 3D, the G1-G14 sidequests, diagnostics matched to Bravo 0.1.2 and bundled EasyCode.exe (Easy-Code 0.1.1 Beta) - 0.3.2 Beta released</small></span>
         <span class="go">released &gt;&gt;</span>
       </a>
       <a class="row" href="#easycode">
-        <span class="num">06</span>
+        <span class="num">07</span>
         <span class="name">Easy-Code 0.1.1 Beta<small>standalone EasyScript editor: live lint, Format Document matched to bravo --format, Check and Run in the real Bravo runtime - 0.1.1 Beta released</small></span>
         <span class="go">released &gt;&gt;</span>
       </a>
       <a class="row" href="#download">
-        <span class="num">07</span>
-        <span class="name">Bravo 0.1.2 Beta<small>EasyScript reference from the runtime, located errors with hints, --format, seeded randomness, save format v2</small></span>
+        <span class="num">08</span>
+        <span class="name">Bravo 0.1.3 Beta<small>Water Polo 7-a-side, .brv import by double-click, key or command line, --self-test and --check --json, palette check, collection export/import</small></span>
         <span class="go">released &gt;&gt;</span>
       </a>
       <a class="row" href="changelog.html">
-        <span class="num">08</span>
+        <span class="num">09</span>
         <span class="name">Changelog<small>generated from the real GitHub release notes of Bravo, BravoGE and Easy-Code</small></span>
         <span class="go">read &gt;&gt;</span>
       </a>
       <a class="row" href="docs.html">
-        <span class="num">09</span>
+        <span class="num">10</span>
         <span class="name">Docs<small>EasyScript, Bravo CLI, BravoGE workspace, Easy-Code, R36S setup</small></span>
         <span class="go">read &gt;&gt;</span>
       </a>
       <a class="row" href="https://github.com/g33k-dev-yt/bravo" target="_blank" rel="noopener">
-        <span class="num">10</span>
+        <span class="num">11</span>
         <span class="name">Source code<small>C++17  |  CMake  |  SDL2  |  test suites on GitHub</small></span>
         <span class="go">GitHub &gt;&gt;</span>
       </a>
@@ -730,10 +748,12 @@ def build_index(hashes: dict[str, str]) -> str:
     <p class="sub">Games are plain text scripts inside <span class="px">.brv</span>
       packages. The core has no SDL or ZIP dependencies - the platform layer
       owns windows, input and audio. Bravo also runs a BravoGE project folder
-      directly and validates it without opening a window. Bravo 0.1.2 Beta
-      sharpens the language: located errors with typo hints, a deterministic
-      formatter, a reference generated from the runtime, seeded randomness and
-      save format v2, building on the F3 overlay, F12 / L1+R1 screenshots,
+      directly and validates it without opening a window. Bravo 0.1.3 Beta
+      adds the seven-a-side Water Polo game, one-step .brv import (double-click,
+      launcher I key, --import / --import-scan, R36S scan on start) and --self-test,
+      building on the 0.1.2 language work: located errors with typo hints, a
+      deterministic formatter, a reference generated from the runtime, seeded
+      randomness and save format v2, the F3 overlay, F12 / L1+R1 screenshots,
       input.json, atomic saves with .bak recovery, crash isolation,
       --check on a folder of .brv and a deterministic --shot.</p>
 
@@ -823,29 +843,30 @@ function draw() {{
 {dl_row("BravoGE portable", "zip  |  0.3.2 Beta  |  unzip the whole folder, run BravoGE.exe or EasyCode.exe  |  no Qt install needed", ge_zip, ge_zip, hashes, True)}
 {dl_row("BravoGE source code", "C++17 + Qt 6  |  0.3.2 Beta source snapshot  |  builds with CMake + MSVC", ge_src, ge_src, hashes, True)}
     </div>
-    <p class="dlnote">0.3.2 bundles <span class="inline-code">EasyCode.exe</span> (Easy-Code 0.1.1 Beta). No <span class="inline-code">bravo.exe</span> is bundled: install Bravo 0.1.2 Beta (below) or set
+    <p class="dlnote">0.3.2 bundles <span class="inline-code">EasyCode.exe</span> (Easy-Code 0.1.1 Beta). No <span class="inline-code">bravo.exe</span> is bundled: install Bravo 0.1.3 Beta (below) or set
       <span class="inline-code">BRAVO_RUNTIME</span>. Release page:
       <a href="https://github.com/g33k-dev-yt/bravoge/releases/tag/v0.3.2-beta" target="_blank" rel="noopener">github.com/g33k-dev-yt/bravoge | v0.3.2-beta</a>.</p>
 
     <div class="section-head" style="margin:34px 0 12px">
-      <h2 style="font-size:15px">Bravo 0.1.2 Beta - console runtime and launcher</h2>
+      <h2 style="font-size:15px">Bravo 0.1.3 Beta - console runtime and launcher</h2>
     </div>
-    <p class="sub" style="margin-bottom:18px">Easy-Script sidequests E1-E14: every lexer, parser and runtime error carries
-      file, line and column with a "did you mean" hint when a name is at edit distance 2 or less; limits
-      (nesting, arguments, call depth, string size) report a clean error instead of crashing;
-      <span class="px">bravo --format</span> and Easy-Code's Format Document agree; the EasyScript reference,
-      grammar and built-in audit are generated from the runtime tables and checked for drift; randomness
-      is a portable seeded xorshift32, so the same seed gives byte-identical
-      <span class="px">--shot</span> frames on Windows x64 and R36S ARM64; saves move to format v2 with
-      escaping while v1 files still load. The R36S zip adds <span class="px">install_bravo_r36s.sh</span>
-      (install, upgrade, verify, rollback, status, uninstall). Saves and collections live next to the
-      executable, so nothing is lost on uninstall.</p>
+    <p class="sub" style="margin-bottom:18px">Bravo 0.1.3 adds <b>Water Polo - Road to Gold</b>: seven a side
+      (a keeper in a red cap, six field players, a bench of reserves), card packs and squad building,
+      ordinary fouls, 20 s exclusions, three exclusions for a red card and a substitute, penalty shots,
+      a 30 s attack clock, four 8-minute quarters, a career with story and golden goal, 18 sounds and
+      isometric pool view. <b>.brv import</b>: double-click a package on Windows, press <span class="px">I</span>
+      in the launcher (pad X), run <span class="px">bravo --import file.brv</span> or
+      <span class="px">--import-scan folder</span>; on the R36S <span class="px">Bravo.sh</span> scans the
+      card on every start. Core work: <span class="px">--check --json</span>, <span class="px">--self-test</span>,
+      palette check, package metadata, collection export and import, keypad for names, UTF-8 file names.
+      Earlier: EasyScript reference generated from the runtime, located errors with hints,
+      <span class="px">--format</span>, seeded randomness and save format v2.</p>
 
     <div class="dl">
-{dl_row("Windows installer", "recommended  |  0.1.2 Beta  |  shortcuts included  |  keeps your saves on uninstall", b_exe, b_exe, hashes, False)}
-{dl_row("Windows portable", "zip  |  0.1.2 Beta  |  no install, run from any folder", b_zip, b_zip, hashes, True)}
-{dl_row("R36S handheld", "ARM64  |  0.1.2 Beta  |  EmulationStation Ports  |  640x480 = 4x the 160x120 screen  |  installer + setup guide inside", b_r36s, b_r36s, hashes, True)}
-{dl_row("Source code", "C++17  |  CMake  |  SDL2  |  0.1.2 Beta source snapshot", b_src, b_src, hashes, True)}
+{dl_row("Windows installer", "recommended  |  0.1.3 Beta  |  shortcuts included  |  .brv double-click import  |  keeps your saves on uninstall", b_exe, b_exe, hashes, False)}
+{dl_row("Windows portable", "zip  |  0.1.3 Beta  |  no install, run from any folder", b_zip, b_zip, hashes, True)}
+{dl_row("R36S handheld", "ARM64  |  0.1.3 Beta  |  EmulationStation Ports  |  .brv auto-import on start  |  640x480 = 4x the 160x120 screen  |  installer + setup guide inside", b_r36s, b_r36s, hashes, True)}
+{dl_row("Source code", "C++17  |  CMake  |  SDL2  |  0.1.3 Beta source snapshot", b_src, b_src, hashes, True)}
     </div>
 
     <p class="dlnote">Older Bravo and BravoGE packages (and every Easy-Code release) are on GitHub:
@@ -856,9 +877,9 @@ function draw() {{
   </section>"""
     return layout(
         "index",
-        "BRAVO - a tiny fantasy console | Bravo 0.1.2 Beta, BravoGE 0.3.2 Beta and Easy-Code 0.1.1 Beta",
+        "BRAVO - a tiny fantasy console | Bravo 0.1.3 Beta, BravoGE 0.3.2 Beta and Easy-Code 0.1.1 Beta",
         "Bravo is a 160x120 fantasy console with 256 colors and games written in EasyScript. "
-        "Bravo 0.1.2 Beta sharpens EasyScript with located errors and typo hints, a formatter, a generated reference, seeded randomness and save format v2. "
+        "Bravo 0.1.3 Beta adds Water Polo - Road to Gold, a 7-a-side sports game with career, card packs, fouls, exclusions and penalties, and one-step .brv import on Windows and R36S. "
         "BravoGE 0.3.2 Beta matches the editor's diagnostics to the runtime and bundles Easy-Code 0.1.1 Beta, the standalone EasyScript editor. "
         "Windows and the R36S handheld. A Moron Bytes Game Studio product.",
         "home", body)
@@ -892,8 +913,9 @@ def docs_body() -> str:
           that is exactly 4x with no blur.</li>
         <li><b>Colour:</b> indexed palette, up to 256 colours; the starter palette has 16.</li>
         <li><b>Games:</b> a <code>.brv</code> package is a ZIP with a manifest,
-          <code>src/main.es</code>, palette, sprites, maps and WAV sounds. Four games
-          ship with the launcher: Simple Chess, Tiny Garden, Star Dodger, Brick Buster.</li>
+          <code>src/main.es</code>, palette, sprites, maps and WAV sounds. Five games
+          ship with the launcher: Water Polo - Road to Gold, Simple Chess, Tiny Garden,
+          Star Dodger, Brick Buster.</li>
         <li><b>Launcher:</b> covers, shelves, search, playtime and gamepad support,
           in English and Polish. <code>T</code> cycles sorting (A-Z, Z-A, last played);
           search, sort and the open shelf are remembered between runs; an empty
@@ -909,6 +931,17 @@ def docs_body() -> str:
           <code>bravo_data/input.json</code> remaps keys per button; a malformed file
           is reported and the defaults stay. A crashing game returns to the launcher
           with an error code.</li>
+        <li><b>0.1.3:</b> Water Polo - Road to Gold (7-a-side, career, cards, exclusions,
+          penalties, 18 sounds) ships as a <code>.brv</code>. Importing: double-click a package
+          on Windows (installed with the <code>.brv</code> association), <code>I</code> / pad X in
+          the launcher finds loose packages in Downloads, Desktop, the exe folder and the current
+          folder and asks first, <code>bravo --import file.brv</code> imports one,
+          <code>bravo --import-scan folder</code> scans a tree; R36S <code>Bravo.sh</code> runs
+          the scan on every start. When the exe folder is read-only imports go to
+          <code>%LOCALAPPDATA%\\Bravo\\games</code>. <code>--self-test</code> checks screen,
+          input, audio and saves; <code>--check --json</code> gives machine-readable output.
+          <code>on_escape</code> in a script makes ESC the Start button (pause); returning
+          <code>false</code> from <code>update()</code> quits cleanly.</li>
         <li><b>0.1.2:</b> every error uses <code>Bravo: &lt;file&gt;:&lt;line&gt;:&lt;col&gt; - &lt;message&gt;</code>
           with a "Did you mean ...?" hint when a name is at edit distance 2 or less.
           <code>bravo --format</code> prints the canonical script and <code>--write</code>
@@ -984,6 +1017,10 @@ function draw() {
           <tr><td><code>bravo --check &lt;folder&gt;</code></td><td>Validates every <code>.brv</code> in a folder, prints one verdict per file and a summary (<code>N games: X ok, Y with errors</code>). Empty folder exits 1.</td></tr>
           <tr><td><code>bravo path\\to\\project</code></td><td>Runs a BravoGE project folder directly in development mode: same palette, sprites, maps and sounds as the editor preview, save slot <code>dev.&lt;slug&gt;</code>.</td></tr>
           <tr><td><code>bravo --format &lt;file&gt; [--write]</code></td><td>Prints the canonical form of a script: 4-space indent from braces, spaces around binary operators, attached semicolons, comments and strings untouched. <code>--write</code> replaces the file atomically.</td></tr>
+          <tr><td><code>bravo --import &lt;file.brv&gt;</code></td><td>Validates a package and copies it into the library (the exe <code>games/</code> folder when writable, otherwise <code>%LOCALAPPDATA%\\Bravo\\games</code>). Exit code 1 with a message for a broken file; an identical package already there is a no-op.</td></tr>
+          <tr><td><code>bravo --import-scan [folder]</code></td><td>Scans the folder (default: current) up to 4 levels deep and imports every valid <code>.brv</code>; broken or duplicate packages are listed with the reason.</td></tr>
+          <tr><td><code>bravo --self-test</code></td><td>Checks the screen, input, audio device and a save round-trip on this device and prints PASS / FAIL per section, without opening a game.</td></tr>
+          <tr><td><code>bravo --check --json &lt;path&gt;</code></td><td>The same validation as <code>--check</code> as JSON (errors, warnings, file, line, column).</td></tr>
           <tr><td><code>bravo --shot out.ppm &lt;game&gt; --steps=N</code></td><td>Runs the game headless for N steps and writes the frame as a PPM image. The RNG is seeded (seed 77, or <code>BRAVO_SEED=N</code>), so the same input produces a byte-identical file on Windows x64 and ARM64.</td></tr>
         </tbody>
       </table>
